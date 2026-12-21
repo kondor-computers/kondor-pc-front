@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
@@ -47,60 +48,58 @@ export async function generateMetadata({ params: localeParams }: { params: Local
   return metadataForSitePage("seoHomePage");
 }
 
-const BUDGET_BUCKETS = [
-  { label: "До 40 000 ₴", href: "/pk?max=40" },
-  { label: "40–80 000 ₴", href: "/pk?min=40&max=80" },
-  { label: "80 000 ₴+", href: "/pk?min=80" },
-];
-
-const TRUST_PILLARS = [
-  {
-    icon: Video,
-    title: "ВІДЕОЗВІТ",
-    text: "Знімаємо відео саме твого готового ПК. Ти бачиш, що саме отримуєш",
-  },
-  {
-    icon: ShieldCheck,
-    title: "ОРИГІНАЛЬНІ КОМПОНЕНТИ З ГАРАНТІЄЮ",
-    text: "Нові комплектуючі та перевірені б/у відеокарти з гарантією до 12 місяців. Кожен ПК проходить обслуговування та тестування перед продажем.",
-  },
-  {
-    icon: Truck,
-    title: "ЯКЩО ЗЛАМАЄТЬСЯ — МИ ЗАБИРАЄМО НП",
-    text: "Безкоштовна доставка до сервісу за наш рахунок. Ремонт або заміна за 3–10 днів.",
-  },
-  {
-    icon: RotateCcw,
-    title: "ПОВЕРНЕННЯ ПРОТЯГОМ 14 ДНІВ",
-    text: "Не підійшло — повертаємо кошти без зайвих питань за українським законом.",
-  },
-];
-
-const STEPS = [
-  {
-    n: "01",
-    icon: Target,
-    title: "Обери ігри",
-    text: "Показуємо FPS саме у твоїх іграх — CS2, Warzone, GTA V та інших",
-  },
-  {
-    n: "02",
-    icon: Gamepad2,
-    title: "Обери бюджет",
-    text: "Від 20 до 100+ тисяч гривень. Варіанти з запасом на 2 роки.",
-  },
-  {
-    n: "03",
-    icon: ShieldCheck,
-    title: "Отримай 3–5 варіантів",
-    text: "Порівняй, обери, купи в один клік",
-  },
-];
-
 const HOME_REVIEWS_LIMIT = 3;
 
 export default async function HomePage({ params: localeParams }: { params: LocaleParams }) {
-  await initLocale(localeParams);
+  const locale = await initLocale(localeParams);
+  const ui = await getTranslations("ui");
+  const BUDGET_BUCKETS = [
+    { label: ui("budgetLow"), href: "/pk?max=40" },
+    { label: "40–80 000 ₴", href: "/pk?min=40&max=80" },
+    { label: "80 000 ₴+", href: "/pk?min=80" },
+  ];
+  const TRUST_PILLARS = [
+    {
+      icon: Video,
+      title: ui("videoReport"),
+      text: ui("videoReportText"),
+    },
+    {
+      icon: ShieldCheck,
+      title: ui("originalParts"),
+      text: ui("originalPartsText"),
+    },
+    {
+      icon: Truck,
+      title: ui("repairPickup"),
+      text: ui("repairPickupText"),
+    },
+    {
+      icon: RotateCcw,
+      title: ui("returns"),
+      text: ui("returnsText"),
+    },
+  ];
+  const STEPS = [
+    {
+      n: "01",
+      icon: Target,
+      title: ui("chooseGames"),
+      text: ui("gamesText"),
+    },
+    {
+      n: "02",
+      icon: Gamepad2,
+      title: ui("chooseBudget"),
+      text: ui("budgetText"),
+    },
+    {
+      n: "03",
+      icon: ShieldCheck,
+      title: ui("getOptions"),
+      text: ui("optionsText"),
+    },
+  ];
   const [builds, contacts] = await Promise.all([
     getAllBuilds(),
     getSiteContacts().catch(() => null),
@@ -112,7 +111,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
   const heroBuild = topBuilds[2] ?? topBuilds[0];
   const homeReviews = collectHomepageReviews(builds, HOME_REVIEWS_LIMIT);
   const hasHomeReviewsSection = homeReviews.length > 0;
-  const homeFaqs = faqsByScope("global");
+  const homeFaqs = faqsByScope("global", locale);
   const homeFaqSchema = faqPageJsonLd(homeFaqs);
 
   return (
@@ -142,7 +141,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
         <div className="container-site relative grid gap-12 py-10 md:py-16 md:grid-cols-[1.3fr_1fr] lg:items-center">
           <div>
             <h1 className="relative md:max-w-[448px] lg:max-w-full font-display text-[44px] font-bold leading-[1.02] tracking-tight md:text-6xl lg:text-[102px]">
-              МАЄМО ПК
+              {ui("heroTitle")}
               <Image
                 src="/images/home/hero/triangle.svg"
                 alt=""
@@ -153,11 +152,10 @@ export default async function HomePage({ params: localeParams }: { params: Local
               />
             </h1>
             <p className="max-w-[148px] lg:max-w-[358px] mt-3.5 font-heading text-[14px] lg:text-[33px] uppercase font-bold leading-[120%]">
-              під твої ігри та бюджет
+              {ui("heroSubtitle")}
             </p>
             <p className="mt-6 max-w-[190px] lg:max-w-[346px] text-[14px] font-light lg:text-[16px] leading-[120%]">
-              Показуємо реальні FPS у твоїх іграх, а не абстрактні
-              характеристики. Підбір за 30 секунд, гарантія до 3 років.
+              {ui("heroText")}
             </p>
 
             <div className="mt-12 flex flex-wrap items-center gap-3 relative">
@@ -165,7 +163,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
                 {" "}
                 <Image
                   src="/images/home/hero/pc.webp"
-                  alt="Ігровий ПК Kondor PC"
+                  alt={ui("gamingAlt")}
                   width={395}
                   height={527}
                   sizes="(min-width: 1024px) 395px, 338px"
@@ -180,13 +178,13 @@ export default async function HomePage({ params: localeParams }: { params: Local
                 size="lg"
                 className="w-full max-w-[320px] lg:max-w-[555px] h-[42px] px-4"
               >
-                ПІДІБРАТИ ПК ЗА 30 СЕКУНД
+                {ui("pickFast")}
               </TechButtonLink>
             </div>
 
             <div className="mt-6 flex flex-col lg:flex-row lg:items-center gap-2">
               <p className="text-[10px] uppercase tracking-wider leading-[120%]">
-                або за бюджетом:
+                {ui("byBudget")}
               </p>
               <div className="flex flex-wrap items-center gap-3 mt-3 lg:mt-0">
                 {BUDGET_BUCKETS.map((b) => (
@@ -239,8 +237,8 @@ export default async function HomePage({ params: localeParams }: { params: Local
           </div>
           <Reveal>
             <SectionHeader
-              kicker="Як це працює"
-              title="ЯК ЗНАЙТИ СВІЙ ПК ЗА 30 СЕКУНД"
+              kicker={ui("how")}
+              title={ui("howFast")}
               titleClassName="text-black"
               kickerClassName="text-black mb-3"
               showKickerDot={false}
@@ -273,7 +271,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
                 variant="swap"
                 className="w-full md:max-w-[209px] h-[49px]"
               >
-                Почати підбір
+                {ui("startPick")}
               </TechButtonLink>
               <div className="absolute -z-10 top-[20px] hidden md:block h-[3px] w-full bg-black"></div>
               <div className="size-[19px] rounded-full bg-black absolute top-[11px] right-0" />
@@ -304,9 +302,9 @@ export default async function HomePage({ params: localeParams }: { params: Local
         </div>
         <Reveal>
           <SectionHeader
-            kicker="Чому нам довіряють"
-            title="5000+ КЛІЄНТІВ ОБИРАЮТЬ KONDOR PC"
-            subtitle="Ми беремо на себе все — від пошуку комплектуючих до післяпродажного обслуговування."
+            kicker={ui("trust")}
+            title={ui("clients")}
+            subtitle={ui("support")}
             titleClassName="mt-3 mb-5 max-w-[320px] md:max-w-full"
             subtitleClassName="mb-[60px] max-w-[320px] md:max-w-[473px]"
           />
@@ -341,9 +339,9 @@ export default async function HomePage({ params: localeParams }: { params: Local
           <div className="absolute -z-30 bottom-[-123px] lg:bottom-[-431px] right-[-685px] w-[735px] h-[735px] bg-[#005996] rounded-full blur-[220px]" />
           <Reveal>
             <SectionHeader
-              kicker="Відгуки клієнтів"
-              title="РЕАЛЬНІ ВІДГУКИ НАШИХ КЛІЄНТІВ"
-              subtitle="500+ відгуків та відміток у Instagram. Клієнти самі показують результати після покупки та діляться враженнями від ПК."
+              kicker={ui("reviews")}
+              title={ui("realReviews")}
+              subtitle={ui("reviewsText")}
               titleClassName="mt-3 mb-5"
             />
           </Reveal>
@@ -374,7 +372,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
                   "w-full md:max-w-[276px]",
                 )}
               >
-                Всі відгуки в Google <ArrowIcon className="-rotate-45 size-5" />
+                {ui("googleReviews")} <ArrowIcon className="-rotate-45 size-5" />
               </a>
             </div>
           </Reveal>
@@ -479,9 +477,9 @@ export default async function HomePage({ params: localeParams }: { params: Local
           <Reveal>
             <SectionHeader
               align="center"
-              kicker="Готовий?"
-              title="ОБЕРИ СВІЙ ПК"
-              subtitle="Підбір за 30 секунд або обирай за бюджетом. Доставка Новою Поштою."
+              kicker={ui("ready")}
+              title={ui("choosePc")}
+              subtitle={ui("choosePcText")}
               kickerClassName="text-black"
               titleClassName="text-black py-4"
               subtitleClassName="text-black lg:max-w-[424px]"
@@ -496,7 +494,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
                 variant="swap"
                 className="w-full md:max-w-[209px] h-[49px] lg:h-[51px] lg:text-[14px]"
               >
-                Підібрати ПК
+                {ui("pick")}
               </TechButtonLink>
               <div className="flex flex-wrap items-center gap-2">
                 {" "}

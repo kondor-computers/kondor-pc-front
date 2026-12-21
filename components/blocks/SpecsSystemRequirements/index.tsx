@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import type { ResolvedPageContext } from "@/lib/data/types";
 import type { GameSpecs } from "@/lib/data/types/game";
@@ -10,6 +11,7 @@ export function SpecsSystemRequirements({
 }: {
   pageContext: ResolvedPageContext;
 }) {
+  const ui = useTranslations("ui");
   const game = pageContext.game;
   if (!game) return null;
 
@@ -21,25 +23,25 @@ export function SpecsSystemRequirements({
     specs: GameSpecs;
   }> = [
     {
-      kicker: "Мінімальні",
-      title: "ГРА ЗАПУСТИТЬСЯ",
-      subtitle: "30–60 FPS на низьких",
+      kicker: ui("minimum"),
+      title: ui("launch"),
+      subtitle: ui("lowFps"),
       tone: "muted",
       specs: game.minSpecs,
     },
     {
-      kicker: "Рекомендовані",
-      title: "КОМФОРТНА ГРА",
-      subtitle: "144+ FPS на високих",
+      kicker: ui("recommendedSpecs"),
+      title: ui("comfortable"),
+      subtitle: ui("fastFps"),
       tone: "primary",
       specs: game.recSpecs,
     },
     ...(game.competitiveSpecs
       ? [
           {
-            kicker: "Для 240+ FPS",
+            kicker: ui("fps240"),
             title: "COMPETITIVE",
-            subtitle: "Стабільні 240–500+ FPS",
+            subtitle: ui("stableFps"),
             tone: "accent" as const,
             specs: game.competitiveSpecs,
           },
@@ -61,13 +63,13 @@ export function SpecsSystemRequirements({
   return (
     <div className="container-site py-16 md:py-20">
       <SectionHeader
-        kicker="Системні вимоги"
+        kicker={ui("requirements")}
         title={
           <>
-            ЩО ПОТРІБНО ДЛЯ <span className="text-brand-primary">{game.nameUk}</span>
+            {ui("requiredFor")} <span className="text-brand-primary">{game.nameUk}</span>
           </>
         }
-        subtitle="Офіційні вимоги Valve плюс наша рекомендація для competitive-гри на 240+ FPS."
+        subtitle={ui("requirementsText")}
         titleClassName="mt-3"
       />
 

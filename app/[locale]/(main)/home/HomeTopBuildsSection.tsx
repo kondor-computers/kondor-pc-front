@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { ViewportImage } from "@/components/shared/ViewportImage";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -15,6 +16,7 @@ export async function HomeTopBuildsSection({
 }: {
   topBuilds: Build[];
 }) {
+  const ui = await getTranslations("ui");
   const gamesCatalog = await getAllGames();
   const gameLabels = makeGameLabelMap(gamesCatalog);
   const gameShortLabels = makeGameShortLabelMap(gamesCatalog);
@@ -54,9 +56,9 @@ export async function HomeTopBuildsSection({
       </div>
       <Reveal>
         <SectionHeader
-          kicker="Найчастіше обирають цього місяця"
-          title="ТРИ ПЕРЕВІРЕНІ ЗБІРКИ В РІЗНИХ БЮДЖЕТАХ"
-          subtitle="По одній оптимальній моделі на кожен ціновий діапазон — з реальними FPS у популярних іграх."
+          kicker={ui("popular")}
+          title={ui("popularTitle")}
+          subtitle={ui("popularText")}
           className="lg:mb-[130px]"
           titleClassName="lg:max-w-[891px] lg:mt-7 lg:mb-10"
           subtitleClassName="lg:max-w-[428px]"
@@ -72,7 +74,7 @@ export async function HomeTopBuildsSection({
               gameLabels={gameLabels}
               gameShortLabels={gameShortLabels}
               highlightGames={["cs2", "warzone", "gta5"]}
-              badge={i === 1 ? "Хіт" : undefined}
+              badge={i === 1 ? ui("hit") : undefined}
             />
           ))}
         </div>

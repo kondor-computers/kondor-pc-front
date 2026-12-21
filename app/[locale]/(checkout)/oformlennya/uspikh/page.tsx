@@ -1,19 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { TechButtonLink } from "@/components/shared/TechButtonPrimitives";
 import { Check } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: { absolute: "Замовлення оформлено" },
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
-  },
-};
+export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
+  const locale = await initLocale(params);
+  const ui = await getTranslations({ locale, namespace: "ui" });
+  return {
+    title: { absolute: ui("orderPlaced") },
+    robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+  };
+}
 
 export default async function SuccessPage({
   params: localeParams,
@@ -23,6 +21,7 @@ export default async function SuccessPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
   const params = await searchParams;
   const orderNumber = params.order ?? "UA-XXXXXX-XXXX";
 
@@ -33,10 +32,10 @@ export default async function SuccessPage({
           <Check className="size-8 text-brand-primary" strokeWidth={3} />
         </div>
         <h1 className="font-display text-3xl font-bold md:text-4xl">
-          ДЯКУЄМО ЗА ЗАМОВЛЕННЯ!
+          {ui("thanks")}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Ми вже отримали вашу заявку. Номер замовлення:
+          {ui("orderReceived")}
         </p>
         <div className="tabular mt-1 rounded-md border border-border bg-surface px-3 py-1.5 font-body text-sm">
           {orderNumber}
@@ -45,10 +44,10 @@ export default async function SuccessPage({
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <TechButtonLink href="/" variant="white" className="h-12">
-          На головну
+          {ui("backHome")}
         </TechButtonLink>
         <TechButtonLink href="/pk" variant="primary" className="h-12">
-          Переглянути каталог
+          {ui("browse")}
         </TechButtonLink>
       </div>
     </div>

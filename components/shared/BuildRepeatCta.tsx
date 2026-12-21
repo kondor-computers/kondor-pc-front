@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { PriceBlock } from "@/components/shared/PriceBlock";
 import { PurchaseActions } from "@/components/shared/PurchaseActions";
 import { useProductConfigurator } from "@/components/shared/ProductConfigurator";
 
 export function BuildRepeatCta() {
+  const ui = useTranslations("ui");
   const { build, resolvedPriceUah, resolvedOldPriceUah, selectedOptions } =
     useProductConfigurator();
 
@@ -33,16 +35,16 @@ export function BuildRepeatCta() {
       <div className="relative grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-end">
         <div>
           <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-            Готовий?
+            {ui("ready")}
           </div>
           <h2 className="font-display text-3xl font-bold md:text-4xl">
-            Забирай {build.name}
+            {ui("take")} {build.name}
           </h2>
           <p className="mt-3 text-muted-foreground text-[16px] leading-[120%]">
             {build.shortTagline}.{" "}
             {build.status === "in_stock"
-              ? "В наявності — відправимо завтра."
-              : `Збірка за ${build.assemblyDays} дні після оплати.`}
+              ? ui("shipTomorrowText")
+              : ui("buildAfter", { days: build.assemblyDays })}
           </p>
           {nonDefaultPicks.length > 0 && (
             <ul className="tabular mt-4 space-y-1 text-sm text-muted-foreground">
@@ -71,7 +73,7 @@ export function BuildRepeatCta() {
             priceUah={build.priceUah}
           />
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            Гарантія 12 міс · Повернення 14 днів
+            {ui("warrantyShort")}
           </div>
         </div>
       </div>

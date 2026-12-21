@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   createContext,
   Suspense,
@@ -431,6 +434,8 @@ export function useProductConfiguratorOptional(): ConfiguratorValue | null {
 // ──────────────────────────────────────────────────────────────
 
 export function Configurator({ className }: { className?: string }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const {
     build,
     selections,
@@ -454,7 +459,7 @@ export function Configurator({ className }: { className?: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mt-1 text-[11px] font-medium uppercase text-muted-foreground">
-            Налаштуй під себе
+            {ui("configure")}
           </div>
         </div>
         <div className="min-w-0 text-right">
@@ -466,7 +471,7 @@ export function Configurator({ className }: { className?: string }) {
               )}
             >
               {deltaUah > 0 ? "+" : "−"}
-              {formatUah(Math.abs(deltaUah))} ₴ до бази
+              {formatUah(Math.abs(deltaUah))} {ui("extraPrice")}
             </div>
           )}
         </div>
@@ -478,7 +483,7 @@ export function Configurator({ className }: { className?: string }) {
           return (
             <div key={group.id}>
               <div className="mb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-                {group.label}
+                {catalogLabel(locale, group.label)}
               </div>
               <div className="space-y-1.5">
                 {group.options.map((opt) => {
@@ -521,16 +526,16 @@ export function Configurator({ className }: { className?: string }) {
                         )}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="font-medium">{opt.label}</span>
+                        <span className="font-medium">{catalogLabel(locale, opt.label)}</span>
                         {opt.description && (
                           <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                            {opt.description}
+                            {catalogLabel(locale, opt.description)}
                           </span>
                         )}
                       </span>
                       {locked ? (
                         <span className="shrink-0 text-[11px] text-muted-foreground">
-                          включено
+                          {ui("includedOption")}
                         </span>
                       ) : opt.priceDelta > 0 ? (
                         <span className="shrink-0 text-[11px] text-muted-foreground">
@@ -550,7 +555,7 @@ export function Configurator({ className }: { className?: string }) {
           <div key={group.id}>
             <div className="mb-1.5 flex items-baseline justify-between">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                {group.label}
+                {catalogLabel(locale, group.label)}
               </div>
             </div>
             <div className="flex flex-wrap gap-0.5">
@@ -571,10 +576,10 @@ export function Configurator({ className }: { className?: string }) {
                         : "border-border hover:border-white/25",
                     )}
                   >
-                    <span className="font-medium">{opt.label}</span>
+                    <span className="font-medium">{catalogLabel(locale, opt.label)}</span>
                     {opt.isIncluded ? (
                       <span className="ml-2 text-[11px] text-muted-foreground">
-                        включено
+                        {ui("includedOption")}
                       </span>
                     ) : opt.priceDelta !== 0 ? (
                       <span
@@ -594,7 +599,7 @@ export function Configurator({ className }: { className?: string }) {
             </div>
             {group.options.some((o) => o.description) && (
               <div className="mt-1 text-[11px] text-muted-foreground">
-                {group.options.find((o) => o.id === activeId)?.description}
+                {catalogLabel(locale, group.options.find((o) => o.id === activeId)?.description)}
               </div>
             )}
           </div>

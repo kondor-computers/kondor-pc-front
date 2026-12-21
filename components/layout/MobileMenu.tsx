@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -41,6 +42,7 @@ export function MobileMenu({
   navItems: NavEntry[];
   contacts?: MobileMenuContacts;
 }) {
+  const ui = useTranslations("ui");
   const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -94,7 +96,7 @@ export function MobileMenu({
       {/* Backdrop */}
       <button
         type="button"
-        aria-label="Закрити меню"
+        aria-label={ui("closeMenu")}
         onClick={onClose}
         className="absolute inset-0 size-full cursor-default bg-black/70 backdrop-blur-sm"
       />
@@ -103,7 +105,7 @@ export function MobileMenu({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Мобільне меню"
+        aria-label={ui("mobileMenu")}
         className={cn(
           "absolute inset-x-0 top-0 flex max-h-full flex-col overflow-y-auto",
           "border-b border-white/10 bg-background/95 backdrop-blur-xl",
@@ -147,7 +149,7 @@ export function MobileMenu({
             className="w-full h-9"
             onClick={() => onClose()}
           >
-            Підібрати ПК
+            {ui("pick")}
           </TechButtonLink>
 
           <div className="mt-5 grid grid-cols-3 gap-2">
@@ -157,7 +159,7 @@ export function MobileMenu({
               className="flex flex-col items-center gap-1.5 rounded-sm border border-white/8 bg-surface/50 py-3 text-[10px] uppercase tracking-wider text-muted-foreground transition hover:border-white/20 hover:text-foreground"
             >
               <Phone className="size-4" strokeWidth={1.75} />
-              Телефон
+              {ui("phone")}
             </a>
             <a
               href={contacts.telegramHref}

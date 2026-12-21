@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { SpecPill } from "@/components/shared/SpecPill";
@@ -7,7 +8,6 @@ import { ChassisArt } from "@/components/brand/ChassisArt";
 import { CardImageCarousel } from "@/components/shared/CardImageCarousel";
 import type { Build, Resolution } from "@/types/build";
 import {
-  defaultBuildImageAlt,
   resolveBuildGalleryImages,
 } from "@/lib/build/images";
 import { fpsTier, FPS_TIER_META } from "@/lib/fps-thresholds";
@@ -19,15 +19,6 @@ const RESOLUTION_LABEL = {
   "2k": "2K",
   "4k": "4K",
 } as const;
-
-function ukrainianDaysWord(count: number): string {
-  const n = Math.abs(Math.trunc(count)) % 100;
-  const last = n % 10;
-  if (n >= 11 && n <= 14) return "днів";
-  if (last === 1) return "день";
-  if (last >= 2 && last <= 4) return "дні";
-  return "днів";
-}
 
 /** Server-rendered catalog card — no gallery carousel JS. */
 export function BuildCardStatic({
@@ -54,17 +45,18 @@ export function BuildCardStatic({
   pcGrid?: boolean;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const statusLabel =
     build.status === "in_stock"
-      ? "В наявності"
+      ? ui("inStock")
       : build.status === "assemble_on_order"
-        ? `Збираємо за ${build.assemblyDays} ${ukrainianDaysWord(build.assemblyDays)}`
+        ? ui("buildDays", { days: build.assemblyDays })
         : build.status === "out_of_stock"
-          ? "Немає в наявності"
-          : "Архів";
+          ? ui("soldOut")
+          : ui("archive");
 
   const galleryImages = resolveBuildGalleryImages(build);
-  const defaultAlt = defaultBuildImageAlt();
+  const defaultAlt = ui("gamingAltLower");
   const displayResolution = fpsResolution ?? build.targetResolution;
 
   return (
@@ -125,7 +117,7 @@ export function BuildCardStatic({
         {variant === "full" && highlightGames && highlightGames.length > 0 && (
           <div className="tabular space-y-1.5 rounded-md border border-border bg-background/40 py-3 px-1.5">
             <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              У твоїх іграх · {RESOLUTION_LABEL[displayResolution]}
+              {ui("yourGames")} {RESOLUTION_LABEL[displayResolution]}
             </div>
             {highlightGames.slice(0, 3).map((slug) => {
               const entry = build.fps.find(
@@ -166,7 +158,7 @@ export function BuildCardStatic({
             showInstallment={false}
           />
           <TechButtonDisplay size="sm" variant="inverse" className="w-full h-9">
-            Детальніше
+            {ui("more")}
           </TechButtonDisplay>
         </div>
 

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import BlogHero from "@/components/blog/BlogHero";
@@ -40,11 +41,6 @@ export async function generateMetadata({
   };
 }
 
-const crumbs = [
-  { label: "Головна", href: "/" },
-  { label: "Блог", href: "/blog" },
-];
-
 export default async function BlogPage({
   params: localeParams,
   searchParams,
@@ -53,6 +49,11 @@ export default async function BlogPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
+  const crumbs = [
+    { label: ui("home"), href: "/" },
+    { label: ui("blog"), href: "/blog" },
+  ];
   const [params, blogPosts, pageData] = await Promise.all([
     searchParams,
     getAllBlogPosts(),

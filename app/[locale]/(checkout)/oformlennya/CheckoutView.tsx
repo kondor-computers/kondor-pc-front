@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import type { UiTranslator } from "@/i18n/ui";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { createLanguageDraft } from "@/i18n/useLanguageDraft";
 import { useLocale } from "next-intl";
@@ -165,8 +168,8 @@ function visiblePaymentOptions(group: "main" | "other") {
   );
 }
 
-function deliverySummaryLabel(method: DeliveryMethod): string {
-  if (method === "self_pickup") return "Безкоштовно";
+function deliverySummaryLabel(ui: UiTranslator, method: DeliveryMethod): string {
+  if (method === "self_pickup") return ui("free");
   return "200–400 ₴";
 }
 
@@ -242,6 +245,32 @@ const useCheckoutDraft = createLanguageDraft<{
 }>();
 
 export function CheckoutView() {
+  const ui = useTranslations("ui");
+  // В уведомлениях сохраняются исходные подписи.
+  const optionLabels: Record<string, string> = {
+    "Нова Пошта — відділення": ui("branch"),
+    "200–400 ₴ · 1–3 дні": ui("branchTime"),
+    "Нова Пошта — кур'єр": ui("courier"),
+    "200–400 ₴ · 1–2 дні": ui("courierTime"),
+    "Самовивіз з шоуруму": ui("pickupShowroom"),
+    "Безкоштовно · за попереднім записом": ui("pickupNote"),
+    "Карта (MonoPay)": ui("card"),
+    "Комісія сервісу 1.3%": ui("cardFee"),
+    "Оплата при отриманні на НП": ui("cod"),
+    "Комісія НП: 2% + 20 ₴": ui("codFee"),
+    "Розстрочка": ui("installments"),
+    "ПриватБанк, Monobank, ПУМБ чи А-Банк": ui("banks"),
+    "Частинами Monobank": ui("monoParts"),
+    "4 платежі без %": ui("fourPayments"),
+    "Частинами ПриватБанк": ui("privatParts"),
+    "до 9 платежів": ui("ninePayments"),
+    "Частинами ПУМБ": ui("pumbParts"),
+    "до 12 місяців": ui("months12"),
+    "Безготівковий (IBAN)": ui("cashless"),
+    "Менеджер надішле рахунок": ui("sendInvoice"),
+    "Для ФОП / ЮО": ui("business"),
+    "Рахунок, договір, УПД": ui("businessDocs"),
+  };
   const cartHydrated = useCartStore((s) => s.hydrated);
   const { items: cartItems, totalUah, clear } = useCartStore();
   const router = useRouter();
@@ -266,7 +295,7 @@ export function CheckoutView() {
     async (rawCode: string, opts?: { silent?: boolean }) => {
       const code = normalizePromoCodeInput(rawCode);
       if (!code) {
-        if (!opts?.silent) setPromoError("Введіть промокод");
+        if (!opts?.silent) setPromoError(ui("enterPromo"));
         setAppliedPromo(null);
         return null;
       }
@@ -296,7 +325,15 @@ export function CheckoutView() {
 
         if (!res.ok || !data.application) {
           if (!opts?.silent) {
-            setPromoError(data.error ?? "Промокод не дійсний");
+            const messages: Record<string, string> = {
+              "Введіть промокод": ui("enterPromo"),
+              "Кошик порожній": ui("emptyCart"),
+              "Промокод не знайдено": ui("promoMissing"),
+              "Промокод ще не активний": ui("promoNotStarted"),
+              "Промокод більше не діє": ui("codeExpired"),
+              "Не вдалося перевірити промокод": ui("promoFailure"),
+            };
+            setPromoError(messages[data.error ?? ""] ?? ui("invalidPromo"));
           }
           setAppliedPromo(null);
           setAppliedCode(null);
@@ -310,7 +347,7 @@ export function CheckoutView() {
         return data.application;
       } catch {
         if (!opts?.silent) {
-          setPromoError("Не вдалося перевірити промокод");
+          setPromoError(ui("promoFailure"));
         }
         setAppliedPromo(null);
         setAppliedCode(null);
@@ -319,7 +356,7 @@ export function CheckoutView() {
         if (!opts?.silent) setPromoLoading(false);
       }
     },
-    [cartItems],
+    [cartItems, ui],
   );
 
   useEffect(() => {
@@ -361,7 +398,7 @@ export function CheckoutView() {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<OrderFormValues>({
-    resolver: zodResolver(orderSchema),
+    resolver: zodResolver(orderSchema(ui)),
     mode: "onBlur",
     defaultValues: {
       customerPhone: "+380",
@@ -641,7 +678,7 @@ export function CheckoutView() {
       <div
         className="grid gap-8 md:grid-cols-[1fr_340px]"
         aria-busy="true"
-        aria-label="Завантаження оформлення"
+        aria-label={ui("checkoutLoading")}
       >
         <div className="space-y-10">
           <div className="h-48 animate-pulse rounded-lg bg-muted/20" />
@@ -656,15 +693,15 @@ export function CheckoutView() {
   if (cartItems.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-surface p-10 text-center">
-        <div className="font-display text-xl font-bold">Кошик порожній</div>
+        <div className="font-display text-xl font-bold">{ui("emptyCart")}</div>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Додай збірку в кошик, щоб оформити замовлення.
+          {ui("addBuild")}
         </p>
         <Link
           href="/pk"
           className={cn(buttonVariants({ variant: "default" }), "mt-6")}
         >
-          У каталог →
+          {ui("toCatalog")}
         </Link>
       </div>
     );
@@ -678,20 +715,20 @@ export function CheckoutView() {
       <div className="space-y-10">
         {/* 1 · CONTACT */}
         <section className="rounded-lg border border-border bg-surface p-6">
-          <SectionNumber n="1" title="Твої контакти" />
+          <SectionNumber n="1" title={ui("yourContacts")} />
           <div className="mt-5 space-y-4">
             <Field
-              label="Ім'я та прізвище"
+              label={ui("fullName")}
               error={errors.customerName?.message}
             >
               <Input
-                placeholder="Іван Петренко"
+                placeholder={ui("sampleName")}
                 {...register("customerName")}
               />
             </Field>
             <Field
-              label="Телефон"
-              hint="Менеджер зателефонує для підтвердження"
+              label={ui("phone")}
+              hint={ui("confirmCall")}
               error={errors.customerPhone?.message}
             >
               <Input
@@ -701,11 +738,11 @@ export function CheckoutView() {
             </Field>
             <Field
               label="Telegram"
-              hint="Напишемо номер замовлення та трек-номер"
+              hint={ui("tracking")}
               error={errors.customerTelegram?.message}
             >
               <Input
-                placeholder="Нік або номер"
+                placeholder={ui("handle")}
                 autoComplete="username"
                 {...register("customerTelegram")}
               />
@@ -719,7 +756,7 @@ export function CheckoutView() {
           <>
             {/* 2 · DELIVERY */}
             <section className="rounded-lg border border-border bg-surface p-6">
-              <SectionNumber n="2" title="Доставка" />
+              <SectionNumber n="2" title={ui("delivery")} />
               <div className="mt-5 space-y-3">
                 {DELIVERY_OPTIONS.map((opt) => {
                   const active = deliveryMethod === opt.value;
@@ -753,9 +790,9 @@ export function CheckoutView() {
                       </div>
                       <opt.icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
                       <div>
-                        <div className="font-medium">{opt.title}</div>
+                        <div className="font-medium">{optionLabels[opt.title] ?? opt.title}</div>
                         <div className="text-xs text-muted-foreground">
-                          {opt.note}
+                          {optionLabels[opt.note] ?? opt.note}
                         </div>
                       </div>
                     </label>
@@ -766,10 +803,10 @@ export function CheckoutView() {
               {/* Cascading fields */}
               {deliveryMethod !== "self_pickup" && (
                 <div className="mt-5 space-y-4">
-                  <Field label="Місто" error={errors.deliveryCity?.message}>
+                  <Field label={ui("city")} error={errors.deliveryCity?.message}>
                     <div className="relative">
                       <Input
-                        placeholder="Почни вводити — з'явиться підказка"
+                        placeholder={ui("cityHint")}
                         value={cityQuery}
                         onChange={(e) => {
                           setCityQuery(e.target.value);
@@ -785,7 +822,7 @@ export function CheckoutView() {
                       />
                       {cityOpen && cityLoading && (
                         <p className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover px-3 py-2 text-xs text-muted-foreground shadow-lg">
-                          Шукаємо міста…
+                          {ui("citySearch")}
                         </p>
                       )}
                       {cityOpen &&
@@ -793,7 +830,7 @@ export function CheckoutView() {
                         cityQuery.trim().length > 0 &&
                         cityOptions.length === 0 && (
                           <p className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover px-3 py-2 text-xs text-muted-foreground shadow-lg">
-                            Нічого не знайдено
+                            {ui("nothing")}
                           </p>
                         )}
                       {cityOpen && !cityLoading && cityOptions.length > 0 && (
@@ -829,7 +866,7 @@ export function CheckoutView() {
 
                   {deliveryMethod === "np_branch" && (
                     <Field
-                      label="Відділення Нової Пошти"
+                      label={ui("postOffice")}
                       error={errors.deliveryBranchNumber?.message}
                     >
                       <input
@@ -840,8 +877,8 @@ export function CheckoutView() {
                         <Input
                           placeholder={
                             cityRef
-                              ? "Номер відділення, поштомату або адреса"
-                              : "Спершу оберіть місто"
+                              ? ui("postOfficeHint")
+                              : ui("chooseCityFirst")
                           }
                           value={branchQuery}
                           disabled={!cityRef || branchesLoading}
@@ -861,7 +898,7 @@ export function CheckoutView() {
                         />
                         {branchOpen && branchesLoading && (
                           <p className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover px-3 py-2 text-xs text-muted-foreground shadow-lg">
-                            Завантажуємо відділення…
+                            {ui("branchLoading")}
                           </p>
                         )}
                         {branchOpen &&
@@ -870,7 +907,7 @@ export function CheckoutView() {
                           branchQuery.trim().length > 0 &&
                           filteredBranches.length === 0 && (
                             <p className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover px-3 py-2 text-xs text-muted-foreground shadow-lg">
-                              Нічого не знайдено
+                              {ui("nothing")}
                             </p>
                           )}
                         {branchOpen &&
@@ -907,11 +944,11 @@ export function CheckoutView() {
 
                   {deliveryMethod === "np_courier" && (
                     <Field
-                      label="Адреса доставки"
+                      label={ui("address")}
                       error={errors.deliveryAddress?.message}
                     >
                       <Input
-                        placeholder="Вулиця, будинок, квартира"
+                        placeholder={ui("street")}
                         {...register("deliveryAddress")}
                       />
                     </Field>
@@ -922,7 +959,7 @@ export function CheckoutView() {
 
             {/* 3 · PAYMENT */}
             <section className="rounded-lg border border-border bg-surface p-6">
-              <SectionNumber n="3" title="Спосіб оплати" />
+              <SectionNumber n="3" title={ui("paymentMethod")} />
               <div className="mt-5 space-y-3">
                 {visiblePaymentOptions("main").map((opt) => {
                   const active = paymentMethod === opt.value;
@@ -959,10 +996,10 @@ export function CheckoutView() {
                       </div>
                       <opt.icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
                       <div className="flex-1">
-                        <div className="font-medium">{opt.title}</div>
+                        <div className="font-medium">{optionLabels[opt.title] ?? opt.title}</div>
                         {opt.note && (
                           <div className="text-xs text-muted-foreground">
-                            {opt.note}
+                            {optionLabels[opt.note] ?? opt.note}
                           </div>
                         )}
                         {opt.value === "monobank_parts" && (
@@ -972,7 +1009,7 @@ export function CheckoutView() {
                         )}
                         {opt.value === "monopay" && (
                           <div className="tabular mt-1 text-xs text-muted-foreground">
-                            Підсумок з комісією:{" "}
+                            {ui("withFee")}{" "}
                             <span className="font-semibold text-foreground">
                               {formatPrice(monopayTotalUah)}
                             </span>
@@ -980,7 +1017,7 @@ export function CheckoutView() {
                         )}
                         {opt.value === "cod" && codDisabled && (
                           <div className="mt-1 text-xs text-destructive">
-                            Недоступно при самовивозі
+                            {ui("noPickup")}
                           </div>
                         )}
                       </div>
@@ -989,7 +1026,7 @@ export function CheckoutView() {
                 })}
               </div>
               <div className="mt-4 text-[11px] uppercase tracking-wider text-muted-foreground">
-                ─── Інші способи ───
+                {ui("otherMethods")}
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {visiblePaymentOptions("other").map((opt) => {
@@ -1012,10 +1049,10 @@ export function CheckoutView() {
                       />
                       <opt.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       <div>
-                        <div className="font-medium">{opt.title}</div>
+                        <div className="font-medium">{optionLabels[opt.title] ?? opt.title}</div>
                         {opt.note && (
                           <div className="text-[11px] text-muted-foreground">
-                            {opt.note}
+                            {optionLabels[opt.note] ?? opt.note}
                           </div>
                         )}
                       </div>
@@ -1031,22 +1068,21 @@ export function CheckoutView() {
         <section className="rounded-lg border border-border bg-surface p-6">
           <SectionNumber
             n={CHECKOUT_CONTACTS_ONLY ? "2" : "4"}
-            title="Готовий?"
+            title={ui("ready")}
           />
           <div className="mt-5 space-y-4">
             {CHECKOUT_CONTACTS_ONLY ? (
               <p className="text-sm text-muted-foreground">
-                Менеджер зателефонує, щоб підтвердити замовлення та узгодити
-                доставку й оплату.
+                {ui("managerCall")}
               </p>
             ) : (
               <>
-                <Field label="Коментар до замовлення" hint="Не обов'язково">
+                <Field label={ui("comment")} hint={ui("optional")}>
                   <textarea
                     {...register("customerComment")}
                     rows={3}
                     className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:border-ring focus-visible:outline-none"
-                    placeholder="Побажання, деталі, зручний час дзвінка..."
+                    placeholder={ui("commentHint")}
                   />
                 </Field>
 
@@ -1057,19 +1093,19 @@ export function CheckoutView() {
                     className="mt-0.5 size-4 shrink-0 rounded border-border"
                   />
                   <span className="text-muted-foreground">
-                    Погоджуюсь з умовами{" "}
+                    {ui("agree")}{" "}
                     <Link
                       href="/legal/publichna-oferta"
                       className="text-foreground underline underline-offset-4"
                     >
-                      публічної оферти
+                      {ui("offerLink")}
                     </Link>{" "}
-                    та{" "}
+                    {ui("and")}{" "}
                     <Link
                       href="/legal/politika-konfidentsiynosti"
                       className="text-foreground underline underline-offset-4"
                     >
-                      політикою конфіденційності
+                      {ui("privacyLink")}
                     </Link>
                   </span>
                 </label>
@@ -1083,8 +1119,7 @@ export function CheckoutView() {
 
             {submitError && (
               <p className="text-center text-sm text-destructive">
-                Не вдалося оформити замовлення. Спробуй ще раз або напиши нам у
-                Telegram.
+                {ui("orderError")}
               </p>
             )}
             <TechButton
@@ -1094,31 +1129,31 @@ export function CheckoutView() {
               disabled={isSubmitting}
             >
               {isSubmitting
-                ? "Оформлюємо..."
+                ? ui("ordering")
                 : CHECKOUT_CONTACTS_ONLY
-                  ? "Залишити заявку"
-                  : "Підтвердити замовлення"}
+                  ? ui("request")
+                  : ui("confirmOrder")}
             </TechButton>
             {CHECKOUT_CONTACTS_ONLY && (
               <p className="text-center text-xs text-muted-foreground">
-                Натискаючи кнопку, погоджуюсь з умовами{" "}
+                {ui("buttonConsent")}{" "}
                 <Link
                   href="/legal/publichna-oferta"
                   className="text-foreground underline underline-offset-4"
                 >
-                  публічної оферти
+                  {ui("offerLink")}
                 </Link>{" "}
-                та{" "}
+                {ui("and")}{" "}
                 <Link
                   href="/legal/politika-konfidentsiynosti"
                   className="text-foreground underline underline-offset-4"
                 >
-                  політикою конфіденційності
+                  {ui("privacyLink")}
                 </Link>
               </p>
             )}
             <p className="text-center text-[11px] uppercase tracking-wider text-muted-foreground">
-              Гарантія 12 міс · Повернення 14 днів
+              {ui("warrantyShort")}
             </p>
           </div>
         </section>
@@ -1127,7 +1162,7 @@ export function CheckoutView() {
       {/* SUMMARY */}
       <aside className="h-fit space-y-4 rounded-lg border border-border bg-surface p-5 md:sticky md:top-20">
         <div className="mb-2 text-[11px] uppercase tracking-wider text-muted-foreground">
-          Твоє замовлення
+          {ui("yourOrder")}
         </div>
         <ul className="space-y-3">
           {cartItems.map((item) => {
@@ -1170,18 +1205,18 @@ export function CheckoutView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-display text-sm font-bold uppercase">
-                    {item.name}
+                    {catalogLabel(locale, item.name)}
                   </div>
                   {item.colorName && (
                     <div className="mt-0.5 text-[10px] text-muted-foreground">
-                      Колір: {item.colorName}
+                      {ui("color")} {catalogLabel(locale, item.colorName)}
                     </div>
                   )}
                   {item.options && item.options.length > 0 && (
                     <ul className="mt-0.5 text-[10px] text-muted-foreground">
                       {item.options.map((o) => (
                         <li key={`${o.groupId}:${o.optionId}`}>
-                          {o.groupLabel}: {o.optionLabel}
+                          {catalogLabel(locale, o.groupLabel)}: {catalogLabel(locale, o.optionLabel)}
                         </li>
                       ))}
                     </ul>
@@ -1201,19 +1236,19 @@ export function CheckoutView() {
         </ul>
         <div className="space-y-1.5 border-t border-border pt-4 text-sm">
           <div className="flex justify-between text-muted-foreground">
-            <span>Товарів на</span>
+            <span>{ui("itemsSubtotal")}</span>
             <span className="tabular">{formatPrice(cartTotal)}</span>
           </div>
           {discountUah > 0 && appliedPromo ? (
             <div className="flex justify-between text-emerald-400/90">
-              <span>Промокод {appliedPromo.promo.code}</span>
+              <span>{ui("promoCode")} {appliedPromo.promo.code}</span>
               <span className="tabular">−{formatPrice(discountUah)}</span>
             </div>
           ) : null}
           {!CHECKOUT_CONTACTS_ONLY && (
             <div className="flex justify-between text-muted-foreground">
-              <span>Доставка</span>
-              <span>{deliverySummaryLabel(deliveryMethod)}</span>
+              <span>{ui("delivery")}</span>
+              <span>{deliverySummaryLabel(ui, deliveryMethod)}</span>
             </div>
           )}
         </div>
@@ -1221,7 +1256,7 @@ export function CheckoutView() {
         <div className="rounded-md border border-border bg-background/50 p-3">
           <div className="mb-2 flex items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground">
             <Tag className="size-3.5" aria-hidden />
-            Промокод
+            {ui("promoCode")}
           </div>
           {appliedPromo ? (
             <div className="flex items-center justify-between gap-2">
@@ -1230,7 +1265,7 @@ export function CheckoutView() {
                   {appliedPromo.promo.code}
                 </div>
                 <div className="text-xs text-emerald-400/90">
-                  Застосовано · −{formatPrice(discountUah)}
+                  {ui("applied")}{formatPrice(discountUah)}
                 </div>
               </div>
               <button
@@ -1242,7 +1277,7 @@ export function CheckoutView() {
                   setPromoError(null);
                 }}
                 className="rounded-md p-1.5 text-muted-foreground transition hover:bg-white/5 hover:text-foreground"
-                aria-label="Прибрати промокод"
+                aria-label={ui("removePromo")}
               >
                 <X className="size-4" />
               </button>
@@ -1256,7 +1291,7 @@ export function CheckoutView() {
                     setPromoInput(e.target.value.toUpperCase());
                     setPromoError(null);
                   }}
-                  placeholder="Введіть промокод"
+                  placeholder={ui("enterPromo")}
                   className="h-9"
                   autoComplete="off"
                 />
@@ -1274,7 +1309,7 @@ export function CheckoutView() {
                 <p className="text-xs text-destructive">{promoError}</p>
               ) : (
                 <p className="text-[11px] text-muted-foreground">
-                  Окремі знижки на ПК та аксесуари
+                  {ui("promoHint")}
                 </p>
               )}
             </div>
@@ -1283,7 +1318,7 @@ export function CheckoutView() {
 
         <div className="border-t border-border pt-3">
           <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            {CHECKOUT_CONTACTS_ONLY ? "Разом" : "До сплати"}
+            {CHECKOUT_CONTACTS_ONLY ? ui("total") : ui("payable")}
           </div>
           <div className="tabular font-heading text-3xl font-bold">
             {!CHECKOUT_CONTACTS_ONLY && paymentMethod === "monopay"
@@ -1292,7 +1327,7 @@ export function CheckoutView() {
           </div>
           {paymentMethod === "monobank_parts" && (
             <div className="tabular mt-1 text-xs text-muted-foreground">
-              {formatInstallment(orderTotalUah, 4)} Monobank без %
+              {formatInstallment(orderTotalUah, 4)} {ui("monoNoInterest")}
             </div>
           )}
         </div>

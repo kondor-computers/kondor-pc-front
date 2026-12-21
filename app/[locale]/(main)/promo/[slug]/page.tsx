@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { draftMetadata, initLocale } from "@/i18n/page";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
@@ -57,12 +58,13 @@ export async function generateMetadata({
 }
 
 function PromoExpiredBanner() {
+  const ui = useTranslations("ui");
   return (
     <div
       role="status"
       className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-3 text-center text-sm text-amber-200"
     >
-      Подія завершилась. Інформація нижче залишена для довідки.
+      {ui("expired")}
     </div>
   );
 }

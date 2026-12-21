@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type MouseEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SanityImage } from "@/components/shared/SanityImage";
@@ -32,6 +33,7 @@ export function CardImageCarousel({
   priority?: boolean;
   pcGrid?: boolean;
 }) {
+  const ui = useTranslations("ui");
   const [index, setIndex] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
 
@@ -77,7 +79,7 @@ export function CardImageCarousel({
           <button
             type="button"
             onClick={(e) => flip(e, -1)}
-            aria-label="Попереднє фото"
+            aria-label={ui("previousPhoto")}
             className={cn(
               "absolute left-2 top-1/2 z-20 -translate-y-1/2",
               "flex size-8 items-center justify-center rounded-full",
@@ -92,7 +94,7 @@ export function CardImageCarousel({
           <button
             type="button"
             onClick={(e) => flip(e, +1)}
-            aria-label="Наступне фото"
+            aria-label={ui("nextPhoto")}
             className={cn(
               "absolute right-2 top-1/2 z-20 -translate-y-1/2",
               "flex size-8 items-center justify-center rounded-full",

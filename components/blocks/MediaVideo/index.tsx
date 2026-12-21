@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {useState} from "react";
 import { SanityImage } from "@/components/shared/SanityImage";
 import type {ImageAsset} from "@/lib/data/types/content";
@@ -29,6 +30,7 @@ export function MediaVideo({
   caption?: string;
   posterImage?: ImageAsset;
 }) {
+  const ui = useTranslations("ui");
   const [playing, setPlaying] = useState(false);
   const youTubeId = detectYouTubeId(videoUrl);
   const vimeoId = !youTubeId ? detectVimeoId(videoUrl) : null;
@@ -45,7 +47,7 @@ export function MediaVideo({
           {playing && embedSrc ? (
             <iframe
               src={embedSrc}
-              title={caption || "Відео"}
+              title={caption || ui("video")}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="absolute inset-0 size-full"
@@ -55,7 +57,7 @@ export function MediaVideo({
               {posterImage?.src ? (
                 <SanityImage
                   src={posterImage.src}
-                  alt={posterImage.alt || caption || "Відео"}
+                  alt={posterImage.alt || caption || ui("video")}
                   fill
                   sizes="(min-width: 1280px) 1280px, 100vw"
                   className="object-cover"
@@ -70,7 +72,7 @@ export function MediaVideo({
                 type="button"
                 onClick={() => setPlaying(true)}
                 className="absolute inset-0 grid place-items-center bg-black/30 transition-colors hover:bg-black/40"
-                aria-label="Відтворити відео"
+                aria-label={ui("playVideo")}
               >
                 <span className="flex size-16 items-center justify-center rounded-full bg-brand-primary text-black shadow-lg md:size-20">
                   <svg

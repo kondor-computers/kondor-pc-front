@@ -1,5 +1,7 @@
 "use client";
 
+import type { UiTranslator } from "@/i18n/ui";
+import { useTranslations } from "next-intl";
 import { Target, Monitor, Gamepad2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fpsTier } from "@/lib/fps-thresholds";
@@ -11,14 +13,14 @@ const RES_LABEL: Record<Build["targetResolution"], string> = {
   "4k": "4K · 3840×2160",
 };
 
-function resolutionAudience(r: Build["targetResolution"]): string {
+function resolutionAudience(ui: UiTranslator, r: Build["targetResolution"]): string {
   switch (r) {
     case "fullhd":
-      return "для 144+ Hz моніторів і компетитивних шутерів";
+      return ui("audienceHd");
     case "2k":
-      return "для плавного 2K без компромісів у деталях";
+      return ui("audience2k");
     case "4k":
-      return "для кінематографічного 4K гри та стрімінгу";
+      return ui("audience4k");
   }
 }
 
@@ -37,6 +39,7 @@ export function BuildAudience({
   gameLabels?: Record<string, string>;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   // Top games this build runs in the green tier at its target resolution.
   const greenGames = build.fps
     .filter(
@@ -49,21 +52,21 @@ export function BuildAudience({
   const bullets: Array<{ icon: React.ComponentType<{ className?: string }>; kicker: string; text: string }> = [
     {
       icon: Target,
-      kicker: "Кому підійде",
+      kicker: ui("audience"),
       text: build.shortTagline,
     },
     {
       icon: Monitor,
-      kicker: "Роздільна здатність",
-      text: `${RES_LABEL[build.targetResolution]} — ${resolutionAudience(build.targetResolution)}`,
+      kicker: ui("resolutionFull"),
+      text: `${RES_LABEL[build.targetResolution]} — ${resolutionAudience(ui, build.targetResolution)}`,
     },
   ];
 
   if (greenGames.length > 0) {
     bullets.push({
       icon: Gamepad2,
-      kicker: "Стабільно тримає",
-      text: `${greenGames.join(", ")} — на високих у 144+ FPS`,
+      kicker: ui("holds"),
+      text: ui("highFps", { value0: greenGames.join(", ") }),
     });
   }
 

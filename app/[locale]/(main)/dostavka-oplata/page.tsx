@@ -1,7 +1,8 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
-import { faqsByScope, visibleFaqs } from "@/lib/mock/faqs";
+import { faqsByScope, localizedFaqs } from "@/lib/mock/faqs";
 import {
   Truck,
   Package,
@@ -29,98 +30,91 @@ export async function generateMetadata({ params: localeParams }: { params: Local
   return metadataForSitePage("seoDeliveryPaymentPage");
 }
 
-const DELIVERY = [
-  {
-    icon: Truck,
-    title: "Нова Пошта — відділення",
-    price: "200–400 ₴",
-    term: "1–3 дні",
-    note: "Доставка по всій Україні",
-  },
-  {
-    icon: Package,
-    title: "Нова Пошта — кур'єр",
-    price: "200–400 ₴",
-    term: "1–2 дні",
-    note: "Залежно від адреси",
-  },
-  {
-    icon: MapPin,
-    title: "Самовивіз",
-    price: "Безкоштовно",
-    term: "за записом",
-    note: "Київ",
-  },
-];
-
-const PACKING = [
-  { icon: Package, text: "Страхуємо кожне замовлення на повну вартість" },
-  { icon: Package, text: "Додаткова фіксація компонентів всередині корпусу" },
-  { icon: Shield, text: "Пінопластові вставки на всіх сторонах" },
-];
-
-const PAYMENT = [
-  {
-    icon: CreditCard,
-    title: "Карта онлайн (MonoPay)",
-    text: "Миттєве підтвердження. Комісія 1.3% додається до суми.",
-  },
-  {
-    icon: Wallet,
-    title: "Розстрочка",
-    text: "Від ПриватБанку, Monobank, ПУМБ чи А-Банку. Менеджер допоможе оформити найзручніший варіант.",
-  },
-  {
-    icon: Wallet,
-    title: "Monobank Частинами",
-    text: "3 платежі без %. Оформлення онлайн 2 хв.",
-    visible: false,
-  },
-  {
-    icon: Wallet,
-    title: "ПУМБ Частинами",
-    text: "До 24 місяців (% залежить від терміну).",
-    visible: false,
-  },
-  {
-    icon: Building2,
-    title: "ФОП / ЮО — рахунок",
-    text: "Рахунок, договір та закриваючі документи для ФОП/ЮО.",
-  },
-  {
-    icon: Package,
-    title: "Оплата при отриманні на НП",
-    text: "Комісія НП: 2% + 20 ₴.",
-  },
-  {
-    icon: Wallet,
-    title: "ПриватБанк Оплата частинами",
-    text: "До 24 місяців (% залежить від терміну).",
-    visible: false,
-  },
-  {
-    icon: Banknote,
-    title: "Безготівковий IBAN",
-    text: "Переказ на наш IBAN — для фізосіб.",
-  },
-  {
-    icon: Bitcoin,
-    title: "Криптовалюта",
-    text: "USDT, BTC, ETH — за домовленістю з менеджером.",
-  },
-];
-
-function visiblePaymentOptions() {
-  return PAYMENT.filter((p) => p.visible !== false);
-}
-
-const faqs = [...faqsByScope("delivery"), ...faqsByScope("payment")];
-const items = faqs.length > 0 ? faqs : visibleFaqs().slice(0, 5);
-const faqSchema = faqPageJsonLd(items);
-const paymentOptions = visiblePaymentOptions();
-
 export default async function DeliveryPaymentPage({ params: localeParams }: { params: LocaleParams }) {
-  await initLocale(localeParams);
+  const locale = await initLocale(localeParams);
+  const faqs = [...faqsByScope("delivery", locale), ...faqsByScope("payment", locale)];
+  const items = faqs.length > 0 ? faqs : localizedFaqs(locale).slice(0, 5);
+  const faqSchema = faqPageJsonLd(items);
+  const ui = await getTranslations("ui");
+  const DELIVERY = [
+    {
+      icon: Truck,
+      title: ui("branch"),
+      price: "200–400 ₴",
+      term: ui("threeDays"),
+      note: ui("nationwide"),
+    },
+    {
+      icon: Package,
+      title: ui("courier"),
+      price: "200–400 ₴",
+      term: ui("twoDays"),
+      note: ui("byAddress"),
+    },
+    {
+      icon: MapPin,
+      title: ui("pickup"),
+      price: ui("free"),
+      term: ui("appointment"),
+      note: ui("kyiv"),
+    },
+  ];
+  const PACKING = [
+    { icon: Package, text: ui("insurance") },
+    { icon: Package, text: ui("fastening") },
+    { icon: Shield, text: ui("foam") },
+  ];
+  const PAYMENT = [
+    {
+      icon: CreditCard,
+      title: ui("onlineCard"),
+      text: ui("instant"),
+    },
+    {
+      icon: Wallet,
+      title: ui("installments"),
+      text: ui("bankHelp"),
+    },
+    {
+      icon: Wallet,
+      title: ui("monoSplit"),
+      text: ui("monoTerms"),
+      visible: false,
+    },
+    {
+      icon: Wallet,
+      title: ui("pumbSplit"),
+      text: ui("pumbTerms"),
+      visible: false,
+    },
+    {
+      icon: Building2,
+      title: ui("businessBill"),
+      text: ui("businessTerms"),
+    },
+    {
+      icon: Package,
+      title: ui("cod"),
+      text: ui("postFee"),
+    },
+    {
+      icon: Wallet,
+      title: ui("privatSplit"),
+      text: ui("pumbTerms"),
+      visible: false,
+    },
+    {
+      icon: Banknote,
+      title: ui("iban"),
+      text: ui("ibanTerms"),
+    },
+    {
+      icon: Bitcoin,
+      title: ui("crypto"),
+      text: ui("cryptoTerms"),
+    },
+  ];
+  const paymentOptions = PAYMENT.filter(p => p.visible !== false);
   return (
     <>
       <DeferredSitePageSchema
@@ -133,9 +127,9 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
         <section>
           <div className="relative container-site pt-8 lg:pt-12 pb-[50px] lg:pb-25">
             <SectionHeader
-              kicker="Доставка та оплата"
-              title="ШВИДКА ДОСТАВКА ПО УКРАЇНІ, ЗРУЧНА ОПЛАТА"
-              subtitle="Надійно пакуємо та відправляємо ПК по всій Україні. Безготівкова оплата та кілька способів отримання замовлення."
+              kicker={ui("deliveryPayment")}
+              title={ui("deliveryTitle")}
+              subtitle={ui("deliveryText")}
               titleAs="h1"
               className="mb-0"
               titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 md:max-w-[1054px]"
@@ -148,7 +142,7 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
           <div className="hidden lg:block absolute -z-30 bottom-[-40px] lg:top-[-210px] right-[-218px] lg:right-[-160px] w-[503px] h-[522px] pointer-events-none">
             <Image
               src="/images/delivery/pc.webp"
-              alt="Ігровий ПК Kondor PC"
+              alt={ui("gamingAlt")}
               width={503}
               height={522}
               sizes="(min-width: 1024px) 640px, 460px"
@@ -196,8 +190,8 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
             />
           </div>
           <SectionHeader
-            kicker="01 · Доставка"
-            title="Способи доставки"
+            kicker={ui("deliverySection")}
+            title={ui("deliveryMethods")}
             className="mb-7 lg:mb-10"
             showKickerDot={false}
             titleClassName="lg:text-[36px]"
@@ -256,7 +250,7 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
           <div className="absolute -z-10 bottom-0 right-[-7px] lg:right-[90px] w-[307px] lg:w-[501px] h-auto aspect-[501/367] pointer-events-none">
             <Image
               src="/images/delivery/pc-packaging.webp"
-              alt="Ігровий ПК Kondor PC в упаковці для доставки Новою Поштою"
+              alt={ui("packedPc")}
               width={501}
               height={367}
               sizes="(min-width: 1024px) 501px, 307px"
@@ -266,9 +260,9 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
           </div>
           <Reveal>
             <SectionHeader
-              kicker="Як пакуємо"
-              title="ЯК МИ УПАКОВУЄМО ПК ДЛЯ ДОСТАВКИ"
-              subtitle="Жодної поломки за всі роки доставки. Якщо коробка прийшла пошкодженою — не приймай, ми вирішимо."
+              kicker={ui("packaging")}
+              title={ui("packagingTitle")}
+              subtitle={ui("packagingText")}
               className="mb-[70px]"
               titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 lg:text-[36px]"
               subtitleClassName="text-[16px] leading-[120%] lg:max-w-[492px]"
@@ -309,9 +303,9 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
         </div>
         <Reveal>
           <SectionHeader
-            kicker="02 · Оплата"
-            title={`${paymentOptions.length} способів оплати`}
-            subtitle="Вибирай при оформленні замовлення — умови відображаються прямо в чекауті."
+            kicker={ui("paymentSection")}
+            title={ui("paymentCount", { value0: paymentOptions.length })}
+            subtitle={ui("paymentHint")}
             className="mb-[92px]"
             titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 lg:text-[36px]"
             subtitleClassName="text-[16px] leading-[120%]"

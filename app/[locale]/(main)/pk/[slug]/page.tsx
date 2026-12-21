@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -56,7 +57,6 @@ import { buildPageMetadata } from "@/lib/sanity/pageSeo";
 import { resolveProductImageUrl } from "@/lib/sanity/seoImage";
 import {
   buildImageUrl,
-  defaultBuildImageAlt,
   resolveBuildGalleryImages,
   resolveImageAlt,
 } from "@/lib/build/images";
@@ -96,68 +96,6 @@ export async function generateMetadata({
   });
 }
 
-const ASSEMBLY_STEPS = [
-  {
-    n: 1,
-    icon: PackageCheck,
-    title: "Отримання компонентів",
-    text: "Деталі від офіційних постачальників. Перевіряємо кожну.",
-  },
-  {
-    n: 2,
-    icon: Wrench,
-    title: "Ручна збірка",
-    text: "Налаштовуємо BIOS, драйвери та систему для стабільної роботи й максимальної продуктивності.",
-  },
-  {
-    n: 3,
-    icon: Flame,
-    title: "Стрес-тест 4 години",
-    text: "Перевірка під максимальним навантаженням: температури, стабільність, шум.",
-  },
-  {
-    n: 4,
-    icon: Camera,
-    title: "Відеозвіт",
-    text: "Знімаємо відео готового ПК. Ти бачиш, що саме отримаєш.",
-  },
-  {
-    n: 5,
-    icon: Send,
-    title: "Упаковка та відправка",
-    text: "Подвійна коробка, пінопласт, фіксація. Відправляємо НП з трек-номером.",
-  },
-];
-
-const AFTER_STEPS = [
-  { icon: Bell, title: "Відразу", text: "Отримуєш номер замовлення" },
-  {
-    icon: Camera,
-    title: "Через 3–5 днів",
-    text: "Відео готового ПК перед відправкою",
-  },
-  {
-    icon: Truck,
-    title: "Доставка",
-    text: "1–3 дні Новою Поштою, трек-номер у email",
-  },
-  {
-    icon: Package,
-    title: "Отримання",
-    text: "Перевір коробку при отриманні. Пошкодження? Не приймай — ми вирішимо.",
-  },
-  {
-    icon: Shield,
-    title: "Гарантія",
-    text: "Якщо щось зламається — забираємо НП. Ремонт за 3–10 днів.",
-  },
-  {
-    icon: RotateCcw,
-    title: "Повернення",
-    text: "14 днів без пояснення причини за українським законом.",
-  },
-];
-
 function Section({
   children,
   className,
@@ -178,6 +116,67 @@ export default async function BuildPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   await initLocale(params);
+  const ui = await getTranslations("ui");
+  const ASSEMBLY_STEPS = [
+    {
+      n: 1,
+      icon: PackageCheck,
+      title: ui("parts"),
+      text: ui("supplier"),
+    },
+    {
+      n: 2,
+      icon: Wrench,
+      title: ui("byHand"),
+      text: ui("setup"),
+    },
+    {
+      n: 3,
+      icon: Flame,
+      title: ui("stress"),
+      text: ui("stressText"),
+    },
+    {
+      n: 4,
+      icon: Camera,
+      title: ui("report"),
+      text: ui("reportText"),
+    },
+    {
+      n: 5,
+      icon: Send,
+      title: ui("packing"),
+      text: ui("packingText"),
+    },
+  ];
+  const AFTER_STEPS = [
+    { icon: Bell, title: ui("immediately"), text: ui("receiveNumber") },
+    {
+      icon: Camera,
+      title: ui("inDays"),
+      text: ui("beforeShipment"),
+    },
+    {
+      icon: Truck,
+      title: ui("delivery"),
+      text: ui("shippingTime"),
+    },
+    {
+      icon: Package,
+      title: ui("receive"),
+      text: ui("checkBox"),
+    },
+    {
+      icon: Shield,
+      title: ui("warranty"),
+      text: ui("servicePickup"),
+    },
+    {
+      icon: RotateCcw,
+      title: ui("return"),
+      text: ui("returnTerms"),
+    },
+  ];
   const { slug } = await params;
 
   const [builds, gamesCatalog, addons] = await Promise.all([
@@ -210,7 +209,7 @@ export default async function BuildPage({
   const productImageUrl = resolveProductImageUrl(build);
   const galleryImages = resolveBuildGalleryImages(build);
   const heroImage = galleryImages[0];
-  const defaultAlt = defaultBuildImageAlt();
+  const defaultAlt = ui("gamingAltLower");
   const heroAlt = heroImage
     ? resolveImageAlt(heroImage, defaultAlt)
     : defaultAlt;
@@ -251,8 +250,8 @@ export default async function BuildPage({
               gameLabels: gameShortLabels,
             }),
             breadcrumbJsonLd([
-              { name: "Головна", url: "/" },
-              { name: "Ігрові ПК", url: "/pk" },
+              { name: ui("home"), url: "/" },
+              { name: ui("gamingPcs"), url: "/pk" },
               { name: build.name, url: `/pk/${build.slug}` },
             ]),
             ...(faqSchema ? [faqSchema] : []),
@@ -307,9 +306,9 @@ export default async function BuildPage({
 
         <Section className="pt-3 pb-15 lg:pb-0 lg:pt-[128px]">
           <SectionHeader
-            kicker="Що ти отримаєш"
-            title="СКІЛЬКИ FPS ТИ ОТРИМАЄШ У СВОЇХ ІГРАХ"
-            subtitle="Тестуємо кожну збірку в нашій лабораторії. Значення нижче — середні FPS на налаштуваннях «Високі»."
+            kicker={ui("whatYouGet")}
+            title={ui("fpsTitle")}
+            subtitle={ui("fpsText")}
             titleClassName="mt-3 lg:mt-7 mb-5 lg:mb-10 lg:text-[36px]"
             subtitleClassName="lg:max-w-[466px]"
           />
@@ -322,8 +321,8 @@ export default async function BuildPage({
         {build.gameplayVideoUrl ? (
           <Section className="pb-22 lg:pb-0 lg:pt-30">
             <SectionHeader
-              kicker="реальний геймплей"
-              title="РЕАЛЬНІ ТЕСТИ НАШИХ ПК"
+              kicker={ui("gameplay")}
+              title={ui("ourTests")}
               className="mb-9"
               titleClassName="mt-3 lg:mt-7 lg:text-[36px]"
             />
@@ -347,9 +346,9 @@ export default async function BuildPage({
             />
           </div>
           <SectionHeader
-            kicker="Що всередині"
-            title={`Компоненти ${build.name}`}
-            subtitle="Бренд, модель, пояснення новачку, гарантія виробника."
+            kicker={ui("inside")}
+            title={ui("components", { value0: build.name })}
+            subtitle={ui("componentsText")}
             className="mb-[168px] md:mb-[128px] lg:mb-10"
             titleClassName="mt-3 lg:mt-7 mb-5 lg:mb-10 lg:text-[36px] max-w-[328px] lg:max-w-none"
             subtitleClassName="max-w-[328px] lg:max-w-none"
@@ -387,9 +386,9 @@ export default async function BuildPage({
               />
             </div>
             <SectionHeader
-              kicker="Без доплат"
-              title="ВЖЕ ВКЛЮЧЕНО В ЦІНУ"
-              subtitle="Ми продаємо готове рішення, а не набір деталей. У багатох інших магазинах це продають як додаткові функції, або взагалі про це не згадують, у нас це безкоштовно"
+              kicker={ui("noFees")}
+              title={ui("includedPrice")}
+              subtitle={ui("includedText")}
               titleClassName="mt-3 lg:mt-7 mb-5 lg:mb-10 lg:text-[36px]"
               subtitleClassName="lg:max-w-[672px]"
             />
@@ -400,15 +399,15 @@ export default async function BuildPage({
         {/* BLOCK 6.5 — ACCESSORIES CROSS-SELL */}
         <AccessoriesRailContent
           groups={accessoryGroups}
-          title={`Аксесуари до ${build.name}`}
-          subtitle="Клавіатура, миша, ігрова поверхня — обираються окремо й доповнюють збірку."
+          title={ui("extras", { value0: build.name })}
+          subtitle={ui("extrasText")}
         />
 
         {/* BLOCK 7 — HOW WE BUILD */}
         <Section className="pb-[92px] lg:pb-30">
           <SectionHeader
-            kicker="5 кроків"
-            title="ЯК ПРОХОДИТЬ КОЖНА ЗБІРКА"
+            kicker={ui("fiveSteps")}
+            title={ui("assembly")}
             className="mb-8"
             titleClassName="mt-3 lg:mt-7 lg:text-[36px]"
           />
@@ -447,9 +446,9 @@ export default async function BuildPage({
             />
           </div>
           <SectionHeader
-            kicker="Без сюрпризів"
-            title="ЩО ВІДБУВАЄТЬСЯ ПІСЛЯ ОПЛАТИ"
-            subtitle="Точний сценарій від кнопки «Купити» до того, як ти вмикаєш ПК удома."
+            kicker={ui("noSurprises")}
+            title={ui("afterPayment")}
+            subtitle={ui("afterPaymentText")}
             titleClassName="mt-3 lg:mt-7 mb-5 lg:mb-10 lg:text-[36px]"
             className="mb-12"
             subtitleClassName="lg:max-w-[422px]"
@@ -496,8 +495,8 @@ export default async function BuildPage({
               />
             </div>
             <SectionHeader
-              kicker="Досвід клієнтів"
-              title={`Що кажуть власники ${build.name}`}
+              kicker={ui("customerExperience")}
+              title={ui("owners", { value0: build.name })}
               titleClassName="mt-3 lg:mt-7 lg:text-[36px]"
             />
             <div className="grid gap-4 md:grid-cols-3">
@@ -603,8 +602,8 @@ export default async function BuildPage({
                 />
               </div>
               <SectionHeader
-                kicker="ЧАСТІ ПИТАННЯ"
-                title={`Про ${build.name}`}
+                kicker={ui("faqTitle")}
+                title={ui("about", { value0: build.name })}
                 kickerClassName="text-center text-black"
                 titleClassName="mt-3 lg:mt-7 text-center text-black"
                 showKickerDot={false}
@@ -621,9 +620,9 @@ export default async function BuildPage({
           <section className="">
             <div className="relative container-site pt-[92px] lg:pt-30 lg:pb-[77px]">
               <SectionHeader
-                kicker="Альтернативи"
-                title="ІНШІ ЗБІРКИ ЦЬОГО КЛАСУ"
-                subtitle="Порівняйте альтернативні збірки в цьому ціновому сегменті."
+                kicker={ui("alternatives")}
+                title={ui("sameClass")}
+                subtitle={ui("compare")}
                 titleClassName="mt-3 lg:mt-7 mb-5 lg:mb-10 lg:text-[36px]"
               />
               <div className="grid gap-4 md:grid-cols-3">

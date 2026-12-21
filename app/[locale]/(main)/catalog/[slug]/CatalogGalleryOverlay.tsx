@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { Expand } from "lucide-react";
@@ -13,6 +14,7 @@ const Lightbox = dynamic(() => import("yet-another-react-lightbox"), {
 });
 
 export function CatalogGalleryOverlay() {
+  const ui = useTranslations("ui");
   const {
     item,
     variantIdx,
@@ -73,7 +75,7 @@ export function CatalogGalleryOverlay() {
               <button
                 type="button"
                 onClick={lightbox.show}
-                aria-label="Відкрити на весь екран"
+                aria-label={ui("fullscreen")}
                 className="absolute inset-0 z-[5] cursor-zoom-in"
               />
               <div className="pointer-events-none absolute right-4 bottom-4 z-[6] flex size-8 items-center justify-center rounded-full border border-white/15 bg-background/70 opacity-70 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
@@ -112,7 +114,7 @@ export function CatalogGalleryOverlay() {
                 key={u.thumb + i}
                 type="button"
                 onClick={() => setPhotoIdx(i)}
-                aria-label={`Фото ${i + 1}`}
+                aria-label={ui("photo", { value0: i + 1 })}
                 aria-current={i === photoIdx}
                 className={cn(
                   "relative aspect-square overflow-hidden rounded-md border transition-all duration-200",

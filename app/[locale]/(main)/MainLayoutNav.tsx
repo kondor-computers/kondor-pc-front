@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -10,7 +11,7 @@ import {
 
 const loadNav = cache(async () => {
   const promoLinks = await fetchLandingNavItems("promo").catch(() => []);
-  return buildNav([], promoLinks);
+  return buildNav(await getTranslations("ui"), [], promoLinks);
 });
 
 export async function HeaderWithNav() {

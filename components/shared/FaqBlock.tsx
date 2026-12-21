@@ -1,5 +1,7 @@
 "use client";
 
+import type { UiTranslator } from "@/i18n/ui";
+import { useTranslations } from "next-intl";
 import { ContentLink } from "@/components/shared/ContentLink";
 import { useState } from "react";
 import {
@@ -28,7 +30,7 @@ const TOGGLE_BUTTON_CLASS = {
 
 export type FaqToggleVariant = keyof typeof TOGGLE_BUTTON_CLASS;
 
-function resolveLink(url: string): {
+function resolveLink(ui: UiTranslator, url: string): {
   href: string;
   label: string;
   external: boolean;
@@ -37,7 +39,7 @@ function resolveLink(url: string): {
   if (tg) return { href: url, label: `@${tg[1]}`, external: true };
 
   const pidbir = url.match(/^https?:\/\/[^/]+(\/pidbir\/?)$/);
-  if (pidbir) return { href: "/pidbir", label: "Підбір ПК", external: false };
+  if (pidbir) return { href: "/pidbir", label: ui("pickPc"), external: false };
 
   return { href: url, label: url, external: true };
 }
@@ -113,12 +115,12 @@ function FaqAnswerContent({ nodes }: { nodes: ContentNode[] }) {
   );
 }
 
-function renderAnswer(text: string) {
+function renderAnswer(ui: UiTranslator, text: string) {
   return text.split(URL_SPLIT_RE).map((part, i) => {
     if (!URL_TEST_RE.test(part)) return part;
     const trailing = part.match(/[.,;]+$/)?.[0] ?? "";
     const url = trailing ? part.slice(0, -trailing.length) : part;
-    const { href, label, external } = resolveLink(url);
+    const { href, label, external } = resolveLink(ui, url);
     return (
       <span key={i}>
         <ContentLink
@@ -137,6 +139,7 @@ function renderAnswer(text: string) {
 }
 
 function FaqRow({ f }: { f: Faq }) {
+  const ui = useTranslations("ui");
   const hasRichAnswer = Boolean(f.answerContent && f.answerContent.length > 0);
 
   return (
@@ -152,7 +155,7 @@ function FaqRow({ f }: { f: Faq }) {
         {hasRichAnswer ? (
           <FaqAnswerContent nodes={f.answerContent!} />
         ) : (
-          renderAnswer(f.answer)
+          renderAnswer(ui, f.answer)
         )}
       </AccordionContent>
     </AccordionItem>
@@ -170,6 +173,7 @@ export function FaqBlock({
   collapseAfter?: number;
   toggleVariant?: FaqToggleVariant;
 }) {
+  const ui = useTranslations("ui");
   const [expanded, setExpanded] = useState(false);
 
   if (items.length === 0) return null;
@@ -212,7 +216,7 @@ export function FaqBlock({
           onClick={() => setExpanded((v) => !v)}
           className={TOGGLE_BUTTON_CLASS[toggleVariant]}
         >
-          {expanded ? "Показати менше" : "Показати більше"}
+          {expanded ? ui("less") : ui("moreText")}
         </button>
       )}
     </div>

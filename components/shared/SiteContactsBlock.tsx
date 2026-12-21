@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { SiteContacts } from "@/lib/sanity/siteContacts";
 import {
   formatPhoneDisplay,
@@ -8,11 +9,13 @@ import {
 
 export function SiteContactsBlock({
   contacts,
-  heading = "КОНТАКТИ",
+  heading: suppliedHeading,
 }: {
   contacts: SiteContacts;
   heading?: string;
 }) {
+  const ui = useTranslations("ui");
+  const heading = suppliedHeading ?? ui("contactsHeading");
   return (
     <section>
       <h2 className="font-display mb-3 text-lg font-semibold md:text-xl">
@@ -40,7 +43,7 @@ export function SiteContactsBlock({
           </a>
         </li>
         <li>
-          <span>Телефон: </span>
+          <span>{ui("phoneLabel")} </span>
           <a
             href={phoneHref(contacts.phone)}
             className="tabular font-medium text-foreground underline-offset-4 hover:underline"

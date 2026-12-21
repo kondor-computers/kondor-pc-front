@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SelectionForm } from "./SelectionForm";
@@ -20,6 +21,7 @@ export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
 export default async function PidbirPage({ params: localeParams }: { params: LocaleParams }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
   const [gamesCatalog, gamePcLandings] = await Promise.all([
     getAllGames(),
     fetchLandingPreviews("game-pc").catch(() => []),
@@ -44,9 +46,9 @@ export default async function PidbirPage({ params: localeParams }: { params: Loc
               <PickerDecor file="decor-right-desk.webp" width={871} height={640} />
             </div>
             <SectionHeader
-              kicker="Підбір · 30 секунд"
-              title="ПІДБЕРЕМО ПК ЗА 30 СЕКУНД"
-              subtitle="Покажемо реальні FPS у твоїх іграх та варіанти в твоєму бюджеті."
+              kicker={ui("picker")}
+              title={ui("pickerTitle")}
+              subtitle={ui("pickerText")}
               titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10"
               subtitleClassName="lg:max-w-[398px]"
               className="mb-0 lg:max-w-[606px] lg:mx-auto"

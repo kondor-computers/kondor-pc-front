@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { PriceBlock } from "@/components/shared/PriceBlock";
@@ -6,7 +7,6 @@ import { ChassisArt } from "@/components/brand/ChassisArt";
 import { CardImageCarousel } from "@/components/shared/CardImageCarousel";
 import type { Build } from "@/types/build";
 import {
-  defaultBuildImageAlt,
   resolveBuildGalleryImages,
 } from "@/lib/build/images";
 import { fpsTier, FPS_TIER_META } from "@/lib/fps-thresholds";
@@ -38,8 +38,9 @@ export function BuildHeroCard({
   priority?: boolean;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const images = resolveBuildGalleryImages(build);
-  const defaultAlt = defaultBuildImageAlt();
+  const defaultAlt = ui("gamingAltLower");
 
   return (
     <Link
@@ -84,7 +85,7 @@ export function BuildHeroCard({
         {variant === "full" && highlightGames && highlightGames.length > 0 && (
           <div className="tabular space-y-1.5 rounded-md border border-border bg-background/40 p-3">
             <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              У твоїх іграх · {RESOLUTION_LABEL[build.targetResolution]}
+              {ui("yourGames")} {RESOLUTION_LABEL[build.targetResolution]}
             </div>
             {highlightGames.slice(0, 3).map((slug) => {
               const entry = build.fps.find(
@@ -131,7 +132,7 @@ export function BuildHeroCard({
             variant="inverse"
             className="w-full h-9 font-heading tracking-normal"
           >
-            Купити за {formatPrice(build.priceUah)}
+            {ui("buyFor")} {formatPrice(build.priceUah)}
           </TechButtonDisplay>
         </div>
       </div>

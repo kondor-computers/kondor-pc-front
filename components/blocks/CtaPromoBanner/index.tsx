@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { ContentLink } from "@/components/shared/ContentLink";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
@@ -17,8 +18,8 @@ export type PromoCodeInfo = Pick<
   "code" | "validFrom" | "validUntil" | "discountPc" | "discountAccessories"
 >;
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("uk-UA", {
+function formatDate(iso: string, locale: string): string {
+  return new Date(iso).toLocaleDateString(locale === "ru" ? "ru-UA" : "uk-UA", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -40,6 +41,8 @@ export function CtaPromoBanner({
   promoCode?: PromoCodeInfo;
   button?: Button;
 }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const [copied, setCopied] = useState(false);
   const hasButton = button && button.text && button.href;
   const active = promoCode ? isPromoActive(promoCode) : false;
@@ -47,12 +50,12 @@ export function CtaPromoBanner({
   const pcDiscount = formatPromoDiscount(promoCode?.discountPc);
   const accDiscount = formatPromoDiscount(promoCode?.discountAccessories);
   const discountParts = [
-    pcDiscount && `ПК ${pcDiscount}`,
-    accDiscount && `аксесуари ${accDiscount}`,
+    pcDiscount && ui("promoPc", { value0: pcDiscount }),
+    accDiscount && ui("promoAccessories", { value0: accDiscount }),
   ].filter(Boolean);
 
   const endsLabel = promoCode?.validUntil
-    ? formatDate(promoCode.validUntil)
+    ? formatDate(promoCode.validUntil, locale)
     : null;
 
   async function copyCode() {
@@ -80,7 +83,7 @@ export function CtaPromoBanner({
 
         <div className="relative container-prose text-center">
           <div className="text-[11px] uppercase tracking-[0.25em] text-black/70">
-            Промо-акція
+            {ui("promotion")}
             <span className="ml-3 inline-block size-2 rounded-full bg-black align-middle" />
           </div>
           <h2 className="mt-3 font-display text-[20px] font-bold uppercase tracking-tight text-black md:text-[40px]">
@@ -102,7 +105,7 @@ export function CtaPromoBanner({
             <div className="mt-6 flex flex-col items-center gap-3">
               <div className="inline-flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-black/40 bg-black/[0.06] px-5 py-3 sm:flex-row sm:gap-3">
                 <span className="text-[10px] uppercase tracking-widest text-black/60">
-                  Промокод
+                  {ui("promoCode")}
                 </span>
                 <span className="font-display text-[18px] font-bold tracking-wider text-black md:text-[22px]">
                   {promoCode.code}
@@ -117,18 +120,18 @@ export function CtaPromoBanner({
                   {copied ? (
                     <>
                       <Check className="size-3.5" aria-hidden />
-                      Скопійовано
+                      {ui("copied")}
                     </>
                   ) : (
                     <>
                       <Copy className="size-3.5" aria-hidden />
-                      Скопіювати код
+                      {ui("copyCode")}
                     </>
                   )}
                 </button>
               ) : (
                 <p className="text-[12px] uppercase tracking-widest text-black/60">
-                  Промокод більше не діє
+                  {ui("codeExpired")}
                 </p>
               )}
             </div>
@@ -136,7 +139,7 @@ export function CtaPromoBanner({
 
           {endsLabel ? (
             <div className="mt-5 text-[12px] uppercase tracking-widest text-black/70">
-              {active ? "Дійсний до" : "Діяв до"} {endsLabel}
+              {active ? ui("validTo") : ui("validUntil")} {endsLabel}
             </div>
           ) : null}
 

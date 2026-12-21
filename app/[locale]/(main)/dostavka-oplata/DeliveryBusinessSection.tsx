@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { ViewportImage } from "@/components/shared/ViewportImage";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -6,14 +7,14 @@ import type { Faq } from "@/types/build";
 import { FaqBlock } from "@/components/shared/FaqBlock";
 import { BusinessContactNote } from "./BusinessContactNote";
 
-const BUSINESS_DOCS = [
-  "Рахунок на оплату",
-  "Договір поставки",
-  "УПД / видаткова накладна",
-  "Акт приймання-передачі",
-];
-
 export function DeliveryBusinessSection({ items }: { items: Faq[] }) {
+  const ui = useTranslations("ui");
+  const BUSINESS_DOCS = [
+    ui("bill"),
+    ui("contract"),
+    ui("waybill"),
+    ui("acceptance"),
+  ];
   return (
     <section className="relative rounded-[40px] overflow-hidden">
       <div className="absolute -z-40 inset-0 bg-brand-primary rounded-[40px]" />
@@ -123,9 +124,9 @@ export function DeliveryBusinessSection({ items }: { items: Faq[] }) {
         </div>
         <Reveal>
           <SectionHeader
-            kicker="ФОП та ЮО"
-            title="Для юридичних осіб"
-            subtitle="Оформлюй замовлення як ФОП або ЮО — надамо всі необхідні документи."
+            kicker={ui("entrepreneurs")}
+            title={ui("companies")}
+            subtitle={ui("companiesText")}
             className="mb-10"
             kickerClassName="text-center text-black"
             titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 text-center text-black"
@@ -136,7 +137,7 @@ export function DeliveryBusinessSection({ items }: { items: Faq[] }) {
         <Reveal delay={80}>
           <div className="rounded-lg border border-border bg-surface p-6 mb-9">
             <div className="mb-4 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Працюємо з документами
+              {ui("documents")}
             </div>
             <ul className="grid gap-2 sm:grid-cols-2">
               {BUSINESS_DOCS.map((d) => (
@@ -152,7 +153,7 @@ export function DeliveryBusinessSection({ items }: { items: Faq[] }) {
             <Suspense
               fallback={
                 <p className="mt-5 text-[12px] lg:text-[14px] leading-[120%] text-muted-foreground">
-                  Для оформлення обери «Для ФОП/ЮО» при оформленні замовлення.
+                  {ui("businessHint")}
                 </p>
               }
             >

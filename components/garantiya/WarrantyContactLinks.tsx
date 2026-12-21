@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { SiteContacts } from "@/lib/sanity/siteContacts";
 import {
   formatPhoneDisplay,
@@ -14,8 +15,9 @@ export function WarrantyContactInline({
 }: {
   contacts: SiteContacts | null;
 }) {
+  const ui = useTranslations("ui");
   if (!contacts) {
-    return <span>Telegram, телефон або email</span>;
+    return <span>{ui("channels")}</span>;
   }
 
   return (

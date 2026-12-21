@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { FaqBlock } from "@/components/shared/FaqBlock";
 import type { ContentNode } from "@/lib/data/types/content";
@@ -16,6 +17,7 @@ export function FaqAccordion({
   heading?: string;
   items: FaqItem[];
 }) {
+  const ui = useTranslations("ui");
   if (!items || items.length === 0) return null;
   const faqItems = items.map((it, index) => ({
     key: `faq-accordion-${index}`,
@@ -47,7 +49,7 @@ export function FaqAccordion({
       </div>
       <SectionHeader
         kicker="FAQ"
-        title={heading ?? "ЧАСТІ ПИТАННЯ"}
+        title={heading ?? ui("faqTitle")}
         titleClassName="mt-3"
       />
 

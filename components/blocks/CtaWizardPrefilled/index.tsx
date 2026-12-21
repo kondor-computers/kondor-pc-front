@@ -1,13 +1,8 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { TechButtonLink } from "@/components/shared/TechButtonPrimitives";
 import { BudgetChipLink } from "@/components/shared/BudgetChipLink";
 import type { ResolvedPageContext } from "@/lib/data/types";
-
-const BUDGET_BUCKETS = [
-  { label: "До 40 000 ₴", href: "/pidbir/rezultat?budget=0-40" },
-  { label: "40–80 000 ₴", href: "/pidbir/rezultat?budget=40-80" },
-  { label: "80 000 ₴+", href: "/pidbir/rezultat?budget=80-200" },
-];
 
 export function CtaWizardPrefilled({
   heading,
@@ -18,9 +13,15 @@ export function CtaWizardPrefilled({
   buttonText?: string;
   pageContext: ResolvedPageContext;
 }) {
+  const ui = useTranslations("ui");
+  const BUDGET_BUCKETS = [
+    { label: ui("budgetLow"), href: "/pidbir/rezultat?budget=0-40" },
+    { label: "40–80 000 ₴", href: "/pidbir/rezultat?budget=40-80" },
+    { label: "80 000 ₴+", href: "/pidbir/rezultat?budget=80-200" },
+  ];
   const name = pageContext.displayName;
-  const title = heading ?? "НЕ ЗНАЄШ ЯКУ ОБРАТИ?";
-  const cta = buttonText ?? `Підібрати ПК для ${name}`;
+  const title = heading ?? ui("unsure");
+  const cta = buttonText ?? ui("pickFor", { value0: name });
 
   return (
     <div className="container-site py-16 md:py-20">
@@ -28,9 +29,9 @@ export function CtaWizardPrefilled({
         <div className="relative px-4">
           <SectionHeader
             align="center"
-            kicker="Готовий?"
+            kicker={ui("ready")}
             title={title}
-            subtitle={`Відповідай на 4 простих питання — покажемо 3 ідеальні варіанти під твій бюджет і ${name}. Підбір за 30 секунд.`}
+            subtitle={ui("pickForText", { value0: name })}
             kickerClassName="text-black"
             titleClassName="text-black py-4 leading-[120%]"
             subtitleClassName="text-black/80 lg:max-w-[460px]"

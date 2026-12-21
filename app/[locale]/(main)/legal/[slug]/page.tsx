@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,9 +49,10 @@ export default async function LegalPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  await initLocale(params);
+  const locale = await initLocale(params);
+  const ui = await getTranslations("ui");
   const { slug } = await params;
-  const page = legalBySlug(slug);
+  const page = legalBySlug(slug, locale);
   if (!page) notFound();
 
   const isRequisitesPage = slug === "pravova-informatsiya";
@@ -87,7 +89,7 @@ export default async function LegalPage({
       <div className="container-site py-16 md:py-24">
         <div className="mb-10">
           <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-            Правова інформація
+            {ui("legalInfo")}
           </div>
           <h1 className="font-display text-3xl font-bold md:text-4xl">
             {page.title}
@@ -99,18 +101,18 @@ export default async function LegalPage({
             <>
               <section>
                 <h2 className="font-display mb-3 text-lg font-semibold md:text-xl">
-                  ПРОДАВЕЦЬ
+                  {ui("sellerTitle")}
                 </h2>
                 <p className="mb-3 text-muted-foreground">
                   {paymentRequisites.seller}
                 </p>
                 <p className="mb-3 text-muted-foreground">
-                  ЄДРПОУ / РНОКПП: {paymentRequisites.edrpouOrRnokpp}
+                  {ui("taxIds")} {paymentRequisites.edrpouOrRnokpp}
                 </p>
               </section>
               <section>
                 <h2 className="font-display mb-3 text-lg font-semibold md:text-xl">
-                  БАНКІВСЬКІ РЕКВІЗИТИ
+                  {ui("bankDetails")}
                 </h2>
                 <p className="mb-3 text-muted-foreground">
                   IBAN:{" "}

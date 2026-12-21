@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale } from "@/i18n/page";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -53,6 +54,7 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   await initLocale(params);
+  const ui = await getTranslations("ui");
   const { article } = await params;
   const currentArticle = await getBlogPostBySlug(article);
 
@@ -63,8 +65,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const { heroTitle, slug } = currentArticle;
 
   const crumbs = [
-    { label: "Головна", href: "/" },
-    { label: "Блог", href: "/blog" },
+    { label: ui("home"), href: "/" },
+    { label: ui("blog"), href: "/blog" },
     { label: heroTitle, href: `/blog/${slug}` },
   ];
 

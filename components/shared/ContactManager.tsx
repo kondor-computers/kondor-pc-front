@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -77,10 +78,9 @@ export function ContactManager({
   variant = "inline",
   className,
 }: Props) {
+  const ui = useTranslations("ui");
   const prefill = buildName
-    ? `Привіт! Маю питання по ${buildName}${
-        typeof priceUah === "number" ? ` (${formatUah(priceUah)} ₴)` : ""
-      }.`
+    ? ui("questionText", { value0: buildName, value1: typeof priceUah === "number" ? ` (${formatUah(priceUah)} ₴)` : "" })
     : undefined;
 
   if (variant === "compact") {
@@ -91,7 +91,7 @@ export function ContactManager({
           className,
         )}
       >
-        <span>Є питання?</span>
+        <span>{ui("questions")}</span>
         <a href={PHONE_HREF} className="tabular text-foreground hover:text-[color:var(--sku,currentColor)]">
           {PHONE_DISPLAY}
         </a>
@@ -110,10 +110,10 @@ export function ContactManager({
         <MessageCircle className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={2} />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Є питання по збірці?
+            {ui("buildQuestions")}
           </div>
           <div className="text-sm text-foreground">
-            Менеджер відповість за 15 хв
+            {ui("responseTime")}
           </div>
         </div>
       </div>
@@ -136,7 +136,7 @@ export function ContactManager({
           href={tgUrl(prefill)}
           target="_blank"
           rel="noreferrer"
-          aria-label="Написати в Telegram"
+          aria-label={ui("telegram")}
           title="Telegram"
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-md",
@@ -149,7 +149,7 @@ export function ContactManager({
           href={waUrl(prefill)}
           target="_blank"
           rel="noreferrer"
-          aria-label="Написати в WhatsApp"
+          aria-label={ui("whatsapp")}
           title="WhatsApp"
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-md",
@@ -160,7 +160,7 @@ export function ContactManager({
         </Link>
         <Link
           href={viberUrl()}
-          aria-label="Написати в Viber"
+          aria-label={ui("viber")}
           title="Viber"
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-md",

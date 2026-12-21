@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getBuildBySlug } from "@/lib/data/adapter";
 import type { ResolvedPageContext } from "@/lib/data/types";
@@ -45,6 +46,7 @@ export async function BuildCardSingle({
   pageContext?: ResolvedPageContext;
   className?: string;
 }) {
+  const ui = await getTranslations("ui");
   const build = await getBuildBySlug(buildSlug);
   if (!build) return null;
 
@@ -135,7 +137,7 @@ export async function BuildCardSingle({
         {variant === "full" && fps ? (
           <div className="tabular rounded-md border border-brand-primary/30 bg-brand-primary/[0.06] p-3">
             <div className="text-[10px] font-medium uppercase tracking-wider text-brand-primary">
-              {pageContext?.game?.nameUk ?? "У грі"} · {fps.resolution} ·{" "}
+              {pageContext?.game?.nameUk ?? ui("inGame")} · {fps.resolution} ·{" "}
               {fps.preset}
             </div>
             <div className="mt-1 font-heading text-2xl font-bold leading-none">
@@ -164,7 +166,7 @@ export async function BuildCardSingle({
             variant="inverse"
             className="w-full h-9 font-heading tracking-normal"
           >
-            Купити за {formatUah(build.priceUah)} ₴
+            {ui("buyFor")} {formatUah(build.priceUah)} ₴
           </TechButtonDisplay>
         </div>
 

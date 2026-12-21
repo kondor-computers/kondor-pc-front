@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -35,6 +38,8 @@ export function CatalogFilters({
   filters: AccessoryFilters;
   priceBounds: PriceBounds;
 }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const router = useRouter();
   const categorySlugs = categories.map((c) => c.slug);
   const priceLabelId = useId();
@@ -113,14 +118,14 @@ export function CatalogFilters({
     <aside className="z-10 h-fit space-y-6 rounded-lg border border-border bg-surface/95 p-5 backdrop-blur-md md:sticky md:top-[calc(var(--header-h,64px)+16px)]">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-          Фільтри
+          {ui("filters")}
         </p>
         <button
           type="button"
           onClick={() => setFiltersExpanded((open) => !open)}
           aria-expanded={filtersExpanded}
           aria-label={
-            filtersExpanded ? "Згорнути фільтри" : "Розгорнути фільтри"
+            filtersExpanded ? ui("hideFilters") : ui("showFilters")
           }
           className="md:hidden text-foreground transition-opacity hover:opacity-80"
         >
@@ -137,7 +142,7 @@ export function CatalogFilters({
         <>
           <div>
             <Label className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground">
-              Тип
+              {ui("type")}
             </Label>
             <ul className="space-y-1.5">
               {categories.map((cat) => {
@@ -151,7 +156,7 @@ export function CatalogFilters({
                         checked={active}
                         onCheckedChange={() => toggleCategory(cat.slug)}
                       />
-                      <span className="flex-1">{cat.name}</span>
+                      <span className="flex-1">{catalogLabel(locale, cat.name)}</span>
                       <span className="tabular text-[10px] text-muted-foreground">
                         {cat.itemsCount}
                       </span>
@@ -167,7 +172,7 @@ export function CatalogFilters({
               id={priceLabelId}
               className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground"
             >
-              Ціна
+              {ui("price")}
             </Label>
             <div className="tabular mt-1 flex items-baseline justify-between text-sm">
               <span className="font-semibold">
@@ -185,7 +190,7 @@ export function CatalogFilters({
               step={100}
               value={priceRange}
               aria-labelledby={priceLabelId}
-              thumbLabels={["Мінімальна ціна", "Максимальна ціна"]}
+              thumbLabels={[ui("minPrice"), ui("maxPrice")]}
               onValueChange={(v) => {
                 if (!Array.isArray(v)) return;
                 const next: [number, number] = [v[0], v[1]];
@@ -202,7 +207,7 @@ export function CatalogFilters({
 
           <div>
             <Label className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground">
-              Наявність
+              {ui("availability")}
             </Label>
             <div className="space-y-1.5">
               <label className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm transition hover:bg-accent/50">
@@ -210,14 +215,14 @@ export function CatalogFilters({
                   checked={filters.availability.includes("in-stock")}
                   onCheckedChange={() => toggleAvailability("in-stock")}
                 />
-                <span>В наявності</span>
+                <span>{ui("inStock")}</span>
               </label>
               <label className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm transition hover:bg-accent/50">
                 <Checkbox
                   checked={filters.availability.includes("pre-order")}
                   onCheckedChange={() => toggleAvailability("pre-order")}
                 />
-                <span>Передзамовлення</span>
+                <span>{ui("preorder")}</span>
               </label>
             </div>
           </div>
@@ -227,7 +232,7 @@ export function CatalogFilters({
               id={sortLabelId}
               className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground"
             >
-              Сортування
+              {ui("sort")}
             </Label>
             <Select
               value={filters.sort}
@@ -240,13 +245,13 @@ export function CatalogFilters({
                 aria-labelledby={sortLabelId}
               >
                 <SelectValue>
-                  {SORTS.find((s) => s.value === filters.sort)?.label}
+                  {ui(SORTS.find((s) => s.value === filters.sort)?.label ?? "defaultSort")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {SORTS.map((s) => (
                   <SelectItem key={s.value} value={s.value}>
-                    {s.label}
+                    {ui(s.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -259,7 +264,7 @@ export function CatalogFilters({
               onClick={resetAll}
               className="text-xs text-muted-foreground transition hover:text-foreground"
             >
-              Скинути фільтри
+              {ui("resetFilters")}
             </button>
           )}
         </>

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { initLocale, type LocaleParams } from "@/i18n/page";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -21,7 +22,7 @@ export default async function CheckoutLayout({
     fetchLandingNavItems("promo").catch(() => []),
     getSiteContacts().catch(() => null),
   ]);
-  const nav = buildNav([], promoLinks);
+  const nav = buildNav(await getTranslations("ui"), [], promoLinks);
 
   return (
     <>

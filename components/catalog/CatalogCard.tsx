@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
@@ -105,6 +108,8 @@ export function CatalogCard({
   group: CatalogProductGroup;
   className?: string;
 }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const { add, openDrawer } = useCartStore();
 
   const swatches = useMemo(() => buildSwatches(group), [group]);
@@ -265,7 +270,7 @@ export function CatalogCard({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-surface text-[10px] uppercase tracking-wider text-muted-foreground">
-              Без фото
+              {ui("noPhoto")}
             </div>
           )}
 
@@ -277,17 +282,17 @@ export function CatalogCard({
                   activeVariant.badge.hex || "var(--sku-pulsar, #ffc857)",
               }}
             >
-              {activeVariant.badge.text}
+              {catalogLabel(locale, activeVariant.badge.text)}
             </span>
           )}
           {activeVariant.newItem && !activeVariant.badge && (
             <span className="absolute left-3 top-3 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-background">
-              Новинка
+              {ui("newItem")}
             </span>
           )}
           {activeVariant.preorder && !activeVariant.outOfStock && (
             <span className="absolute right-3 top-3 rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground backdrop-blur">
-              Передзамовлення
+              {ui("preorder")}
             </span>
           )}
           {hasDiscount && (
@@ -300,7 +305,7 @@ export function CatalogCard({
               <button
                 type="button"
                 onClick={(e) => flipPhoto(e, -1)}
-                aria-label="Попереднє фото"
+                aria-label={ui("previousPhoto")}
                 className={cn(
                   "absolute left-2 top-1/2 z-20 -translate-y-1/2",
                   "flex size-8 items-center justify-center rounded-full",
@@ -315,7 +320,7 @@ export function CatalogCard({
               <button
                 type="button"
                 onClick={(e) => flipPhoto(e, 1)}
-                aria-label="Наступне фото"
+                aria-label={ui("nextPhoto")}
                 className={cn(
                   "absolute right-2 top-1/2 z-20 -translate-y-1/2",
                   "flex size-8 items-center justify-center rounded-full",
@@ -356,7 +361,7 @@ export function CatalogCard({
                 group.variants.find((v) => v.category)?.category;
               return anchoredCategory ? (
                 <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-                  {anchoredCategory.name}
+                  {catalogLabel(locale, anchoredCategory.name)}
                 </div>
               ) : null;
             })()}
@@ -364,7 +369,7 @@ export function CatalogCard({
               href={detailHref}
               className="font-heading text-base font-bold uppercase leading-tight tracking-wide transition-colors duration-300 ease-out hover:text-primary group-hover:text-primary"
             >
-              {committedVariant.name}
+              {catalogLabel(locale, committedVariant.name)}
             </Link>
           </div>
 
@@ -379,8 +384,8 @@ export function CatalogCard({
                   <button
                     key={s.key}
                     type="button"
-                    aria-label={s.label}
-                    title={s.label}
+                    aria-label={catalogLabel(locale, s.label)}
+                    title={catalogLabel(locale, s.label)}
                     onClick={() => setSelectedIdx(i)}
                     onMouseEnter={() => setHoverIdx(i)}
                     onMouseLeave={() => setHoverIdx(null)}
@@ -396,7 +401,7 @@ export function CatalogCard({
               })}
               {activeSwatch && (
                 <span className="ml-1 truncate text-[10px] uppercase tracking-wider text-muted-foreground">
-                  {activeSwatch.label}
+                  {catalogLabel(locale, activeSwatch.label)}
                 </span>
               )}
             </div>
@@ -422,23 +427,23 @@ export function CatalogCard({
               disabled={committedOutOfStock || justAdded}
             >
               {committedOutOfStock ? (
-                "Немає в наявності"
+                ui("soldOut")
               ) : justAdded ? (
                 <>
                   <Check className="mr-1 size-3.5" strokeWidth={2.5} />
-                  Додано
+                  {ui("added")}
                 </>
               ) : activeVariant.preorder ? (
-                "Передзамовити"
+                ui("preorderAction")
               ) : (
-                "Купити"
+                ui("buy")
               )}
             </TechButton>
             <Link
               href={detailHref}
               className="group/more flex items-center justify-center gap-1 py-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground transition hover:text-foreground"
             >
-              Детальніше · характеристики
+              {ui("moreSpecs")}
               <ArrowRight className="size-3 transition group-hover/more:translate-x-0.5" />
             </Link>
           </div>

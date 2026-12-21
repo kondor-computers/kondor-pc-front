@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { formatPrice, formatInstallment } from "@/lib/format";
 
@@ -14,6 +15,7 @@ export function PriceBlock({
   showInstallment?: boolean;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const sizes = {
     sm: "text-xl",
     md: "text-2xl md:text-3xl",
@@ -41,7 +43,7 @@ export function PriceBlock({
       </div>
       {showInstallment && (
         <div className="text-xs uppercase tracking-wider text-muted-foreground">
-          або {formatInstallment(priceUah, 4)} Monobank без %
+          {ui("or")} {formatInstallment(priceUah, 4)} {ui("monoNoInterest")}
         </div>
       )}
     </div>

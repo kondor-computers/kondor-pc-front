@@ -1,15 +1,9 @@
+import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
 import type { Review } from "@/types/build";
 import { resolveImageAlt } from "@/lib/build/images";
 import { cn } from "@/lib/utils";
 import { SanityImage } from "@/components/shared/SanityImage";
-
-const PLATFORM_LABEL: Record<Review["sourcePlatform"], string> = {
-  google: "Google Maps",
-  instagram: "Instagram",
-  telegram: "Telegram",
-  direct: "Прямий відгук",
-};
 
 export function ReviewCard({
   review,
@@ -18,6 +12,13 @@ export function ReviewCard({
   review: Review;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
+  const PLATFORM_LABEL: Record<Review["sourcePlatform"], string> = {
+    google: "Google Maps",
+    instagram: "Instagram",
+    telegram: "Telegram",
+    direct: ui("directReview"),
+  };
   return (
     <article
       className={cn("card-frame-md flex h-full flex-col gap-4 p-5", className)}
@@ -54,7 +55,7 @@ export function ReviewCard({
         </div>
         {review.isVerified && (
           <div className="rounded-full border border-border bg-background/50 px-2 py-0.5 text-[10px] md:text-[7px] lg:text-[10px] uppercase tracking-wider text-muted-foreground">
-            Перевірено
+            {ui("verified")}
           </div>
         )}
       </div>
@@ -63,7 +64,7 @@ export function ReviewCard({
       </p>
       {review.relatedBuildSlug && (
         <div className="mt-auto text-[11px] uppercase tracking-wider text-muted-foreground/70">
-          Збірка · {review.relatedBuildSlug.toUpperCase()}
+          {ui("buildLabel")} {review.relatedBuildSlug.toUpperCase()}
         </div>
       )}
     </article>

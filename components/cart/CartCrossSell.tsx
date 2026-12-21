@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Plus } from "lucide-react";
@@ -21,6 +24,8 @@ import type { CatalogProductListItem } from "@/types/catalog";
  * once client-side. Project is public, no auth needed.
  */
 export function CartCrossSell() {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const items = useCartStore((s) => s.items);
   const add = useCartStore((s) => s.add);
   const [addons, setAddons] = useState<CatalogProductListItem[] | null>(null);
@@ -71,13 +76,13 @@ export function CartCrossSell() {
     <div className="border-t border-border bg-background/40 px-4 py-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Доповнити збірку
+          {ui("completeBuild")}
         </div>
         <Link
           href="/catalog"
           className="text-[11px] uppercase tracking-wider text-muted-foreground transition hover:text-foreground"
         >
-          Весь каталог →
+          {ui("catalogArrow")}
         </Link>
       </div>
       <ul className="space-y-2">
@@ -101,7 +106,7 @@ export function CartCrossSell() {
             >
               <Link
                 href={`/catalog/${item.slug}`}
-                aria-label={item.name}
+                aria-label={catalogLabel(locale, item.name) ?? undefined}
                 className="relative block size-12 shrink-0 overflow-hidden rounded-sm"
               >
                 {thumb && (
@@ -119,7 +124,7 @@ export function CartCrossSell() {
                   href={`/catalog/${item.slug}`}
                   className="line-clamp-1 block text-xs font-semibold uppercase tracking-wide hover:opacity-80"
                 >
-                  {item.name}
+                  {catalogLabel(locale, item.name)}
                 </Link>
                 <div className="tabular mt-0.5 flex items-baseline gap-1.5">
                   <span className="text-sm font-bold">
@@ -134,7 +139,7 @@ export function CartCrossSell() {
               </div>
               <button
                 type="button"
-                aria-label={`Додати ${item.name} в кошик`}
+                aria-label={ui("addItem", { value0: item.name })}
                 onClick={() => {
                   add({
                     itemType: "accessory",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { PriceBlock } from "@/components/shared/PriceBlock";
 import { PurchaseActions } from "@/components/shared/PurchaseActions";
 import {
@@ -10,20 +11,20 @@ import { ContactManager } from "@/components/shared/ContactManager";
 import { UpgradeSuggestion } from "@/components/shared/UpgradeSuggestion";
 import type { BuildStatus } from "@/types/build";
 
-const STATUS = {
-  in_stock: {
-    label: "В наявності — відправимо завтра",
-    dot: "var(--fps-green)",
-  },
-  assemble_on_order: {
-    label: "Збираємо під замовлення",
-    dot: "var(--fps-yellow)",
-  },
-  out_of_stock: { label: "Немає в наявності", dot: "var(--fps-red)" },
-  archived: { label: "Архів", dot: "var(--muted-foreground)" },
-} as const;
-
 export function BuildIdentityColumn() {
+  const ui = useTranslations("ui");
+  const STATUS = {
+    in_stock: {
+      label: ui("shipTomorrow"),
+      dot: "var(--fps-green)",
+    },
+    assemble_on_order: {
+      label: ui("customOrder"),
+      dot: "var(--fps-yellow)",
+    },
+    out_of_stock: { label: ui("soldOut"), dot: "var(--fps-red)" },
+    archived: { label: ui("archive"), dot: "var(--muted-foreground)" },
+  } as const;
   const { build, resolvedPriceUah, resolvedOldPriceUah, resolvedSpec } =
     useProductConfigurator();
   const status = STATUS[build.status as BuildStatus];
@@ -33,13 +34,13 @@ export function BuildIdentityColumn() {
       <div className="tabular grid grid-cols-2 gap-3 rounded-md border border-border bg-surface p-4 text-sm">
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Процесор
+            {ui("cpu")}
           </div>
           <div className="break-words font-semibold">{resolvedSpec.cpu}</div>
         </div>
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Відеокарта
+            {ui("gpu")}
           </div>
           <div className="break-words font-semibold">
             {resolvedSpec.gpu}
@@ -53,13 +54,13 @@ export function BuildIdentityColumn() {
         </div>
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            ОЗП
+            {ui("ram")}
           </div>
           <div className="break-words font-semibold">{resolvedSpec.ram}</div>
         </div>
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Накопичувач
+            {ui("storage")}
           </div>
           <div className="break-words font-semibold">
             {resolvedSpec.storage}
@@ -83,7 +84,7 @@ export function BuildIdentityColumn() {
         <span>{status.label}</span>
         {build.status === "assemble_on_order" && (
           <span className="ml-auto text-xs text-muted-foreground">
-            · {build.assemblyDays} дні
+            · {ui("assemblyDays", { days: build.assemblyDays })}
           </span>
         )}
       </div>
@@ -95,7 +96,7 @@ export function BuildIdentityColumn() {
       />
 
       <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-        Гарантія 12 міс · Повернення 14 днів
+        {ui("warrantyShort")}
       </div>
     </div>
   );

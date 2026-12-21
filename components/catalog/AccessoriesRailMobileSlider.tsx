@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { CatalogProductGroup } from "@/types/catalog";
 import { CatalogCard } from "./CatalogCard";
@@ -12,6 +13,7 @@ export function AccessoriesRailMobileSlider({
 }: {
   groups: CatalogProductGroup[];
 }) {
+  const ui = useTranslations("ui");
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -67,7 +69,7 @@ export function AccessoriesRailMobileSlider({
         <div className="mt-6 flex items-center justify-center gap-8">
           <button
             type="button"
-            aria-label="Попередній аксесуар"
+            aria-label={ui("previousItem")}
             onClick={() => scrollToIndex(currentIndex - 1)}
             className="clip-angular-12 flex size-14 items-center justify-center bg-brand-primary text-black transition hover:brightness-105"
           >
@@ -75,7 +77,7 @@ export function AccessoriesRailMobileSlider({
           </button>
           <button
             type="button"
-            aria-label="Наступний аксесуар"
+            aria-label={ui("nextItem")}
             onClick={() => scrollToIndex(currentIndex + 1)}
             className="clip-angular-12 flex size-14 items-center justify-center bg-white text-black transition hover:brightness-105"
           >

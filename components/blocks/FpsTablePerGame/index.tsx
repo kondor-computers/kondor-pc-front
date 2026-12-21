@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { getAllBuilds } from "@/lib/data/adapter";
 import type { ResolvedPageContext } from "@/lib/data/types";
@@ -42,6 +43,7 @@ export async function FpsTablePerGame({
   resolutions?: FpsResolution[];
   pageContext: ResolvedPageContext;
 }) {
+  const ui = await getTranslations("ui");
   const builds = await getAllBuilds();
   const gameSlug = pageContext.refSlug;
   const gameName = pageContext.displayName;
@@ -49,13 +51,13 @@ export async function FpsTablePerGame({
   return (
     <div className="container-site py-16 md:py-20">
       <SectionHeader
-        kicker="FPS у грі"
+        kicker={ui("fpsInGame")}
         title={
           <>
-            СКІЛЬКИ FPS У <span className="text-brand-primary">{gameName}</span>
+            {ui("fpsIn")} <span className="text-brand-primary">{gameName}</span>
           </>
         }
-        subtitle="Наші внутрішні тести на високих/competitive налаштуваннях. Цифри підтверджені відеозаписами процесу збірки."
+        subtitle={ui("benchmarks")}
         titleClassName="mt-3"
       />
 
@@ -63,13 +65,13 @@ export async function FpsTablePerGame({
         <table className="min-w-full divide-y divide-border text-sm tabular">
           <thead className="bg-background/40 text-left text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className="px-5 py-3 font-medium">Збірка</th>
+              <th className="px-5 py-3 font-medium">{ui("build")}</th>
               {resolutions.map((r) => (
                 <th key={r} className="px-5 py-3 font-medium">
                   {r}
                 </th>
               ))}
-              <th className="px-5 py-3 font-medium">Ціна</th>
+              <th className="px-5 py-3 font-medium">{ui("price")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -118,7 +120,7 @@ export async function FpsTablePerGame({
       </div>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Цифри отримані на наших тестових стендах. Реальні значення можуть відрізнятися ±5% залежно від драйверів і налаштувань ОС.
+        {ui("margin")}
       </p>
     </div>
   );

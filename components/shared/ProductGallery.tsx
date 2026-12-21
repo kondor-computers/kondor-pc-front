@@ -1,11 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChassisArt } from "@/components/brand/ChassisArt";
 import type { BuildImage } from "@/types/build";
-import { ASSEMBLY_VIDEO_POSTER_FALLBACK_ALT, resolveImageAlt } from "@/lib/build/images";
+import { resolveImageAlt } from "@/lib/build/images";
 import { useGalleryLightbox } from "./useGalleryLightbox";
 import { SanityImage } from "@/components/shared/SanityImage";
 import { cn } from "@/lib/utils";
@@ -56,6 +57,7 @@ export function ProductGallery({
   overlayMode?: boolean;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const galleryGlowStyle = { ["--sku" as string]: "var(--brand-primary)" };
 
   const slides = useMemo<InternalSlide[]>(() => {
@@ -68,7 +70,7 @@ export function ProductGallery({
     const youTubeId = detectYouTubeId(videoUrl);
     const posterAlt = resolveImageAlt(
       videoPoster,
-      ASSEMBLY_VIDEO_POSTER_FALLBACK_ALT,
+      ui("reportPc"),
     );
     return [
       ...imageSlides,
@@ -81,7 +83,7 @@ export function ProductGallery({
         posterAlt,
       },
     ];
-  }, [images, videoUrl, videoPoster, defaultAlt]);
+  }, [images, videoUrl, videoPoster, defaultAlt, ui]);
 
   const [index, setIndex] = useState(0);
   const lightbox = useGalleryLightbox(index, setIndex);
@@ -190,7 +192,7 @@ export function ProductGallery({
           <button
             type="button"
             onClick={lightbox.show}
-            aria-label="Відкрити на весь екран"
+            aria-label={ui("fullscreen")}
             className="absolute inset-0 z-[15]"
           />
         )}
@@ -200,7 +202,7 @@ export function ProductGallery({
             <button
               type="button"
               onClick={() => go(-1)}
-              aria-label="Попереднє фото"
+              aria-label={ui("previousPhoto")}
               className={cn(
                 "absolute left-3 top-1/2 z-20 -translate-y-1/2",
                 "flex size-10 items-center justify-center rounded-full",
@@ -215,7 +217,7 @@ export function ProductGallery({
             <button
               type="button"
               onClick={() => go(+1)}
-              aria-label="Наступне фото"
+              aria-label={ui("nextPhoto")}
               className={cn(
                 "absolute right-3 top-1/2 z-20 -translate-y-1/2",
                 "flex size-10 items-center justify-center rounded-full",
@@ -247,7 +249,7 @@ export function ProductGallery({
               key={i}
               type="button"
               onClick={() => setIndex(i)}
-              aria-label={`Перейти до ${slide.kind === "video" ? "відео" : `фото ${i + 1}`}`}
+              aria-label={ui("goTo", { value0: slide.kind === "video" ? ui("videoLower") : ui("photoLower", { value0: i + 1 }) })}
               aria-current={i === index}
               className={cn(
                 "group/thumb relative aspect-square overflow-hidden rounded-md border transition-all duration-300 ease-out",
@@ -288,7 +290,7 @@ export function ProductGallery({
                     </div>
                   </div>
                   <div className="absolute bottom-1 left-1 z-20 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider">
-                    Відео
+                    {ui("video")}
                   </div>
                 </>
               )}
@@ -332,7 +334,7 @@ export function ProductGallery({
                 <div className="relative aspect-video w-full max-w-5xl">
                   <iframe
                     src={`https://www.youtube.com/embed/${s.youTubeId}?autoplay=1&rel=0`}
-                    title="Відео збірки"
+                    title={ui("buildVideo")}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                     className="size-full rounded-lg"
@@ -372,6 +374,7 @@ function VideoStage({
   visible: boolean;
   onOpen: () => void;
 }) {
+  const ui = useTranslations("ui");
   return (
     <div
       className={cn(
@@ -392,7 +395,7 @@ function VideoStage({
       <button
         type="button"
         onClick={onOpen}
-        aria-label="Відтворити відео збірки"
+        aria-label={ui("playBuildVideo")}
         className={cn(
           "absolute inset-0 z-20 flex items-center justify-center bg-black/30",
           "transition-colors duration-300 hover:bg-black/40",
@@ -409,7 +412,7 @@ function VideoStage({
         </div>
       </button>
       <div className="absolute bottom-3 left-3 z-30 rounded-[4px] bg-black/60 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur">
-        Відео збірки
+        {ui("buildVideo")}
       </div>
     </div>
   );

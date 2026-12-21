@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Cpu, Gpu, MemoryStick, HardDrive } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -9,13 +10,6 @@ const ICONS: Record<SpecKey, LucideIcon> = {
   gpu: Gpu,
   ram: MemoryStick,
   storage: HardDrive,
-};
-
-const LABELS: Record<SpecKey, string> = {
-  cpu: "Процесор",
-  gpu: "Відеокарта",
-  ram: "ОЗП",
-  storage: "Накопичувач",
 };
 
 export interface SpecRow {
@@ -35,6 +29,13 @@ export function SpecPill({
   specs: SpecRow[];
   className?: string;
 }) {
+  const ui = useTranslations("ui");
+  const LABELS: Record<SpecKey, string> = {
+    cpu: ui("cpu"),
+    gpu: ui("gpu"),
+    ram: ui("ram"),
+    storage: ui("storage"),
+  };
   return (
     <div
       className={cn(

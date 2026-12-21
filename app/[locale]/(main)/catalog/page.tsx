@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { getAllCategories, getCatalogItems } from "@/lib/sanity/fetchers";
@@ -52,11 +54,12 @@ export async function generateMetadata({
 }
 
 function OtherProductsDivider() {
+  const ui = useTranslations("ui");
   return (
     <div className="my-10 flex items-center gap-3">
       <div className="h-px flex-1 bg-border" />
       <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-        Інші товари, які можуть сподобатись
+        {ui("otherProducts")}
       </div>
       <div className="h-px flex-1 bg-border" />
     </div>
@@ -71,6 +74,7 @@ export default async function CatalogPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
   const params = await searchParams;
   const [categories, items] = await Promise.all([
     getAllCategories(),
@@ -102,14 +106,13 @@ className="object-cover"
         </div>
         <div className="mb-8">
           <div className="mb-4 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-            Аксесуари
+            {ui("accessories")}
           </div>
           <h1 className="font-display text-[24px] font-bold md:text-5xl">
-            КЛАВІАТУРИ, МИШІ, ПОВЕРХНІ
+            {ui("accessoriesTitle")}
           </h1>
           <p className="mt-4 max-w-2xl text-[14px] lg:text-[16px] leading-[120%] text-muted-foreground">
-            Клавіатури, миші, ігрові поверхні та кейкапи — все, що потрібно для
-            робочого місця навколо твого ПК.
+            {ui("accessoriesText")}
           </p>
         </div>
 
@@ -123,28 +126,28 @@ className="object-cover"
           <div>
             <div className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
               <div>
-                Знайдено:{" "}
+                {ui("found")}{" "}
                 <span className="font-semibold text-foreground">
                   {primary.length}
                 </span>
-                {hasFilters && <> із {groups.length}</>}
+                {hasFilters && <> {ui("of")} {groups.length}</>}
               </div>
             </div>
 
             {primary.length === 0 && !hasFilters ? (
               <div className="rounded-lg border border-border bg-surface p-10 text-center">
                 <div className="font-display text-xl font-bold">
-                  Каталог порожній
+                  {ui("emptyCatalog")}
                 </div>
               </div>
             ) : primary.length === 0 && hasFilters ? (
               <>
                 <div className="rounded-lg border border-border bg-surface p-8 text-center">
                   <div className="font-display text-lg font-bold">
-                    За такими критеріями нічого не знайдено
+                    {ui("noMatches")}
                   </div>
                   <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                    Спробуй скинути фільтри або розширити діапазон цін.
+                    {ui("resetHint")}
                   </p>
                   <div className="mt-4 flex justify-center">
                     <TechButtonLink
@@ -152,7 +155,7 @@ className="object-cover"
                       variant="white"
                       className="font-heading tracking-normal h-9"
                     >
-                      Скинути фільтри
+                      {ui("resetFilters")}
                     </TechButtonLink>
                   </div>
                 </div>

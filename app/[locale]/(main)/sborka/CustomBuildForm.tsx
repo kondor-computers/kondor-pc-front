@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useForm } from "react-hook-form";
 import { Check } from "lucide-react";
@@ -50,6 +51,17 @@ function labelOf<T extends { value: string; label: string }>(
 }
 
 export function CustomBuildForm() {
+  const ui = useTranslations("ui");
+  // В уведомлениях сохраняются исходные подписи.
+  const optionLabels: Record<string, string> = {
+    "Геймінг": ui("gaming"),
+    "Геймінг + стрім": ui("stream"),
+    "Робота (монтаж, 3D)": ui("work"),
+    "Універсальний ПК": ui("universal"),
+    "Щось інше": ui("other"),
+    "Будь-який": ui("any"),
+    "Дзвінок": ui("call"),
+  };
   const budgetLabelId = useId();
   const [budgetRange, setBudgetRange] = useState<[number, number]>([40, 80]);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">(
@@ -63,7 +75,7 @@ export function CustomBuildForm() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<CustomBuildValues>({
-    resolver: zodResolver(customBuildSchema),
+    resolver: zodResolver(customBuildSchema(ui)),
     defaultValues: {
       customerPhone: "+380",
       budgetMin: 40000,
@@ -111,10 +123,10 @@ export function CustomBuildForm() {
           <Check className="size-8 text-brand-primary" strokeWidth={3} />
         </div>
         <h2 className="font-display text-2xl font-bold md:text-3xl">
-          ДЯКУЄМО ЗА ЗВЕРНЕННЯ!
+          {ui("requestThanks")}
         </h2>
         <p className="mt-3 max-w-md text-muted-foreground">
-          Ми вже отримали вашу заявку. Скоро наш менеджер звʼяжеться з вами.
+          {ui("requestReceived")}
         </p>
       </div>
     );
@@ -125,7 +137,7 @@ export function CustomBuildForm() {
       {/* Budget */}
       <div className="rounded-lg border border-border bg-surface p-6">
         <Label id={budgetLabelId} className="mb-2 block">
-          Приблизний бюджет
+          {ui("approxBudget")}
         </Label>
         <div className="tabular mb-3 flex items-baseline justify-between text-sm">
           <span className="font-semibold">
@@ -142,7 +154,7 @@ export function CustomBuildForm() {
           step={5}
           value={budgetRange}
           aria-labelledby={budgetLabelId}
-          thumbLabels={["Мінімальний бюджет", "Максимальний бюджет"]}
+          thumbLabels={[ui("minBudget"), ui("maxBudget")]}
           onValueChange={(v) => {
             if (!Array.isArray(v)) return;
             const next: [number, number] = [v[0], v[1]];
@@ -155,7 +167,7 @@ export function CustomBuildForm() {
 
       {/* Task */}
       <div className="rounded-lg border border-border bg-surface p-6">
-        <Label className="mb-3 block">Основна задача</Label>
+        <Label className="mb-3 block">{ui("mainTask")}</Label>
         <div className="grid gap-2 sm:grid-cols-2">
           {TASKS.map((t) => {
             const active = task === t.value;
@@ -175,7 +187,7 @@ export function CustomBuildForm() {
                   className="sr-only"
                   {...register("task")}
                 />
-                {t.label}
+                {optionLabels[t.label] ?? t.label}
               </label>
             );
           })}
@@ -185,19 +197,19 @@ export function CustomBuildForm() {
       {/* Games + Wishes */}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-6">
-          <Label className="mb-2 block">Які ігри або програми?</Label>
+          <Label className="mb-2 block">{ui("apps")}</Label>
           <textarea
             rows={4}
-            placeholder="Гратиму в CS2, іноді буду монтажити в Premiere..."
+            placeholder={ui("appsHint")}
             className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:border-ring focus-visible:outline-none"
             {...register("games")}
           />
         </div>
         <div className="rounded-lg border border-border bg-surface p-6">
-          <Label className="mb-2 block">Особливі побажання</Label>
+          <Label className="mb-2 block">{ui("wishes")}</Label>
           <textarea
             rows={4}
-            placeholder="Хочу білий корпус з RGB, тихий, компактний..."
+            placeholder={ui("wishesHint")}
             className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:border-ring focus-visible:outline-none"
             {...register("wishes")}
           />
@@ -206,11 +218,11 @@ export function CustomBuildForm() {
 
       {/* Contact */}
       <div className="rounded-lg border border-border bg-surface p-6">
-        <Label className="mb-4 block">Твій контакт</Label>
+        <Label className="mb-4 block">{ui("contact")}</Label>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-1.5">
-            <Label className="text-xs text-muted-foreground">Ім&apos;я</Label>
-            <Input placeholder="Іван Петренко" {...register("customerName")} />
+            <Label className="text-xs text-muted-foreground">{ui("name")}</Label>
+            <Input placeholder={ui("sampleName")} {...register("customerName")} />
             {errors.customerName && (
               <p className="text-xs text-destructive">
                 {errors.customerName.message}
@@ -218,7 +230,7 @@ export function CustomBuildForm() {
             )}
           </div>
           <div className="grid gap-1.5">
-            <Label className="text-xs text-muted-foreground">Телефон</Label>
+            <Label className="text-xs text-muted-foreground">{ui("phone")}</Label>
             <Input
               placeholder="+380 95 000 00 00"
               {...register("customerPhone")}
@@ -232,7 +244,7 @@ export function CustomBuildForm() {
           <div className="grid gap-1.5">
             <Label className="text-xs text-muted-foreground">Telegram</Label>
             <Input
-              placeholder="Нік або номер"
+              placeholder={ui("handle")}
               autoComplete="username"
               {...register("customerTelegram")}
             />
@@ -247,7 +259,7 @@ export function CustomBuildForm() {
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div>
             <Label className="mb-2 block text-xs text-muted-foreground">
-              Зручний час дзвінка
+              {ui("callTime")}
             </Label>
             <div className="flex flex-wrap gap-1.5">
               {TIMES.map((t) => (
@@ -266,14 +278,14 @@ export function CustomBuildForm() {
                     className="sr-only"
                     {...register("preferredTime")}
                   />
-                  {t.label}
+                  {optionLabels[t.label] ?? t.label}
                 </label>
               ))}
             </div>
           </div>
           <div>
             <Label className="mb-2 block text-xs text-muted-foreground">
-              Месенджер для звʼязку
+              {ui("messenger")}
             </Label>
             <div className="flex flex-wrap gap-1.5">
               {CHANNELS.map((c) => (
@@ -292,7 +304,7 @@ export function CustomBuildForm() {
                     className="sr-only"
                     {...register("channel")}
                   />
-                  {c.label}
+                  {optionLabels[c.label] ?? c.label}
                 </label>
               ))}
             </div>
@@ -302,7 +314,7 @@ export function CustomBuildForm() {
 
       {submitStatus === "error" && (
         <p className="text-center text-sm text-destructive">
-          Не вдалося надіслати заявку. Спробуй ще раз або напиши нам у Telegram.
+          {ui("requestError")}
         </p>
       )}
       <TechButton
@@ -312,15 +324,15 @@ export function CustomBuildForm() {
         className="w-full h-[52px] font-heading tracking-normal"
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Надсилаємо..." : "Надіслати заявку"}
+        {isSubmitting ? ui("sending") : ui("sendRequest")}
       </TechButton>
       <p className="text-center text-[11px] uppercase tracking-wider text-muted-foreground">
-        Натискаючи кнопку, ти погоджуєшся з{" "}
+        {ui("consent")}{" "}
         <Link
           href="/legal/politika-konfidentsiynosti"
           className="underline underline-offset-4"
         >
-          політикою конфіденційності
+          {ui("privacyLink")}
         </Link>
       </p>
     </form>

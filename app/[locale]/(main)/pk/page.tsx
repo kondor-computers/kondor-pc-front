@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { getAllBuilds } from "@/lib/sanity-pc/builds";
@@ -60,6 +61,7 @@ export default async function CatalogPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
   const params = await searchParams;
   const [builds, games] = await Promise.all([getAllBuilds(), getAllGames()]);
   const validGameSlugs = new Set(games.map((g) => g.slug));
@@ -109,13 +111,13 @@ className="object-cover"
         <div className="mb-8 flex flex-wrap md:flex-nowrap items-end justify-between gap-4">
           <div className="mb-5 md:mb-0">
             <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-              Каталог
+              {ui("catalog")}
             </div>
             <h1 className="py-2 font-display text-[24px] font-bold md:text-5xl">
-              ІГРОВІ ПК
+              {ui("pcTitle")}
             </h1>
             <p className="mt-2 text-[14px] leading-[120%] text-muted-foreground">
-              {builds.length} перевірених збірок у всіх цінових категоріях
+              {builds.length} {ui("buildCount")}
             </p>
           </div>
           <TechButtonLink
@@ -124,7 +126,7 @@ className="object-cover"
             size="sm"
             className="w-full md:max-w-[411px] h-7.5 px-2 font-heading text-[10px] lg:text-[13px] font-medium leading-none tracking-normal"
           >
-            <span>Не знаєш, що обрати? Пройди підбір</span>
+            <span>{ui("helpChoose")}</span>
             <ArrowIcon className="inline-block size-4 mb-0.5 ml-1" />
           </TechButtonLink>
         </div>
@@ -135,7 +137,7 @@ className="object-cover"
           <div>
             <div className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
               <div>
-                Знайдено:{" "}
+                {ui("found")}{" "}
                 <span className="font-semibold text-foreground">
                   {filtered.length}
                 </span>
@@ -144,11 +146,10 @@ className="object-cover"
             {filtered.length === 0 ? (
               <div className="rounded-lg border border-border bg-surface p-10 text-center">
                 <div className="font-display text-xl font-bold">
-                  За такими критеріями нічого не знайдено
+                  {ui("noMatches")}
                 </div>
                 <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-                  Спробуй: збільшити бюджет, прибрати обмеження по роздільній
-                  або обрати менше ігор.
+                  {ui("tryFilters")}
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <TechButtonLink
@@ -156,13 +157,13 @@ className="object-cover"
                     variant="white"
                     className="font-heading tracking-normal h-9"
                   >
-                    Скинути фільтри
+                    {ui("resetFilters")}
                   </TechButtonLink>
                   <TechButtonLink
                     href="/pidbir"
                     className="font-heading tracking-normal h-9"
                   >
-                    Пройти підбір
+                    {ui("tryPicker")}
                   </TechButtonLink>
                 </div>
               </div>

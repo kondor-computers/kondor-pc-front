@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import type { ResolvedPageContext } from "@/lib/data/types";
 
@@ -6,20 +7,21 @@ export function SpecsGraphicsSettings({
 }: {
   pageContext: ResolvedPageContext;
 }) {
+  const ui = useTranslations("ui");
   const game = pageContext.game;
   if (!game || game.graphicsSettings.length === 0) return null;
 
   return (
     <div className="container-site py-16 md:py-20">
       <SectionHeader
-        kicker="Налаштування графіки"
+        kicker={ui("graphics")}
         title={
           <>
-            ЩО ЗМІНЮЮТЬ ПРЕСЕТИ У{" "}
+            {ui("presets")}{" "}
             <span className="text-brand-primary">{game.nameUk}</span>
           </>
         }
-        subtitle="Не всі налаштування рівноцінні. Червоним позначили ті, що найсильніше валять FPS — їх можна сміливо зменшувати."
+        subtitle={ui("settingsText")}
         titleClassName="mt-3"
       />
 
@@ -27,7 +29,7 @@ export function SpecsGraphicsSettings({
         <table className="min-w-full divide-y divide-border text-sm">
           <thead className="bg-background/40 text-left text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className="px-5 py-3 font-medium">Налаштування</th>
+              <th className="px-5 py-3 font-medium">{ui("settings")}</th>
               <th className="px-5 py-3 font-medium">Low</th>
               <th className="px-5 py-3 font-medium">Medium</th>
               <th className="px-5 py-3 font-medium">High</th>

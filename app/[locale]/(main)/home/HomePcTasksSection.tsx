@@ -1,3 +1,6 @@
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { getLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ViewportImage } from "@/components/shared/ViewportImage";
 import { DecorImage } from "@/components/shared/DecorImage";
 import { Link } from "@/i18n/navigation";
@@ -8,6 +11,8 @@ import { SanityImage } from "@/components/shared/SanityImage";
 import { getHomePcTasks } from "@/lib/sanity/homePcTasksSection";
 
 export async function HomePcTasksSection() {
+  const locale = await getLocale();
+  const ui = await getTranslations("ui");
   const pcTasks = await getHomePcTasks();
   if (pcTasks.length === 0) return null;
 
@@ -93,8 +98,8 @@ export async function HomePcTasksSection() {
 
         <Reveal>
           <SectionHeader
-            kicker="Під задачу"
-            title="ДЛЯ ЯКИХ ЗАДАЧ ЗБИРАЄМО ПК"
+            kicker={ui("byTask")}
+            title={ui("tasksTitle")}
             titleClassName="mt-2.5"
           />
         </Reveal>
@@ -116,7 +121,7 @@ export async function HomePcTasksSection() {
                   />
                 </div>
                 <div className="relative flex-1 font-heading text-[14px] uppercase leading-[120%]">
-                  {task.name}
+                  {catalogLabel(locale, task.name)}
                 </div>
                 <div className="relative flex size-9 items-center justify-center rounded-full bg-white text-black transition duration-300 ease-out group-hover:translate-x-0.5">
                   <ArrowIcon />

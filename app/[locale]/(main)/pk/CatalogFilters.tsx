@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Slider } from "@/components/ui/slider";
@@ -28,19 +29,6 @@ import {
   filtersToQueryString,
 } from "@/lib/catalog/pkFilters";
 
-const RESOLUTIONS: { value: "all" | Resolution; label: string }[] = [
-  { value: "all", label: "Усі" },
-  { value: "fullhd", label: "Full HD" },
-  { value: "2k", label: "2K" },
-  { value: "4k", label: "4K" },
-];
-
-const SORTS = [
-  { value: "popular", label: "За популярністю" },
-  { value: "price_asc", label: "Від дешевих" },
-  { value: "price_desc", label: "Від дорогих" },
-] as const;
-
 const GAME_FILTER_CHECKBOX_CLASS =
   "border-white bg-transparent data-checked:border-primary data-checked:bg-primary";
 
@@ -51,6 +39,18 @@ export function CatalogFilters({
   games: Game[];
   filters: CatalogFilters;
 }) {
+  const ui = useTranslations("ui");
+  const RESOLUTIONS: { value: "all" | Resolution; label: string }[] = [
+    { value: "all", label: ui("all") },
+    { value: "fullhd", label: "Full HD" },
+    { value: "2k", label: "2K" },
+    { value: "4k", label: "4K" },
+  ];
+  const SORTS = [
+    { value: "popular", label: ui("popularSort") },
+    { value: "price_asc", label: ui("cheaper") },
+    { value: "price_desc", label: ui("expensive") },
+  ] as const;
   const router = useRouter();
   const budgetLabelId = useId();
   const sortLabelId = useId();
@@ -109,14 +109,14 @@ export function CatalogFilters({
     <aside className="sticky top-[calc(var(--header-h,64px)+16px)] z-10 h-fit space-y-6 rounded-lg border border-border bg-surface/95 p-5 backdrop-blur-md">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-          Фільтри
+          {ui("filters")}
         </p>
         <button
           type="button"
           onClick={() => setFiltersExpanded((open) => !open)}
           aria-expanded={filtersExpanded}
           aria-label={
-            filtersExpanded ? "Згорнути фільтри" : "Розгорнути фільтри"
+            filtersExpanded ? ui("hideFilters") : ui("showFilters")
           }
           className="md:hidden text-foreground transition-opacity hover:opacity-80"
         >
@@ -136,7 +136,7 @@ export function CatalogFilters({
                 id={budgetLabelId}
                 className="text-[11px] uppercase tracking-wider text-muted-foreground"
               >
-                Бюджет
+                {ui("budget")}
               </Label>
               {activeFilters > 0 && (
                 <button
@@ -144,7 +144,7 @@ export function CatalogFilters({
                   onClick={resetFilters}
                   className="text-xs text-muted-foreground transition hover:text-foreground"
                 >
-                  Скинути
+                  {ui("reset")}
                 </button>
               )}
             </div>
@@ -164,7 +164,7 @@ export function CatalogFilters({
               step={BUDGET_STEP}
               value={budget}
               aria-labelledby={budgetLabelId}
-              thumbLabels={["Мінімальний бюджет", "Максимальний бюджет"]}
+              thumbLabels={[ui("minBudget"), ui("maxBudget")]}
               onValueChange={(v) => {
                 if (!Array.isArray(v)) return;
                 const next: [number, number] = [v[0], v[1]];
@@ -181,7 +181,7 @@ export function CatalogFilters({
 
           <div>
             <Label className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground">
-              Під гру або задачу
+              {ui("gameOrTask")}
               {filters.gameFilterMode === "custom" &&
                 filters.gameSlugs.length > 0 && (
                   <span className="ml-1.5 normal-case tracking-normal text-foreground">
@@ -197,7 +197,7 @@ export function CatalogFilters({
                     checked={allGamesSelected}
                     onCheckedChange={toggleAllGames}
                   />
-                  <span className="flex-1">Усі ігри та задачі</span>
+                  <span className="flex-1">{ui("allGames")}</span>
                 </label>
               </li>
               {games.map((g) => {
@@ -224,7 +224,7 @@ export function CatalogFilters({
 
           <div>
             <Label className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground">
-              Роздільна
+              {ui("resolution")}
             </Label>
             <div className="flex flex-wrap gap-1.5">
               {RESOLUTIONS.map((r) => (
@@ -251,7 +251,7 @@ export function CatalogFilters({
               id={sortLabelId}
               className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground"
             >
-              Сортування
+              {ui("sort")}
             </Label>
             <Select
               value={filters.sort}

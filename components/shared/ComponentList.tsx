@@ -1,3 +1,5 @@
+import type { UiTranslator } from "@/i18n/ui";
+import { useTranslations } from "next-intl";
 import {
   Cpu,
   Gpu,
@@ -26,26 +28,26 @@ const ICON: Record<ComponentCategory, LucideIcon> = {
   os: MonitorPlay,
 };
 
-const CATEGORY_LABEL: Record<ComponentCategory, string> = {
-  cpu: "Процесор",
-  gpu: "Відеокарта",
-  ram: "Оперативна пам'ять",
-  ssd: "Накопичувач SSD",
-  hdd: "Жорсткий диск HDD",
-  motherboard: "Материнська плата",
-  cooling: "Охолодження",
-  psu: "Блок живлення",
-  case: "Корпус",
-  os: "Операційна система",
-};
-
-function warrantyLabel(months: number): string {
-  if (months >= 9999) return "Необмежено";
-  if (months >= 12) return `${Math.floor(months / 12)} р.`;
-  return `${months} міс.`;
+function warrantyLabel(ui: UiTranslator, months: number): string {
+  if (months >= 9999) return ui("unlimited");
+  if (months >= 12) return ui("yearShort", { value0: Math.floor(months / 12) });
+  return ui("monthShort", { value0: months });
 }
 
 export function ComponentList({ build }: { build: Build }) {
+  const ui = useTranslations("ui");
+  const CATEGORY_LABEL: Record<ComponentCategory, string> = {
+    cpu: ui("cpu"),
+    gpu: ui("gpu"),
+    ram: ui("memory"),
+    ssd: ui("ssd"),
+    hdd: ui("hdd"),
+    motherboard: ui("motherboard"),
+    cooling: ui("cooling"),
+    psu: ui("psu"),
+    case: ui("case"),
+    os: ui("os"),
+  };
   return (
     <div className="flex flex-col gap-3">
       {build.components.map((c, i) => {
@@ -77,9 +79,9 @@ export function ComponentList({ build }: { build: Build }) {
             <div className="flex shrink-0 w-fit items-center gap-1.5 self-start rounded-md border border-border bg-background/50 px-2.5 py-1 text-xs text-muted-foreground md:self-center">
               <Shield className="size-3.5" strokeWidth={2} />
               <span className=" font-medium text-foreground">
-                {warrantyLabel(c.warrantyMonths)}
+                {warrantyLabel(ui, c.warrantyMonths)}
               </span>
-              <span>гарантії</span>
+              <span>{ui("warrantyOf")}</span>
             </div>
           </div>
         );

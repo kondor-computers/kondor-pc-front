@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -80,13 +81,14 @@ export default function BlogPagination({
   currentPage: number;
   totalPages: number;
 }) {
+  const ui = useTranslations("ui");
   const pageButtons = getPageButtons(currentPage, totalPages);
   const prevDisabled = currentPage === 1;
   const nextDisabled = currentPage === totalPages;
 
   return (
     <nav
-      aria-label="Сторінки"
+      aria-label={ui("pages")}
       className={`${totalPages > 1 ? "flex" : "hidden"} mx-auto mt-10 items-center justify-center gap-3 lg:mt-16`}
     >
       {prevDisabled ? (
@@ -96,7 +98,7 @@ export default function BlogPagination({
       ) : (
         <Link
           href={pageHref(currentPage - 1)}
-          aria-label="Попередня сторінка"
+          aria-label={ui("previousPage")}
           className={`${ARROW_BASE} ${ARROW_ENABLED}`}
         >
           <span aria-hidden>‹</span>
@@ -136,7 +138,7 @@ export default function BlogPagination({
       ) : (
         <Link
           href={pageHref(currentPage + 1)}
-          aria-label="Наступна сторінка"
+          aria-label={ui("nextPage")}
           className={`${ARROW_BASE} ${ARROW_ENABLED}`}
         >
           <span aria-hidden>›</span>

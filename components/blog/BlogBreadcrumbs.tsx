@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Fragment } from "react";
 import { ChevronRight } from "lucide-react";
@@ -9,9 +10,10 @@ interface BlogBreadcrumbsProps {
 }
 
 export default function BlogBreadcrumbs({ crumbs }: BlogBreadcrumbsProps) {
+  const ui = useTranslations("ui");
   return (
     <nav
-      aria-label="Хлібні крихти"
+      aria-label={ui("breadcrumbs")}
       className="container-site py-7 lg:pt-9 text-xs text-muted-foreground"
     >
       <ol className="flex flex-wrap items-center">

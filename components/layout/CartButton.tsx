@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import CartIcon from "@/components/icons/CartIcon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { useCartStore } from "@/lib/cartStore";
  * the badge gets sliced off.
  */
 export function CartButton() {
+  const ui = useTranslations("ui");
   const { openDrawer, items, hydrated } = useCartStore();
   const count = hydrated ? items.reduce((s, i) => s + i.quantity, 0) : 0;
 
@@ -24,7 +26,7 @@ export function CartButton() {
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={count > 0 ? `Кошик — ${count}` : "Кошик"}
+        aria-label={count > 0 ? ui("cartCount", { value0: count }) : ui("cart")}
         onClick={openDrawer}
         className={cn(
           "transition-transform duration-200 ease-out hover:scale-110 active:scale-95",

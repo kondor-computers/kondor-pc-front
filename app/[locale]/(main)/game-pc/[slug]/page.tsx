@@ -1,3 +1,4 @@
+
 import { draftMetadata, initLocale } from "@/i18n/page";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";

@@ -1,3 +1,4 @@
+import type { UiKey } from "@/i18n/ui";
 import { fpsTier, type FpsTier } from "@/lib/fps-thresholds";
 import type { Build, BuildFpsEntry, Resolution } from "@/types/build";
 
@@ -560,12 +561,12 @@ export function pickBuilds(
 
 export const BADGE_META: Record<
   BadgeKey,
-  { label: string; tone: "green" | "neutral" | "blue" }
+  { label: UiKey; tone: "green" | "neutral" | "blue" }
 > = {
-  cheapest: { label: "💰 Найдоступніше", tone: "neutral" },
-  recommended: { label: "✓ Рекомендовано", tone: "green" },
-  "with-headroom": { label: "⚡ З запасом", tone: "blue" },
-  "stable-fps": { label: "✓ Мінімум для 60+ FPS", tone: "green" },
+  cheapest: { label: "lowestPrice", tone: "neutral" },
+  recommended: { label: "bestChoice", tone: "green" },
+  "with-headroom": { label: "headroom", tone: "blue" },
+  "stable-fps": { label: "minimumFps", tone: "green" },
 };
 
 export const MATCH_QUALITY_COPY: Record<

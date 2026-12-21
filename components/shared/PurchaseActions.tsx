@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Check } from "lucide-react";
@@ -28,6 +29,7 @@ export function PurchaseActions({
   size?: "md" | "lg";
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const router = useRouter();
   const { add, openDrawer } = useCartStore();
   const config = useProductConfiguratorOptional();
@@ -112,7 +114,7 @@ export function PurchaseActions({
           className="flex-1 font-heading  h-[49px] tracking-normal"
           onClick={buyNow}
         >
-          Купити зараз
+          {ui("buyNow")}
         </TechButton>
         <TechButton
           size={size}
@@ -123,10 +125,10 @@ export function PurchaseActions({
           {justAdded ? (
             <>
               <Check className="mr-1 size-4" strokeWidth={2.5} />
-              Додано в кошик
+              {ui("inCart")}
             </>
           ) : (
-            "Додати в кошик"
+            ui("addToCart")
           )}
         </TechButton>
       </div>

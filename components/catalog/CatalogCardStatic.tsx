@@ -1,3 +1,6 @@
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { CatalogCardBuyButton } from "@/components/catalog/CatalogCardBuyButton";
@@ -30,6 +33,8 @@ export function CatalogCardStatic({
   priority?: boolean;
   className?: string;
 }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const variant = group.variants[0];
   const heroImage = variant.heroImage;
   const heroUrl = imageUrl(heroImage, 640);
@@ -73,7 +78,7 @@ className="object-cover"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-surface text-[10px] uppercase tracking-wider text-muted-foreground">
-            Без фото
+            {ui("noPhoto")}
           </div>
         )}
 
@@ -84,17 +89,17 @@ className="object-cover"
               background: variant.badge.hex || "var(--sku-pulsar, #ffc857)",
             }}
           >
-            {variant.badge.text}
+            {catalogLabel(locale, variant.badge.text)}
           </span>
         )}
         {variant.newItem && !variant.badge && (
           <span className="absolute left-3 top-3 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-background">
-            Новинка
+            {ui("newItem")}
           </span>
         )}
         {variant.preorder && !variant.outOfStock && (
           <span className="absolute right-3 top-3 rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground backdrop-blur">
-            Передзамовлення
+            {ui("preorder")}
           </span>
         )}
         {hasDiscount && (
@@ -108,14 +113,14 @@ className="object-cover"
         <div>
           {category ? (
             <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-              {category.name}
+              {catalogLabel(locale, category.name)}
             </div>
           ) : null}
           <Link
             href={detailHref}
             className="font-heading text-base font-bold uppercase leading-tight tracking-wide transition-colors duration-300 ease-out hover:text-primary group-hover:text-primary"
           >
-            {variant.name}
+            {catalogLabel(locale, variant.name)}
           </Link>
         </div>
 
@@ -140,7 +145,7 @@ className="object-cover"
             href={detailHref}
             className="group/more flex items-center justify-center gap-1 py-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground transition hover:text-foreground"
           >
-            Детальніше · характеристики
+            {ui("moreSpecs")}
             <ArrowRight className="size-3 transition group-hover/more:translate-x-0.5" />
           </Link>
         </div>

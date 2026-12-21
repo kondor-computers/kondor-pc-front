@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Minus, Plus, X } from "lucide-react";
 import { motion } from "framer-motion";
@@ -31,6 +34,8 @@ export function CartListItem({
   item: CartItem;
   onNavigate?: () => void;
 }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const { setQuantity, remove, lineKey } = useCartStore();
   const key = lineKey({
     slug: item.slug,
@@ -90,12 +95,12 @@ export function CartListItem({
               onClick={onNavigate}
               className="font-display text-sm font-bold uppercase leading-tight tracking-wider hover:opacity-80"
             >
-              {item.name}
+              {catalogLabel(locale, item.name)}
             </Link>
             <button
               type="button"
               onClick={() => remove(key)}
-              aria-label="Видалити"
+              aria-label={ui("remove")}
               className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-accent hover:text-foreground"
             >
               <X className="size-3.5" strokeWidth={2} />
@@ -104,7 +109,7 @@ export function CartListItem({
 
           {item.colorName && (
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              Колір: <span className="text-foreground">{item.colorName}</span>
+              {ui("color")} <span className="text-foreground">{catalogLabel(locale, item.colorName)}</span>
             </div>
           )}
 
@@ -112,8 +117,8 @@ export function CartListItem({
             <ul className="mt-1 space-y-0.5 text-[11px] text-muted-foreground">
               {item.options.map((o) => (
                 <li key={`${o.groupId}:${o.optionId}`}>
-                  <span className="text-foreground">{o.groupLabel}:</span>{" "}
-                  {o.optionLabel}
+                  <span className="text-foreground">{catalogLabel(locale, o.groupLabel)}:</span>{" "}
+                  {catalogLabel(locale, o.optionLabel)}
                 </li>
               ))}
             </ul>
@@ -123,7 +128,7 @@ export function CartListItem({
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                aria-label="Зменшити"
+                aria-label={ui("decrease")}
                 onClick={() => setQuantity(key, item.quantity - 1)}
                 className={cn(
                   "flex size-7 items-center justify-center rounded-md border border-border transition",
@@ -137,7 +142,7 @@ export function CartListItem({
               </span>
               <button
                 type="button"
-                aria-label="Збільшити"
+                aria-label={ui("increase")}
                 onClick={() => setQuantity(key, item.quantity + 1)}
                 className="flex size-7 items-center justify-center rounded-md border border-border transition hover:bg-accent"
               >

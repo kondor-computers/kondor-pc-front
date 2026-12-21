@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import {
   Phone,
   MessageSquare,
@@ -83,6 +84,7 @@ function ExternalLink({
 }
 
 export async function ContactsPanel() {
+  const ui = await getTranslations("ui");
   const siteContacts = await getSiteContacts();
 
   return (
@@ -90,17 +92,17 @@ export async function ContactsPanel() {
       <div className="space-y-4 h-auto">
         <div className="rounded-lg border border-border bg-surface pt-6 px-6 pb-[41px] h-auto">
           <div className="mb-4 text-[11px] uppercase tracking-wider text-muted-foreground">
-            Контакти
+            {ui("contacts")}
           </div>
           <ul className="space-y-4">
             {siteContacts ? (
               <>
                 <ContactRow
                   icon={Phone}
-                  label="Телефон"
+                  label={ui("phone")}
                   value={formatPhoneDisplay(siteContacts.phone)}
                   href={phoneHref(siteContacts.phone)}
-                  note="щодня 9:00–21:00"
+                  note={ui("daily")}
                 />
                 <ContactRow
                   icon={MessageSquare}
@@ -118,7 +120,7 @@ export async function ContactsPanel() {
               </>
             ) : (
               <li className="text-sm text-muted-foreground">
-                Контакти тимчасово недоступні.
+                {ui("noContacts")}
               </li>
             )}
           </ul>
@@ -128,7 +130,7 @@ export async function ContactsPanel() {
       <div className="space-y-4">
         <div className="rounded-lg border border-border bg-surface p-6 md:py-8.25 lg:py-6.25">
           <div className="mb-4 text-[11px] uppercase tracking-wider text-muted-foreground">
-            Соцмережі
+            {ui("social")}
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             {siteContacts?.telegramChatUrl && (

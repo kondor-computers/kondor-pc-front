@@ -1,3 +1,4 @@
+import type { UiKey } from "@/i18n/ui";
 /**
  * TZ §6.2.3 Block 2: FPS bucketing for the UX color markers.
  * Newbies don't know if 60 FPS is good; thresholds + labels make it readable.
@@ -13,26 +14,26 @@ export function fpsTier(fps: number): FpsTier {
 
 export const FPS_TIER_META: Record<
   FpsTier,
-  { label: string; note: string; colorVar: string }
+  { label: UiKey; note: UiKey; colorVar: string }
 > = {
   green: {
-    label: "комфортно",
-    note: "підходить для кіберспорту",
+    label: "comfort",
+    note: "esports",
     colorVar: "var(--fps-green)",
   },
   yellow: {
-    label: "стабільно",
-    note: "грається без проблем",
+    label: "stable",
+    note: "smooth",
     colorVar: "var(--fps-yellow)",
   },
   orange: {
-    label: "з обмеженнями",
-    note: "на знижених налаштуваннях",
+    label: "limited",
+    note: "lower",
     colorVar: "var(--fps-orange)",
   },
   red: {
-    label: "не рекомендуємо",
-    note: "надто низький FPS",
+    label: "avoid",
+    note: "tooLow",
     colorVar: "var(--fps-red)",
   },
 };

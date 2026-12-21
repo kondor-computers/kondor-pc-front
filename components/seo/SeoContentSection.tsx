@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { PortableText } from "@portabletext/react";
 import type { BlogPostContent } from "@/types/blogPost";
@@ -13,6 +14,7 @@ interface SeoContentSectionProps {
 }
 
 export function SeoContentSection({ content, scopeKey }: SeoContentSectionProps) {
+  const ui = useTranslations("ui");
   const split = useMemo(() => splitSeoPortableText(content), [content]);
   const [expanded, setExpanded] = useState(false);
 
@@ -50,7 +52,7 @@ export function SeoContentSection({ content, scopeKey }: SeoContentSectionProps)
                 onClick={() => setExpanded((value) => !value)}
                 className="h-[40px] px-6 text-[12px] lg:text-[14px]"
               >
-                {expanded ? "Показати менше" : "Показати більше"}
+                {expanded ? ui("less") : ui("moreText")}
               </TechButton>
             </div>
           </>

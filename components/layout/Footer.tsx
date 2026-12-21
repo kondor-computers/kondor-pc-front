@@ -1,3 +1,5 @@
+import type { UiTranslator } from "@/i18n/ui";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/Wordmark";
 import ArrowIcon from "@/components/icons/ArrowIcon";
@@ -16,19 +18,7 @@ const CODE_SITE_URL = "https://www.code-site.art";
 type FooterLink = { href: string; label: string; external?: boolean };
 type Column = { title: string; links: FooterLink[] };
 
-const LEGAL_COLUMN: Column = {
-  title: "Юридична",
-  links: [
-    { href: "/legal/publichna-oferta", label: "Публічна оферта" },
-    {
-      href: "/legal/politika-konfidentsiynosti",
-      label: "Політика конфіденційності",
-    },
-    { href: "/legal/pravova-informatsiya", label: "Реквізити" },
-  ],
-};
-
-function buildSocialColumn(contacts: {
+function buildSocialColumn(ui: UiTranslator, contacts: {
   telegramChatUrl?: string;
   instagramUrl?: string;
   youtubeUrl?: string;
@@ -58,16 +48,28 @@ function buildSocialColumn(contacts: {
   }
 
   if (links.length === 0) return null;
-  return { title: "Соцмережі", links };
+  return { title: ui("social"), links };
 }
 
 const FOOTER_EXCLUDED_COLUMNS = new Set(["Промо"]);
 
 export async function Footer({ navItems }: { navItems: NavEntry[] }) {
+  const ui = await getTranslations("ui");
+  const LEGAL_COLUMN: Column = {
+    title: ui("legalColumn"),
+    links: [
+      { href: "/legal/publichna-oferta", label: ui("offer") },
+      {
+        href: "/legal/politika-konfidentsiynosti",
+        label: ui("privacy"),
+      },
+      { href: "/legal/pravova-informatsiya", label: ui("details") },
+    ],
+  };
   const contacts = await getSiteContacts();
-  const socialColumn = contacts ? buildSocialColumn(contacts) : null;
+  const socialColumn = contacts ? buildSocialColumn(ui, contacts) : null;
   const columns = [
-    ...buildNavColumns(navItems).filter(
+    ...buildNavColumns(ui, navItems).filter(
       (col) => !FOOTER_EXCLUDED_COLUMNS.has(col.title),
     ),
     LEGAL_COLUMN,
@@ -80,14 +82,13 @@ export async function Footer({ navItems }: { navItems: NavEntry[] }) {
         <div className="space-y-4 sm:col-span-2 md:col-span-3 lg:col-span-1">
           <Wordmark size="md" />
           <p className="max-w-sm text-[12px] leading-[120%] text-muted-foreground">
-            Ігрові ПК під замовлення. Зібрано з гарантією 12 місяців від Kondor
-            PC та оригінальною гарантією виробника.
+            {ui("footer")}
           </p>
           {contacts && (
             <div className="text-xs text-muted-foreground">
               <div>
                 <p className="mb-3 text-[14px] font-light leading-[120%] text-white">
-                  Номер телефону
+                  {ui("phoneNumber")}
                 </p>
                 <a
                   href={phoneHref(contacts.phone)}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { Build, Resolution } from "@/types/build";
 import { fpsTier, FPS_TIER_META } from "@/lib/fps-thresholds";
@@ -18,6 +19,7 @@ export function FpsTable({
   gameShortLabels?: Record<string, string>;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const gameSlugs = Array.from(new Set(build.fps.map((f) => f.gameSlug)));
 
   return (
@@ -30,7 +32,7 @@ export function FpsTable({
       <div className="tabular">
         {/* header */}
         <div className="grid grid-cols-[1fr_repeat(3,minmax(0,1fr))] gap-px bg-border/50 text-xs uppercase  text-muted-foreground">
-          <div className="bg-surface px-2 py-3">Гра</div>
+          <div className="bg-surface px-2 py-3">{ui("game")}</div>
           {RESOLUTIONS.map((r) => (
             <div key={r} className="bg-surface px-2 py-3 text-center">
               {RESOLUTION_LABEL[r]}
@@ -72,7 +74,7 @@ export function FpsTable({
                     <div
                       key={i}
                       className="flex min-h-11 items-center justify-center bg-surface px-2 py-2"
-                      title={FPS_TIER_META[tier].note}
+                      title={ui(FPS_TIER_META[tier].note)}
                     >
                       <div className="flex items-center gap-1.5">
                         <span
@@ -118,7 +120,7 @@ export function FpsTable({
                   : tier === "orange"
                     ? "30–59"
                     : "<30"}{" "}
-              FPS · {meta.label}
+              FPS · {ui(meta.label)}
             </span>
           );
         })}

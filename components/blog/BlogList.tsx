@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { BlogPostPreview } from "@/types/blogPost";
 import BlogCard from "./BlogCard";
 import BlogPagination from "./BlogPagination";
@@ -10,11 +11,12 @@ interface BlogListProps {
 }
 
 export default function BlogList({ blogPosts, currentPage }: BlogListProps) {
+  const ui = useTranslations("ui");
   if (!blogPosts || blogPosts.length === 0) {
     return (
       <section className="container-site py-16 md:py-24">
         <p className="text-center text-muted-foreground">
-          Скоро тут з&apos;являться нові статті.
+          {ui("noPosts")}
         </p>
       </section>
     );

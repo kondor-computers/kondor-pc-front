@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { BuildCardStatic } from "@/components/shared/BuildCardStatic";
@@ -6,7 +8,6 @@ import {
   parseGames,
   pickBuilds,
   BADGE_META,
-  MATCH_QUALITY_COPY,
   formatCriteriaSuffix,
 } from "@/lib/pidbir";
 import { formatUah } from "@/lib/format";
@@ -45,6 +46,7 @@ export default async function ResultPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
   const sp = await searchParams;
   const games = parseGames(sp.games);
   const { min, max } = parseBudget(sp.budget);
@@ -67,19 +69,26 @@ export default async function ResultPage({
 
   const budgetLabel =
     min === 0
-      ? `до ${Math.round(max / 1000)}к ₴`
-      : `${Math.round(min / 1000)}–${Math.round(max / 1000)}к ₴`;
+      ? ui("upTo", { value0: Math.round(max / 1000) })
+      : ui("range", { value0: Math.round(min / 1000), value1: Math.round(max / 1000) });
 
   const gamesLabel =
     games.length > 0
       ? games.map((slug) => gameLabels[slug] ?? slug).join(" + ")
-      : "УСІХ ПОПУЛЯРНИХ ІГОР";
+      : ui("allPopular");
 
   const criteriaLabel =
     games.length > 0
       ? games.map((slug) => gameLabels[slug] ?? slug).join(" + ")
       : undefined;
 
+  const suffix = formatCriteriaSuffix(criteriaLabel);
+  const matchMessages = {
+    ideal: ui("ideal", { count: results.length, suffix }),
+    budget_relaxed: ui("budgetRelaxed", { value0: suffix }),
+    fps_compromise: ui("fpsCompromise", { value0: suffix }),
+    fps_compromise_relaxed: ui("fpsRelaxed", { value0: suffix }),
+  };
   const budgetOverage =
     aspirational && aspirational.build.priceUah > max
       ? aspirational.build.priceUah - max
@@ -95,19 +104,15 @@ export default async function ResultPage({
     <div className="container-site py-12 md:py-16">
       <div className="mb-10">
         <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-          Результат підбору
+          {ui("results")}
         </div>
         <h1 className="font-display text-3xl font-bold md:text-5xl">
-          ДЛЯ {gamesLabel}
+          {ui("for")} {gamesLabel}
           <br />
-          <span className="text-muted-foreground">У БЮДЖЕТІ {budgetLabel}</span>
+          <span className="text-muted-foreground">{ui("inBudget")} {budgetLabel}</span>
         </h1>
         <p className="mt-4 text-muted-foreground">
-          {MATCH_QUALITY_COPY[matchQuality](
-            results.length,
-            games.length,
-            criteriaLabel,
-          )}
+          {matchMessages[matchQuality]}
         </p>
       </div>
 
@@ -131,27 +136,26 @@ export default async function ResultPage({
       {aspirational && (
         <section className="mt-16 border-t border-border pt-10">
           <h2 className="font-display text-2xl font-bold md:text-3xl">
-            Щоб отримати 60+ FPS для обраних критеріїв
+            {ui("fpsGoal")}
             {formatCriteriaSuffix(criteriaLabel)}
           </h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             {budgetOverage > 0 ? (
               <>
-                Найближчий варіант зі стабільним FPS —{" "}
+                {ui("closest")}{" "}
                 <span className="text-foreground">
                   {formatUah(aspirational.build.priceUah)} ₴
                 </span>{" "}
-                (на{" "}
+                {ui("extra")}{" "}
                 <span className="text-foreground">
                   +{formatUah(budgetOverage)} ₴
                 </span>{" "}
-                до верхньої межі бюджету).
+                {ui("upper")}
               </>
             ) : (
               <>
-                Ось найдешевший варіант зі стабільним FPS для обраних критеріїв
-                {formatCriteriaSuffix(criteriaLabel)} — він не потрапив у основний
-                список, бо в бюджеті є лише компромісні збірки.
+                {ui("lowest")}
+                {formatCriteriaSuffix(criteriaLabel)} {ui("compromise")}
               </>
             )}
           </p>
@@ -172,16 +176,14 @@ export default async function ResultPage({
       {!aspirational && stableFpsFromPrice && results.length === 0 && (
         <section className="mt-16 border-t border-border pt-10">
           <h2 className="font-display text-2xl font-bold md:text-3xl">
-            Для стабільного FPS потрібен більший бюджет
+            {ui("moreBudget")}
           </h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            У діапазоні {budgetLabel} немає збірки з 60+ FPS для обраних
-            критеріїв{formatCriteriaSuffix(criteriaLabel)}. Мінімальний варіант зі
-            стабільним FPS коштує від{" "}
+            {ui("within")} {budgetLabel} {ui("noFps")}{formatCriteriaSuffix(criteriaLabel)}{ui("startingAt")}{" "}
             <span className="text-foreground">
               {formatUah(stableFpsFromPrice)} ₴
             </span>
-            . Спробуй розширити бюджет або знизити роздільність монітора.
+            {ui("lowerResolution")}
           </p>
           <div className="mt-6">
             <TechButtonLink
@@ -189,7 +191,7 @@ export default async function ResultPage({
               variant="muted"
               className="h-12 px-3 sm:px-6 font-heading tracking-normal text-[11px] sm:text-[12px]"
             >
-              Переглянути каталог
+              {ui("browse")}
             </TechButtonLink>
           </div>
         </section>
@@ -197,7 +199,7 @@ export default async function ResultPage({
 
       <div className="mt-16 border-t border-border pt-10 text-center">
         <div className="mb-4 text-sm text-muted-foreground">
-          Не знайшов оптимальне?
+          {ui("noIdeal")}
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <TechButtonLink
@@ -206,7 +208,7 @@ export default async function ResultPage({
             className="h-12 px-3 sm:px-6 font-heading tracking-normal whitespace-nowrap"
           >
             <span className="inline-flex items-center gap-2 whitespace-nowrap text-[11px] sm:text-[12px]">
-              Кастомна збірка під твої вимоги <ArrowIcon className="mb-0.5" />
+              {ui("customForYou")} <ArrowIcon className="mb-0.5" />
             </span>
           </TechButtonLink>
           <TechButtonLink
@@ -214,7 +216,7 @@ export default async function ResultPage({
             variant="muted"
             className="h-12 px-3 sm:px-6 font-heading tracking-normal text-[11px] sm:text-[12px]"
           >
-            Змінити критерії
+            {ui("changeCriteria")}
           </TechButtonLink>
         </div>
       </div>
@@ -225,6 +227,7 @@ export default async function ResultPage({
 }
 
 function BadgePill({ badge }: { badge: keyof typeof BADGE_META }) {
+  const ui = useTranslations("ui");
   return (
     <div
       className={cn(
@@ -238,7 +241,7 @@ function BadgePill({ badge }: { badge: keyof typeof BADGE_META }) {
           "border-[color:var(--sku-pulsar)]/50 bg-[color:var(--sku-pulsar)]/10 text-[color:var(--sku-pulsar)]",
       )}
     >
-      {BADGE_META[badge].label}
+      {ui(BADGE_META[badge].label)}
     </div>
   );
 }

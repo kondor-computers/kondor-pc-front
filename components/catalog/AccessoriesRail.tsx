@@ -1,3 +1,4 @@
+
 import { getAddonItems } from "@/lib/sanity/fetchers";
 import { groupProducts } from "@/lib/catalog/group";
 import { AccessoriesRailContent } from "./AccessoriesRailContent";
@@ -8,8 +9,8 @@ import { AccessoriesRailContent } from "./AccessoriesRailContent";
  * "accessories" is a single curated pool, not per-PC references.
  */
 export async function AccessoriesRail({
-  title = "Зібрати з ПК",
-  subtitle = "Аксесуари під твоє робоче місце — клавіатура, миша, поверхня.",
+  title,
+  subtitle,
   limit = 4,
 }: {
   title?: string;

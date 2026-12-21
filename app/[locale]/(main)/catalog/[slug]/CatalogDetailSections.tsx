@@ -1,3 +1,6 @@
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 import { SanityImage } from "@/components/shared/SanityImage";
 import { urlFor } from "@/lib/sanity/image";
@@ -18,6 +21,8 @@ function youtubeEmbed(url: string): string | null {
 }
 
 export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const ytEmbed = item.video?.url ? youtubeEmbed(item.video.url) : null;
 
   return (
@@ -29,10 +34,10 @@ export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) 
               {item.chars?.length > 0 && (
                 <div>
                   <div className="mb-4 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-                    Характеристики
+                    {ui("specs")}
                   </div>
                   <h2 className="mb-6 font-display text-2xl font-bold">
-                    ТЕХНІЧНІ ДЕТАЛІ
+                    {ui("techDetails")}
                   </h2>
                   <dl className="divide-y divide-border overflow-hidden rounded-md border border-border bg-surface">
                     {item.chars.map((c, i) => (
@@ -40,7 +45,7 @@ export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) 
                         key={i}
                         className="flex items-start justify-between gap-4 px-4 py-3 text-sm"
                       >
-                        <dt className="text-muted-foreground">{c.name}</dt>
+                        <dt className="text-muted-foreground">{catalogLabel(locale, c.name)}</dt>
                         <dd className="tabular text-right font-medium">
                           {c.char}
                         </dd>
@@ -53,10 +58,10 @@ export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) 
               {item.complect?.length > 0 && (
                 <div>
                   <div className="mb-4 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-                    Що в коробці
+                    {ui("box")}
                   </div>
                   <h2 className="mb-6 font-display text-2xl font-bold">
-                    КОМПЛЕКТАЦІЯ
+                    {ui("boxTitle")}
                   </h2>
                   <ul className="space-y-2">
                     {item.complect.map((c, i) => {
@@ -84,7 +89,7 @@ export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) 
                               />
                             ) : null}
                           </div>
-                          <span className="flex-1">{c.name}</span>
+                          <span className="flex-1">{catalogLabel(locale, c.name)}</span>
                         </li>
                       );
                     })}
@@ -100,15 +105,15 @@ export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) 
         <section className="border-t border-border">
           <div className="container-site py-12 md:py-16">
             <div className="mb-4 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-              Відео
+              {ui("video")}
             </div>
             <h2 className="mb-6 font-display text-2xl font-bold">
-              ЯК ЦЕ ВИГЛЯДАЄ
+              {ui("looks")}
             </h2>
             <div className="aspect-video overflow-hidden rounded-md border border-border bg-surface">
               <iframe
                 src={ytEmbed}
-                title={`${item.name} — відео`}
+                title={ui("videoTitle", { value0: item.name })}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="h-full w-full"
@@ -128,7 +133,7 @@ export function CatalogDetailSections({ item }: { item: CatalogProductDetail }) 
               className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm transition hover:border-white/25"
             >
               <Play className="size-4" />
-              Дивитись відео
+              {ui("watchVideo")}
             </a>
           </div>
         </section>

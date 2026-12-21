@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { TRUST_SIGNALS } from "@/lib/mock/trust";
+import { trustSignals } from "@/lib/mock/trust";
 
 export function TrustStrip({
   className,
@@ -8,6 +9,8 @@ export function TrustStrip({
   className?: string;
   variant?: "inline" | "grid";
 }) {
+  const ui = useTranslations("ui");
+  const signals = trustSignals(ui);
   if (variant === "grid") {
     return (
       <div
@@ -16,7 +19,7 @@ export function TrustStrip({
           className,
         )}
       >
-        {TRUST_SIGNALS.map((s) => (
+        {signals.map((s) => (
           <div
             key={s.key}
             className="rounded-md border border-border bg-surface px-4 py-3"
@@ -35,7 +38,7 @@ export function TrustStrip({
         className,
       )}
     >
-      {TRUST_SIGNALS.slice(0, 4).map((s, i) => (
+      {signals.slice(0, 4).map((s, i) => (
         <span key={s.key} className="flex items-center gap-2">
           <span className="font-semibold">{s.value}</span>
           <span className="text-brand-primary">{s.label}</span>

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Building2 } from "lucide-react";
@@ -9,6 +10,7 @@ import {
 } from "@/lib/sanity/paymentRequisites";
 
 export async function RequisitesSection() {
+  const ui = await getTranslations("ui");
   const paymentRequisites = await getPaymentRequisites();
 
   return (
@@ -26,8 +28,8 @@ export async function RequisitesSection() {
 
       <Reveal>
         <SectionHeader
-          kicker="Юридична інформація"
-          title="РЕКВІЗИТИ"
+          kicker={ui("legal")}
+          title={ui("detailsTitle")}
           titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10"
         />
       </Reveal>
@@ -41,12 +43,12 @@ export async function RequisitesSection() {
               />
               <div className="grid gap-1 text-sm">
                 <div>
-                  <span className="text-muted-foreground">Продавець: </span>
+                  <span className="text-muted-foreground">{ui("seller")} </span>
                   <span className="font-medium">{paymentRequisites.seller}</span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">
-                    ЄДРПОУ/РНОКПП:{" "}
+                    {ui("taxId")}{" "}
                   </span>
                   <span className="tabular font-medium">
                     {paymentRequisites.edrpouOrRnokpp}
@@ -62,8 +64,7 @@ export async function RequisitesSection() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Реквізити тимчасово недоступні. Напишіть нам у Telegram — надішлемо
-              дані для оплати.
+              {ui("noDetails")}
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-sm">
@@ -71,19 +72,19 @@ export async function RequisitesSection() {
               href="/legal/publichna-oferta"
               className="text-muted-foreground underline underline-offset-4 transition hover:text-foreground"
             >
-              Публічна оферта
+              {ui("offer")}
             </Link>
             <Link
               href="/legal/politika-konfidentsiynosti"
               className="text-muted-foreground underline underline-offset-4 transition hover:text-foreground"
             >
-              Політика конфіденційності
+              {ui("privacy")}
             </Link>
             <Link
               href="/legal/pravova-informatsiya"
               className="text-muted-foreground underline underline-offset-4 transition hover:text-foreground"
             >
-              Правова інформація
+              {ui("legalInfo")}
             </Link>
           </div>
         </div>

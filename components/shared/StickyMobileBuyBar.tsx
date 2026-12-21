@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Send } from "lucide-react";
@@ -35,6 +36,7 @@ export function StickyMobileBuyBar({
   image?: string;
   triggerPx?: number;
 }) {
+  const ui = useTranslations("ui");
   const [visible, setVisible] = useState(false);
   const router = useRouter();
   const { add } = useCartStore();
@@ -106,7 +108,7 @@ export function StickyMobileBuyBar({
                 {name}
               </span>
               <span className="hidden text-[10px] uppercase tracking-wider text-muted-foreground md:inline">
-                Ігровий ПК
+                {ui("gamingPc")}
               </span>
             </div>
             <div className="tabular text-xs leading-tight text-muted-foreground md:text-sm">
@@ -114,8 +116,7 @@ export function StickyMobileBuyBar({
               {config?.deltaUah && config.deltaUah !== 0 ? (
                 <span className="ml-1 text-[10px]">
                   ({config.deltaUah > 0 ? "+" : "−"}
-                  {formatPrice(Math.abs(config.deltaUah)).replace(" ₴", "")} ₴
-                  до бази)
+                  {formatPrice(Math.abs(config.deltaUah)).replace(" ₴", "")} {ui("extraMobile")}
                 </span>
               ) : null}
             </div>
@@ -129,7 +130,7 @@ export function StickyMobileBuyBar({
             href={`https://t.me/${TELEGRAM_HANDLE}`}
             target="_blank"
             rel="noreferrer"
-            aria-label="Написати в Telegram"
+            aria-label={ui("telegram")}
             className={cn(
               "hidden size-9 items-center justify-center rounded-md border border-border bg-background",
               "text-brand-primary transition hover:border-white/25 md:flex",
@@ -148,7 +149,7 @@ export function StickyMobileBuyBar({
             className="min-w-[128px] font-heading tracking-normal"
             onClick={buy}
           >
-            Купити
+            {ui("buy")}
           </TechButton>
         </div>
       </div>

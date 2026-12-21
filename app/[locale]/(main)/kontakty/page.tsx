@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params: localeParams }: { params: Local
 
 export default async function ContactsPage({ params: localeParams }: { params: LocaleParams }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
   return (
     <>
       <SitePageSchemaJson pageId="seoContactsPage" />
@@ -27,7 +29,7 @@ export default async function ContactsPage({ params: localeParams }: { params: L
           <div className="absolute -z-30 top-[170px] lg:top-[50px] right-[-64px] lg:right-[-190px] w-[322px] lg:w-[640px] h-[322px] lg:h-[640px] pointer-events-none">
             <Image
               src="/images/garantiya/pc.webp"
-              alt="Ігровий ПК Kondor PC"
+              alt={ui("gamingAlt")}
               width={469}
               height={469}
               sizes="(min-width: 1024px) 640px, 322px"
@@ -65,9 +67,9 @@ export default async function ContactsPage({ params: localeParams }: { params: L
             />
           </div>
           <SectionHeader
-            kicker="Контакти"
-            title="Контакти Kondor PC"
-            subtitle="Щодня з 9:00 до 21:00 — відповідаємо у Telegram та по телефону."
+            kicker={ui("contacts")}
+            title={ui("contactsTitle")}
+            subtitle={ui("contactsText")}
             titleAs="h1"
             className="mb-[67px] lg:text-[62px]"
             titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 max-w-[328px] lg:max-w-none"

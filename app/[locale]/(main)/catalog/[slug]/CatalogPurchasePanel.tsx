@@ -1,5 +1,8 @@
 "use client";
 
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Check, FileText, Download, Info } from "lucide-react";
@@ -14,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { useCatalogDetail } from "./CatalogDetailProvider";
 
 export function CatalogPurchasePanel() {
+  const locale = useLocale();
+  const ui = useTranslations("ui");
   const router = useRouter();
   const { add, openDrawer } = useCartStore();
   const {
@@ -103,8 +108,8 @@ export function CatalogPurchasePanel() {
         {variants.length > 0 && (
           <div className="rounded-md border border-border bg-surface/60 p-4">
             <div className="mb-2 text-[11px] uppercase tracking-wider text-muted-foreground">
-              Колір ·{" "}
-              <span className="text-foreground">{activeVariant?.color}</span>
+              {ui("colorVariant")}{" "}
+              <span className="text-foreground">{catalogLabel(locale, activeVariant?.color)}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {variants.map((v, i) => {
@@ -114,7 +119,7 @@ export function CatalogPurchasePanel() {
                     key={(v.code ?? "") + i}
                     type="button"
                     onClick={() => setVariant(i)}
-                    aria-label={v.color}
+                    aria-label={catalogLabel(locale, v.color)}
                     className={cn(
                       "relative flex items-center gap-2 rounded-full border px-2 py-1 transition",
                       active
@@ -126,7 +131,7 @@ export function CatalogPurchasePanel() {
                       className="size-4 rounded-full ring-1 ring-white/20"
                       style={{ background: v.hex || "#999" }}
                     />
-                    <span className="text-[11px] font-medium">{v.color}</span>
+                    <span className="text-[11px] font-medium">{catalogLabel(locale, v.color)}</span>
                   </button>
                 );
               })}
@@ -138,7 +143,7 @@ export function CatalogPurchasePanel() {
           <div className="flex gap-2 rounded-md border border-border bg-surface/60 p-3 text-xs text-muted-foreground">
             <Info className="size-4 shrink-0 text-foreground" />
             <div>
-              <span className="font-medium text-foreground">Передзамовлення</span>
+              <span className="font-medium text-foreground">{ui("preorder")}</span>
               {item.preordertext ? ` · ${item.preordertext}` : null}
             </div>
           </div>
@@ -152,7 +157,7 @@ export function CatalogPurchasePanel() {
             variant={outOfStock ? "muted" : "inverse"}
             disabled={outOfStock}
           >
-            {outOfStock ? "Немає в наявності" : "Купити зараз"}
+            {outOfStock ? ui("soldOut") : ui("buyNow")}
           </TechButton>
           {!outOfStock && (
             <TechButton
@@ -164,10 +169,10 @@ export function CatalogPurchasePanel() {
               {justAdded ? (
                 <>
                   <Check className="mr-1 size-4" strokeWidth={2.5} />
-                  Додано
+                  {ui("added")}
                 </>
               ) : (
-                "Додати в кошик"
+                ui("addToCart")
               )}
             </TechButton>
           )}
@@ -183,7 +188,7 @@ export function CatalogPurchasePanel() {
                 className="flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs uppercase tracking-wider text-muted-foreground transition hover:border-white/25 hover:text-foreground"
               >
                 <FileText className="size-3.5" />
-                Інструкція
+                {ui("manual")}
               </a>
             )}
             {item.driver && (
@@ -194,7 +199,7 @@ export function CatalogPurchasePanel() {
                 className="flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs uppercase tracking-wider text-muted-foreground transition hover:border-white/25 hover:text-foreground"
               >
                 <Download className="size-3.5" />
-                Драйвер
+                {ui("driver")}
               </a>
             )}
           </div>

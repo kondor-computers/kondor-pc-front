@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { TechButtonLink } from "@/components/shared/TechButtonPrimitives";
 import { SanityImage } from "@/components/shared/SanityImage";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function HeroSimple({
   cta?: Cta;
   bgImage?: SimpleImage;
 }) {
+  const ui = useTranslations("ui");
   const hasCta = cta && cta.text && cta.href;
 
   return (
@@ -59,7 +61,7 @@ export function HeroSimple({
       <div className="container-site relative pt-8 pb-16 pt-12 lg:pb-28">
         <div className="max-w-3xl">
           <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-            Готові ігрові ПК
+            {ui("readyPcs")}
             <span className="ml-3 inline-block size-2 rounded-full bg-brand-primary align-middle" />
           </div>
           <h1

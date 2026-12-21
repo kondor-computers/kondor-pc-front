@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SanityImage } from "@/components/shared/SanityImage";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,7 @@ export function GameTile({
   /** Preload cover — use for above-the-fold tiles only. */
   priority?: boolean;
 }) {
+  const ui = useTranslations("ui");
   const style = GAME_STYLES[slug] ?? DEFAULT_STYLE;
   const titleSize = {
     sm: "text-sm",
@@ -100,7 +102,7 @@ className="object-cover transition-transform duration-500 ease-out group-hover:s
           </div>
           {heavy && (
             <div className="mt-1 text-[10px] uppercase tracking-wider text-white/70">
-              Вимоглива
+              {ui("demanding")}
             </div>
           )}
         </div>
@@ -211,7 +213,7 @@ className="object-cover transition-transform duration-500 ease-out group-hover:s
           </div>
           {heavy && (
             <div className="mt-1 text-[10px] uppercase tracking-wider text-white/60">
-              Вимоглива
+              {ui("demanding")}
             </div>
           )}
         </div>

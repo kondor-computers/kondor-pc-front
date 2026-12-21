@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export function ContactForm() {
+  const ui = useTranslations("ui");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 
   const {
@@ -23,7 +25,7 @@ export function ContactForm() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
-    resolver: zodResolver(contactFormSchema),
+    resolver: zodResolver(contactFormSchema(ui)),
     defaultValues: { name: "", phone: "", message: "" },
   });
 
@@ -48,9 +50,9 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5 rounded-lg border border-border bg-surface p-6">
       <div className="grid gap-1">
-        <Label className="text-[14px]">Ім&apos;я</Label>
+        <Label className="text-[14px]">{ui("name")}</Label>
         <Input
-          placeholder="Іван Петренко"
+          placeholder={ui("sampleName")}
           className="text-[14px]"
           {...register("name")}
         />
@@ -59,7 +61,7 @@ export function ContactForm() {
         )}
       </div>
       <div className="grid gap-1">
-        <Label className="text-[14px]">Телефон</Label>
+        <Label className="text-[14px]">{ui("phone")}</Label>
         <Input
           placeholder="+380 95 000 00 00"
           className="text-[14px]"
@@ -70,10 +72,10 @@ export function ContactForm() {
         )}
       </div>
       <div className="grid gap-1">
-        <Label className="text-[14px]">Повідомлення</Label>
+        <Label className="text-[14px]">{ui("message")}</Label>
         <textarea
           rows={4}
-          placeholder="Опиши свій запит..."
+          placeholder={ui("messageHint")}
           className="w-full h-[98px] rounded-md border border-border bg-background px-3 py-2 text-[14px] focus-visible:border-ring focus-visible:outline-none"
           {...register("message")}
         />
@@ -88,21 +90,21 @@ export function ContactForm() {
         disabled={isSubmitting}
         className="h-12 w-full px-6 rounded-none normal-case font-body text-[14px] leading-[120%] font-medium tracking-normal"
       >
-        {isSubmitting ? "Надсилаємо..." : "Надіслати"}
+        {isSubmitting ? ui("sending") : ui("send")}
       </Button>
       {status === "success" && (
         <p className="text-center text-[14px] leading-[120%] text-green-500">
-          Повідомлення надіслано. Відповімо протягом робочої години.
+          {ui("sent")}
         </p>
       )}
       {status === "error" && (
         <p className="text-center text-[14px] leading-[120%] text-destructive">
-          Не вдалося надіслати. Спробуй ще раз або напиши нам у Telegram.
+          {ui("sendError")}
         </p>
       )}
       {status === "idle" && (
         <p className="text-center text-[14px] leading-[120%] font-light text-muted-foreground">
-          Залиш повідомлення — відповімо протягом робочої години.
+          {ui("leaveMessage")}
         </p>
       )}
     </form>

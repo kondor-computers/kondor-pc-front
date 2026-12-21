@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { ShoppingBag, X } from "lucide-react";
@@ -30,6 +31,7 @@ const backdropVariants = {
 };
 
 export function CartDrawer() {
+  const ui = useTranslations("ui");
   const { isOpen, closeDrawer, items, totalUah } = useCartStore();
   const total = totalUah();
   const count = items.reduce((s, i) => s + i.quantity, 0);
@@ -76,7 +78,7 @@ export function CartDrawer() {
             exit="exit"
             role="dialog"
             aria-modal="true"
-            aria-label="Кошик"
+            aria-label={ui("cart")}
             className="fixed inset-y-0 right-0 z-[70] flex w-full flex-col border-l border-border bg-background shadow-[-20px_0_60px_-20px_rgba(0,0,0,0.7)] sm:max-w-[420px]"
           >
             {/* Header */}
@@ -84,7 +86,7 @@ export function CartDrawer() {
               <div className="flex items-center gap-2">
                 <ShoppingBag className="size-4" strokeWidth={2} />
                 <h2 className="font-display text-lg font-bold uppercase tracking-wider">
-                  Кошик
+                  {ui("cart")}
                 </h2>
                 {count > 0 && (
                   <span className="tabular rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-bold text-background">
@@ -95,7 +97,7 @@ export function CartDrawer() {
               <button
                 type="button"
                 onClick={closeDrawer}
-                aria-label="Закрити"
+                aria-label={ui("close")}
                 className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-accent hover:text-foreground"
               >
                 <X className="size-4" />
@@ -113,22 +115,22 @@ export function CartDrawer() {
                 </div>
                 <div>
                   <div className="font-display text-lg font-bold">
-                    Кошик порожній
+                    {ui("emptyCart")}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Додай ПК або аксесуар — і повертайся сюди.
+                    {ui("cartHint")}
                   </p>
                 </div>
                 <div className="mt-2 flex flex-col gap-2">
                   <TechButtonLink href="/pk" size="sm" onClick={closeDrawer}>
-                    Ігрові ПК
+                    {ui("gamingPcs")}
                   </TechButtonLink>
                   <Link
                     href="/catalog"
                     onClick={closeDrawer}
                     className="text-xs uppercase tracking-wider text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                   >
-                    Каталог аксесуарів →
+                    {ui("accessoriesArrow")}
                   </Link>
                 </div>
               </div>
@@ -158,7 +160,7 @@ export function CartDrawer() {
               <footer className="space-y-3 border-t border-border bg-surface/40 px-5 py-4">
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs uppercase tracking-wider text-muted-foreground">
-                    До сплати
+                    {ui("payable")}
                   </span>
                   <span className="tabular font-heading text-2xl font-bold">
                     {formatPrice(total)}
@@ -174,7 +176,7 @@ export function CartDrawer() {
                     closeDrawer();
                   }}
                 >
-                  Оформити замовлення
+                  {ui("placeOrder")}
                 </TechButtonLink>
               </footer>
             )}

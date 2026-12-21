@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { TechButtonLink } from "@/components/shared/TechButtonPrimitives";
 import type { ResolvedPageContext } from "@/lib/data/types";
 import { BuildCardSingle } from "@/components/blocks/BuildCardSingle";
@@ -13,7 +14,8 @@ export async function HeroWithBuild({
   buildSlug: string;
   pageContext: ResolvedPageContext;
 }) {
-  const heading = h1 ?? `ПК ДЛЯ ${pageContext.displayName.toUpperCase()}`;
+  const ui = await getTranslations("ui");
+  const heading = h1 ?? ui("pcsFor", { value0: pageContext.displayName.toUpperCase() });
 
   return (
     <section className="relative overflow-hidden rounded-b-[28px]">
@@ -24,7 +26,7 @@ export async function HeroWithBuild({
       <div className="container-site relative grid gap-10 pt-8 pb-10 lg:pt-12 lg:pb-16 sm:grid-cols-[1.3fr_1fr] md:items-center lg:gap-12">
         <div>
           <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
-            Готові ігрові ПК
+            {ui("readyPcs")}
             <span className="ml-3 inline-block size-2 rounded-full bg-brand-primary align-middle" />
           </div>
           <h1 className="font-display text-[40px] font-bold uppercase leading-[1.02] tracking-tight md:text-6xl lg:text-[88px]">
@@ -42,17 +44,17 @@ export async function HeroWithBuild({
               size="lg"
               className="w-full sm:max-w-[360px] lg:max-w-[420px] h-[48px] text-[12px] md:text-[14px]"
             >
-              ПІДІБРАТИ ПК ЗА 30 СЕКУНД
+              {ui("pickFast")}
             </TechButtonLink>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground">
-            <span>або одразу дивись збірки під {pageContext.displayName}:</span>
+            <span>{ui("jump")} {pageContext.displayName}:</span>
             <a
               href="#builds"
               className="text-brand-primary transition-colors hover:text-foreground"
             >
-              ↓ нижче
+              {ui("below")}
             </a>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/routing";
+import russian from "@/messages/faq.ru.json";
 import type { Faq } from "@/types/build";
 
 export const FAQS: Faq[] = [
@@ -287,6 +289,15 @@ export function visibleFaqs(faqs: Faq[] = FAQS): Faq[] {
   return faqs.filter(isFaqVisible);
 }
 
-export function faqsByScope(scope: Faq["scope"]): Faq[] {
-  return visibleFaqs(FAQS.filter((f) => f.scope === scope));
+export function localizedFaqs(locale: Locale): Faq[] {
+  if (locale === "uk") return visibleFaqs();
+  return visibleFaqs().map(faq => {
+    const translation = russian[faq.key as keyof typeof russian];
+    if (!translation) throw new Error("Нет перевода FAQ: " + faq.key);
+    return { ...faq, ...translation };
+  });
+}
+
+export function faqsByScope(scope: Faq["scope"], locale: Locale = "uk"): Faq[] {
+  return localizedFaqs(locale).filter(f => f.scope === scope);
 }

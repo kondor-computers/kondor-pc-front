@@ -1,10 +1,12 @@
+import { useTranslations } from "next-intl";
 /** Placeholder while ContactForm JS loads. */
 export function ContactFormSkeleton() {
+  const ui = useTranslations("ui");
   return (
     <div
       className="space-y-3.5 rounded-lg border border-border bg-surface p-6"
       aria-busy="true"
-      aria-label="Завантаження форми"
+      aria-label={ui("loadingForm")}
     >
       {Array.from({ length: 3 }).map((_, i) => (
         <div key={i} className="space-y-1">

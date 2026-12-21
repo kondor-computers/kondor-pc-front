@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 /** Placeholder while CustomBuildForm JS loads. */
 export function CustomBuildFormSkeleton() {
+  const ui = useTranslations("ui");
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="Завантаження форми">
+    <div className="space-y-8" aria-busy="true" aria-label={ui("loadingForm")}>
       <div className="h-[140px] rounded-lg border border-border bg-surface p-6">
         <div className="mb-4 h-4 w-36 rounded bg-muted/50" />
         <div className="mb-3 h-4 w-full rounded bg-muted/30" />

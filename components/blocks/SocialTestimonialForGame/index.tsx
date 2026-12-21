@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { getTestimonialsByGameTag } from "@/lib/data/adapter";
 import type { ResolvedPageContext } from "@/lib/data/types";
@@ -23,16 +24,17 @@ export async function SocialTestimonialForGame({
   limit?: number;
   pageContext: ResolvedPageContext;
 }) {
+  const ui = await getTranslations("ui");
   const items = await getTestimonialsByGameTag(pageContext.refSlug, limit);
   if (items.length === 0) return null;
 
   return (
     <div className="container-site py-16 md:py-20">
       <SectionHeader
-        kicker="Відгуки"
+        kicker={ui("reviewsShort")}
         title={
           <>
-            ЩО ПИШУТЬ КЛІЄНТИ ПРО ЗБІРКИ ПІД{" "}
+            {ui("reviewsFor")}{" "}
             <span className="text-brand-primary">
               {pageContext.displayName}
             </span>
@@ -64,7 +66,7 @@ export async function SocialTestimonialForGame({
                         clipRule="evenodd"
                       />
                     </svg>
-                    Перевірено
+                    {ui("verified")}
                   </div>
                 ) : null}
               </div>
@@ -84,7 +86,7 @@ export async function SocialTestimonialForGame({
 
             {t.buildSlug ? (
               <div className="mt-auto border-t border-border pt-3 text-[11px] uppercase tracking-widest text-muted-foreground">
-                Збірка · {t.buildSlug.toUpperCase()}
+                {ui("buildLabel")} {t.buildSlug.toUpperCase()}
               </div>
             ) : null}
           </article>

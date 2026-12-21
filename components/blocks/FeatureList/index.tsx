@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import type { FeatureItem } from "@/lib/data/types/content";
 import { cn } from "@/lib/utils";
@@ -21,11 +22,12 @@ export function FeatureList({
   columns?: Columns;
   features: FeatureItem[];
 }) {
+  const ui = useTranslations("ui");
   return (
     <div className="container-site py-16 md:py-20">
       {heading ? (
         <SectionHeader
-          kicker="Переваги"
+          kicker={ui("benefits")}
           title={heading}
           subtitle={subheading}
           titleClassName="mt-3"

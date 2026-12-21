@@ -91,14 +91,14 @@ export const siteMetadata: Metadata = {
 export default async function SiteShell({
   children, locale,
 }: { children: React.ReactNode; locale: Locale }) {
-  const { navigation, errors } = await getMessages({ locale });
+  const { navigation, errors, ui } = await getMessages({ locale });
   return (
     <html
       lang={locale}
       className={`${montserrat.variable} ${unbounded.variable} ${zenterSP.variable}`}
     >
       <body>
-        <NextIntlClientProvider locale={locale} messages={{ navigation, errors }}>
+        <NextIntlClientProvider locale={locale} messages={{ navigation, errors, ui }}>
           {!isolated && <GoogleTagManager gtmId={GTM_ID} />}
           {!isolated && <ClickIdTracker />}
           <Suspense fallback={null}>

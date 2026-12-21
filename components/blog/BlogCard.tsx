@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { BlogPostPreview } from "@/types/blogPost";
 import { contentImageUrl } from "@/lib/sanity/contentClient";
@@ -8,6 +9,7 @@ interface BlogCardProps {
 }
 
 export default function BlogCard({ post }: BlogCardProps) {
+  const ui = useTranslations("ui");
   const { heroMobileImage, heroTitle, heroDescription, slug } = post;
 
   return (
@@ -38,7 +40,7 @@ export default function BlogCard({ post }: BlogCardProps) {
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.2em] text-brand-primary transition-transform group-hover:translate-x-1">
-          Читати <span aria-hidden>→</span>
+          {ui("read")} <span aria-hidden>→</span>
         </span>
       </div>
     </Link>

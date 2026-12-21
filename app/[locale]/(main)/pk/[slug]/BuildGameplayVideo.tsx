@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 import { useState } from "react";
 import type { BuildImage } from "@/types/build";
-import { GAMEPLAY_VIDEO_POSTER_FALLBACK_ALT, resolveImageAlt } from "@/lib/build/images";
+import { resolveImageAlt } from "@/lib/build/images";
 import { SanityImage } from "@/components/shared/SanityImage";
 
 function detectYouTubeId(url: string): string | null {
@@ -22,10 +23,11 @@ export function BuildGameplayVideo({
   poster?: BuildImage;
   buildName: string;
 }) {
+  const ui = useTranslations("ui");
   const [playing, setPlaying] = useState(false);
   const youTubeId = detectYouTubeId(videoUrl);
   const posterUrl = poster?.url;
-  const posterAlt = resolveImageAlt(poster, GAMEPLAY_VIDEO_POSTER_FALLBACK_ALT);
+  const posterAlt = resolveImageAlt(poster, ui("tests"));
 
   return (
     <div className="relative mx-auto max-w-4xl">
@@ -37,7 +39,7 @@ export function BuildGameplayVideo({
           youTubeId ? (
             <iframe
               src={`https://www.youtube.com/embed/${youTubeId}?autoplay=1&rel=0`}
-              title={`Реальні тести ${buildName}`}
+              title={ui("realTests", { value0: buildName })}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="absolute inset-0 size-full"
@@ -75,13 +77,13 @@ export function BuildGameplayVideo({
             <button
               type="button"
               onClick={() => setPlaying(true)}
-              aria-label="Переглянути відео реальних тестів"
+              aria-label={ui("watchTests")}
               className="relative flex size-20 items-center justify-center rounded-full bg-foreground/90 text-background transition group-hover:scale-105"
             >
               <Play className="ml-1 size-8" fill="currentColor" />
             </button>
             <div className="absolute bottom-4 left-4 text-[11px] uppercase tracking-wider text-muted-foreground">
-              реальний геймплей
+              {ui("gameplay")}
             </div>
           </>
         )}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import type { BlogPost } from "@/types/blogPost";
@@ -44,6 +45,7 @@ function AuthorLink({
 }
 
 export default function ArticleHero({ article }: HeroProps) {
+  const ui = useTranslations("ui");
   const {
     heroTitle,
     heroDescription,
@@ -112,7 +114,7 @@ export default function ArticleHero({ article }: HeroProps) {
               />
             )}
             <div className="text-[13px] leading-[140%] text-foreground/75 md:text-[14px]">
-              <span className="text-foreground/60">Автор: </span>
+              <span className="text-foreground/60">{ui("author")} </span>
               {author.profileUrl?.trim() ? (
                 <AuthorLink href={author.profileUrl.trim()}>
                   {author.name}

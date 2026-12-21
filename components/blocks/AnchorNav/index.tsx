@@ -1,9 +1,11 @@
+import { useTranslations } from "next-intl";
 type AnchorItem = { label: string; anchor: string };
 
 export function AnchorNav({ items }: { items: AnchorItem[] }) {
+  const ui = useTranslations("ui");
   return (
     <nav
-      aria-label="Розділи сторінки"
+      aria-label={ui("pageSections")}
       className="sticky top-0 z-30 py-8 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
     >
       <div className="container-site overflow-x-auto">

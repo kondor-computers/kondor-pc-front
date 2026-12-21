@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -91,6 +92,7 @@ export default async function CatalogDetailPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   await initLocale(params);
+  const ui = await getTranslations("ui");
   const { slug } = await params;
   const item = await getItemBySlug(slug);
   if (!item) notFound();
@@ -114,8 +116,8 @@ export default async function CatalogDetailPage({
         data={[
           catalogProductJsonLd(item, { imageUrl: productImageUrl }),
           breadcrumbJsonLd([
-            { name: "Головна", url: "/" },
-            { name: "Каталог аксесуарів", url: "/catalog" },
+            { name: ui("home"), url: "/" },
+            { name: ui("accessoriesCatalog"), url: "/catalog" },
             { name: item.name, url: `/catalog/${item.slug}` },
           ]),
         ]}
@@ -142,7 +144,7 @@ export default async function CatalogDetailPage({
                   <CatalogHeroLcpImage src={lcpSrc} alt={item.name} />
                 ) : (
                   <div className="card-frame-md flex aspect-square items-center justify-center overflow-hidden bg-surface/40 text-sm text-muted-foreground">
-                    Без фото
+                    {ui("noPhoto")}
                   </div>
                 )}
                 {lcpSrc ? <LazyCatalogGalleryOverlay /> : null}

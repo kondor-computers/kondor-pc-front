@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { contentImageUrl } from "@/lib/sanity/contentClient";
 import { SanityImage } from "@/components/shared/SanityImage";
@@ -12,6 +13,7 @@ export default function LandingCard({
   landing,
   hrefPrefix = "game-pc",
 }: LandingCardProps) {
+  const ui = useTranslations("ui");
   const { image, title, description, slug } = landing;
 
   return (
@@ -44,7 +46,7 @@ export default function LandingCard({
           ) : null}
         </div>
         <span className="inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.2em] text-brand-primary transition-transform group-hover:translate-x-1">
-          Детальніше <span aria-hidden>→</span>
+          {ui("more")} <span aria-hidden>→</span>
         </span>
       </div>
     </Link>

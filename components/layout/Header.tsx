@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -164,6 +165,7 @@ export function Header({
   navItems: NavEntry[];
   contacts?: MobileMenuContacts;
 }) {
+  const ui = useTranslations("ui");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -219,7 +221,7 @@ export function Header({
               {/* LOGO */}
               <Link
                 href="/"
-                aria-label="Kondor PC — головна"
+                aria-label={ui("logo")}
                 className="group/logo relative inline-flex items-center transition-opacity duration-200 hover:opacity-90"
               >
                 <Wordmark size="sm" />
@@ -261,7 +263,7 @@ export function Header({
                   variant="white"
                   className="ml-1 inline-flex lg:hidden h-[22px] text-[8px]"
                 >
-                  Підібрати ПК
+                  {ui("pick")}
                 </TechButtonLink>
                 <CartButton />
 
@@ -270,7 +272,7 @@ export function Header({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={menuOpen ? "Закрити меню" : "Відкрити меню"}
+                  aria-label={menuOpen ? ui("closeMenu") : ui("openMenu")}
                   aria-expanded={menuOpen}
                   aria-controls="mobile-menu"
                   onClick={() => setMenuOpen((v) => !v)}
@@ -303,7 +305,7 @@ export function Header({
                   variant="white"
                   className="ml-1 hidden lg:inline-flex h-[34px]"
                 >
-                  Підібрати ПК
+                  {ui("pick")}
                 </TechButtonLink>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { RichContent } from "@/components/blocks/RichContent";
 import { TechButtonLink } from "@/components/shared/TechButtonPrimitives";
 import { SanityImage } from "@/components/shared/SanityImage";
@@ -60,6 +61,7 @@ export function ImageTextSplit({
 }
 
 function ImagePane({ image }: { image?: ImageAsset }) {
+  const ui = useTranslations("ui");
   return (
     <figure className="relative">
       <div className="relative aspect-video w-full overflow-hidden clip-angular-12 border border-brand-primary/30 bg-surface">
@@ -88,7 +90,7 @@ function ImagePane({ image }: { image?: ImageAsset }) {
             />
             <div className="absolute inset-0 grid place-items-center">
               <div className="px-6 text-center text-[11px] uppercase tracking-widest text-muted-foreground">
-                {image?.alt || "Зображення"}
+                {image?.alt || ui("image")}
               </div>
             </div>
           </>

@@ -1,28 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { ChevronRight } from "lucide-react";
-
-const LABELS: Record<string, string> = {
-  pk: "Ігрові ПК",
-  catalog: "Аксесуари",
-  pidbir: "Підбір",
-  rezultat: "Результат",
-  sborka: "Кастомна збірка",
-  garantiya: "Гарантія",
-  "dostavka-oplata": "Доставка та оплата",
-  kontakty: "Контакти",
-  legal: "Юридична інформація",
-  "publichna-oferta": "Публічна оферта",
-  "politika-konfidentsiynosti": "Політика конфіденційності",
-  "pravova-informatsiya": "Правова інформація · Реквізити",
-  blog: "Блог",
-  "game-pc": "Ігрові ПК",
-  promo: "Промо",
-  styleguide: "Styleguide",
-  oformlennya: "Оформлення",
-  uspikh: "Підтвердження замовлення",
-};
 
 function humanizeSlug(segment: string): string {
   const decoded = decodeURIComponent(segment);
@@ -33,11 +13,28 @@ function humanizeSlug(segment: string): string {
     .join(" ");
 }
 
-function segmentLabel(segment: string): string {
-  return LABELS[segment] ?? humanizeSlug(segment);
-}
-
 export function RouteBreadcrumbs() {
+  const ui = useTranslations("ui");
+  const LABELS: Record<string, string> = {
+    pk: ui("gamingPcs"),
+    catalog: ui("accessories"),
+    pidbir: ui("pickNav"),
+    rezultat: ui("result"),
+    sborka: ui("custom"),
+    garantiya: ui("warranty"),
+    "dostavka-oplata": ui("deliveryPayment"),
+    kontakty: ui("contacts"),
+    legal: ui("legal"),
+    "publichna-oferta": ui("offer"),
+    "politika-konfidentsiynosti": ui("privacy"),
+    "pravova-informatsiya": ui("legalDetails"),
+    blog: ui("blog"),
+    "game-pc": ui("gamingPcs"),
+    promo: "Промо",
+    styleguide: "Styleguide",
+    oformlennya: ui("checkoutShort"),
+    uspikh: ui("confirmation"),
+  };
   const pathname = usePathname();
   if (!pathname || pathname === "/") return null;
   if (pathname.startsWith("/game-pc/") || pathname.startsWith("/promo/"))
@@ -54,19 +51,19 @@ export function RouteBreadcrumbs() {
   const basePath = isLegalChild ? "/legal" : "";
 
   const crumbs = segments.map((segment, index) => ({
-    label: segmentLabel(segment),
+    label: LABELS[segment] ?? humanizeSlug(segment),
     href: `${basePath}/${segments.slice(0, index + 1).join("/")}`,
   }));
 
   return (
     <nav
-      aria-label="Хлібні крихти"
+      aria-label={ui("breadcrumbs")}
       className="container-site py-7 lg:pt-9 text-xs text-muted-foreground"
     >
       <ol className="flex flex-wrap items-center">
         <li>
           <Link href="/" className="hover:text-foreground">
-            Головна
+            {ui("home")}
           </Link>
         </li>
         {crumbs.map((crumb, index) => {

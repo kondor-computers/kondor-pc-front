@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useProductConfigurator } from "@/components/shared/ProductConfigurator";
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
  * "2 роки гарантії"). No fabricated FPS / performance claims.
  */
 export function UpgradeSuggestion({ className }: { className?: string }) {
+  const ui = useTranslations("ui");
   const { build, selections, select } = useProductConfigurator();
   const groups = build.configurableOptions ?? [];
 
@@ -70,7 +72,7 @@ export function UpgradeSuggestion({ className }: { className?: string }) {
     >
       <div className="min-w-0">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Рекомендуємо
+          {ui("recommended")}
         </div>
         <div className="mt-0.5 text-sm leading-snug">
           <span className="tabular font-semibold text-foreground">

@@ -20,16 +20,16 @@ export type SortKey =
   | "name_asc"
   | "name_desc";
 
-export const SORTS: { value: SortKey; label: string }[] = [
-  { value: "default", label: "За замовчуванням" },
-  { value: "price_asc", label: "Від дешевих" },
-  { value: "price_desc", label: "Від дорогих" },
-  { value: "discount", label: "Зі знижкою спершу" },
-  { value: "name_asc", label: "Назва А → Я" },
-  { value: "name_desc", label: "Назва Я → А" },
-];
+export const SORTS = [
+  { value: "default", label: "defaultSort" },
+  { value: "price_asc", label: "cheaper" },
+  { value: "price_desc", label: "expensive" },
+  { value: "discount", label: "discountFirst" },
+  { value: "name_asc", label: "nameAsc" },
+  { value: "name_desc", label: "nameDesc" },
+ ] as const satisfies readonly { value: SortKey; label: string }[];
 
-const SORT_KEYS = new Set(SORTS.map((s) => s.value));
+const SORT_KEYS = new Set<string>(SORTS.map((s) => s.value));
 
 export const DEFAULT_AVAILABILITY: Availability[] = ["in-stock", "pre-order"];
 

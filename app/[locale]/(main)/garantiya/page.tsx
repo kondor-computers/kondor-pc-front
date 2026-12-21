@@ -1,8 +1,9 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SectionHeader } from "@/components/shared/SectionHeader";
-import { faqsByScope, visibleFaqs } from "@/lib/mock/faqs";
+import { faqsByScope, localizedFaqs } from "@/lib/mock/faqs";
 import { cn } from "@/lib/utils";
 import {
   Shield,
@@ -29,68 +30,64 @@ export async function generateMetadata({ params: localeParams }: { params: Local
   return metadataForSitePage("seoWarrantyPage");
 }
 
-const COVERED = [
-  "Справність усіх компонентів протягом 12 місяців",
-  "Безкоштовне обслуговування та ремонт у цей період",
-  "Заміна компонента на новий, якщо ремонт неможливий",
-  "Гарантія виробника на кожен компонент (2–5 років)",
-  "Безкоштовна доставка до сервісу та назад",
-];
-
-const NOT_COVERED = [
-  "Механічні пошкодження з вини користувача",
-  "Наслідки скачків напруги (радимо ДБЖ)",
-  "Псування від рідини або їжі",
-  "Самостійне розбирання без нашої присутності",
-];
-
-const SERVICE_STEPS = [
-  {
-    icon: MessageSquare,
-    title: "Пиши нам",
-    text: "",
-  },
-  {
-    icon: Wrench,
-    title: "Опис проблеми",
-    text: "Надсилаєш фото чи відео поломки",
-  },
-  {
-    icon: Truck,
-    title: "доставка НП",
-    text: "Надійне пакуванння та страхування посилки",
-  },
-  {
-    icon: Shield,
-    title: "Діагностика 1–3 дні",
-    text: "Наш інженер перевіряє систему",
-  },
-  {
-    icon: Wrench,
-    title: "Ремонт 3–10 днів",
-    text: "Ремонтуємо або замінюємо компонент",
-  },
-  {
-    icon: Truck,
-    title: "Повернення",
-    text: "Відправляємо ПК назад безкоштовно",
-  },
-];
-
-const PLANS = [
-  { years: 1, price: 0, note: "базовий · включено" },
-  { years: 2, price: 3500, note: "захист компонентів" },
-  { years: 3, price: 6500, note: "пріоритет + чистки" },
-];
-
-const faqs =
-  faqsByScope("warranty").length > 0
-    ? faqsByScope("warranty")
-    : visibleFaqs().slice(0, 5);
-const faqSchema = faqPageJsonLd(faqs);
-
 export default async function WarrantyPage({ params: localeParams }: { params: LocaleParams }) {
-  await initLocale(localeParams);
+  const locale = await initLocale(localeParams);
+  const faqs =
+    faqsByScope("warranty", locale).length > 0
+      ? faqsByScope("warranty", locale)
+      : localizedFaqs(locale).slice(0, 5);
+  const faqSchema = faqPageJsonLd(faqs);
+  const ui = await getTranslations("ui");
+  const COVERED = [
+    ui("coveredParts"),
+    ui("coveredService"),
+    ui("coveredReplacement"),
+    ui("manufacturer"),
+    ui("serviceDelivery"),
+  ];
+  const NOT_COVERED = [
+    ui("excludedDamage"),
+    ui("excludedPower"),
+    ui("excludedLiquid"),
+    ui("excludedDisassembly"),
+  ];
+  const SERVICE_STEPS = [
+    {
+      icon: MessageSquare,
+      title: ui("writeUs"),
+      text: "",
+    },
+    {
+      icon: Wrench,
+      title: ui("problem"),
+      text: ui("problemPhoto"),
+    },
+    {
+      icon: Truck,
+      title: ui("postDelivery"),
+      text: ui("safePacking"),
+    },
+    {
+      icon: Shield,
+      title: ui("diagnostics"),
+      text: ui("engineer"),
+    },
+    {
+      icon: Wrench,
+      title: ui("repair"),
+      text: ui("repairPart"),
+    },
+    {
+      icon: Truck,
+      title: ui("return"),
+      text: ui("returnFree"),
+    },
+  ];
+  const PLANS = [
+    { years: 1, price: 0, note: ui("basic") },
+    { years: 2, price: 3500, note: ui("protection") },
+    { years: 3, price: 6500, note: ui("priority") },
+  ];
   return (
     <>
       <SitePageSchemaJson
@@ -122,9 +119,9 @@ fetchPriority="low"
         />
         <div className="container-site relative pt-8 lg:pt-12 pb-[46px] lg:pb-15">
           <SectionHeader
-            kicker="Гарантія"
-            title="ГАРАНТІЯ ДО 3 РОКІВ"
-            subtitle="12 місяців гарантії від Kondor PC + оригінальна гарантія виробника на кожен компонент. Якщо щось зламається — забираємо ПК НП за наш рахунок."
+            kicker={ui("warranty")}
+            title={ui("warrantyTitle")}
+            subtitle={ui("warrantyText")}
             titleAs="h1"
             titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10"
             subtitleClassName="text-[14px] lg:text-[16px] leading-[120%] max-w-[328px] lg:max-w-[493px]"
@@ -146,8 +143,8 @@ fetchPriority="low"
         </div>
         <Reveal>
           <SectionHeader
-            kicker="Що входить"
-            title="ЩО ПОКРИВАЄ НАША ГАРАНТІЯ"
+            kicker={ui("included")}
+            title={ui("coverage")}
             titleClassName="mt-3 lg:mt-7 lg:text-[32px]"
           />
         </Reveal>
@@ -155,7 +152,7 @@ fetchPriority="low"
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-lg border border-[#20DEFF66]/60 bg-surface p-6">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full  bg-[#20DEFF66]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#20DEFF]">
-              Покриває
+              {ui("covered")}
             </div>
             <ul className="space-y-2.5 text-sm">
               {COVERED.map((item, i) => (
@@ -168,7 +165,7 @@ fetchPriority="low"
           </div>
           <div className="rounded-lg border border-border bg-surface p-6">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Не покриває
+              {ui("excluded")}
             </div>
             <ul className="space-y-2.5 text-sm">
               {NOT_COVERED.map((item, i) => (
@@ -191,7 +188,7 @@ fetchPriority="low"
           <div className="absolute -z-30 bottom-[-40px] lg:top-[-10px] right-[-218px] lg:right-[-210px] w-[469px] lg:w-[640px] h-[469px] lg:h-[640px] pointer-events-none">
             <Image
               src="/images/garantiya/pc.webp"
-              alt="Ігровий ПК Kondor PC"
+              alt={ui("gamingAlt")}
               width={469}
               height={469}
               sizes="(min-width: 1024px) 640px, 460px"
@@ -230,9 +227,9 @@ fetchPriority="low"
           </div>
           <Reveal>
             <SectionHeader
-              kicker="Як обслуговуємо"
-              title="6 КРОКІВ ГАРАНТІЙНОГО ВИПАДКУ"
-              subtitle="Середній час обслуговування — 7 робочих днів від звернення до повернення ПК додому."
+              kicker={ui("service")}
+              title={ui("serviceSteps")}
+              subtitle={ui("serviceTime")}
               titleAs="h2"
               titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 lg:text-[32px]"
               subtitleClassName="lg:max-w-[455px]"
@@ -250,7 +247,7 @@ fetchPriority="low"
                 </div>
                 <div>
                   <div className="tabular text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-[120%]">
-                    Крок {i + 1}
+                    {ui("step")} {i + 1}
                   </div>
                   <div className="font-heading text-base font-semibold uppercase leading-[120%]">
                     {s.title}
@@ -259,7 +256,7 @@ fetchPriority="low"
                     {i === 0 ? (
                       <Suspense
                         fallback={
-                          <span>Telegram, телефон або email</span>
+                          <span>{ui("channels")}</span>
                         }
                       >
                         <ServiceStepContacts />
@@ -291,9 +288,9 @@ fetchPriority="low"
           </div>
           <Reveal>
             <SectionHeader
-              kicker="Розширена гарантія"
-              title="ПРОДОВЖИ ГАРАНТІЮ ДО 3 РОКІВ"
-              subtitle="Обирай при покупці — додатковий захист, пріоритетне обслуговування, безкоштовні чистки."
+              kicker={ui("extended")}
+              title={ui("extend")}
+              subtitle={ui("extendText")}
               titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 lg:text-[36px]"
               subtitleClassName="lg:max-w-[483px]"
             />
@@ -312,14 +309,14 @@ fetchPriority="low"
               >
                 <div className="tabular font-display text-3xl font-bold">
                   {p.years}{" "}
-                  {p.years === 1 ? "рік" : p.years < 5 ? "роки" : "років"}
+                  {p.years === 1 ? ui("year") : p.years < 5 ? ui("fewYears") : ui("manyYears")}
                 </div>
                 <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
                   {p.note}
                 </div>
                 <div className="tabular mt-4 font-heading text-xl font-bold">
                   {p.price === 0
-                    ? "Безкоштовно"
+                    ? ui("free")
                     : `+${formatUah(p.price)} ₴`}
                 </div>
               </div>
@@ -431,8 +428,8 @@ fetchPriority="low"
             <Reveal>
               <SectionHeader
                 align="center"
-                kicker="Якщо щось зламалося"
-                title="Пиши нам одразу"
+                kicker={ui("broken")}
+                title={ui("writeNow")}
                 className="mb-6"
                 kickerClassName="text-black"
                 titleClassName="lg:max-w-[536px] mt-4 text-black"
@@ -441,7 +438,7 @@ fetchPriority="low"
             </Reveal>
             <Reveal delay={80}>
               <p className="mt-4 mb-12 text-sm text-black">
-                Робочі години: щодня 9:00–21:00
+                {ui("hours")}
               </p>
               <WarrantyContactsBlock />
             </Reveal>

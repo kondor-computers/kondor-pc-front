@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function ScrollToTopButton() {
+  const ui = useTranslations("ui");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function ScrollToTopButton() {
   return (
     <button
       type="button"
-      aria-label="Наверх"
+      aria-label={ui("up")}
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       onClick={toTop}

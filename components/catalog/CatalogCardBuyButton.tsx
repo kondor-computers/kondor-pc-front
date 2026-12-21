@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { TechButton } from "@/components/shared/TechButton";
@@ -27,6 +28,7 @@ export function CatalogCardBuyButton({
   thumbUrl?: string;
   className?: string;
 }) {
+  const ui = useTranslations("ui");
   const { add, openDrawer } = useCartStore();
   const [animationKey, setAnimationKey] = useState<number | null>(null);
   const [startPos, setStartPos] = useState<{
@@ -79,16 +81,16 @@ export function CatalogCardBuyButton({
         disabled={outOfStock || justAdded}
       >
         {outOfStock ? (
-          "Немає в наявності"
+          ui("soldOut")
         ) : justAdded ? (
           <>
             <Check className="mr-1 size-3.5" strokeWidth={2.5} />
-            Додано
+            {ui("added")}
           </>
         ) : variant.preorder ? (
-          "Передзамовити"
+          ui("preorderAction")
         ) : (
-          "Купити"
+          ui("buy")
         )}
       </TechButton>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createLanguageDraft } from "@/i18n/useLanguageDraft";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
@@ -10,12 +11,6 @@ import { GameTile } from "@/components/brand/GameTile";
 import type { Game } from "@/types/build";
 import { cn } from "@/lib/utils";
 import { Check, ChevronDown } from "lucide-react";
-
-const BUDGET_BUCKETS = [
-  { label: "До 40 000 ₴", value: "0-40", note: "~$600–1000" },
-  { label: "40–80 000 ₴", value: "40-80", note: "$1000–1900" },
-  { label: "80 000 ₴+", value: "80-200", note: "$1900+" },
-];
 
 const RESOLUTIONS = [
   { value: "fullhd", label: "Full HD" },
@@ -28,6 +23,12 @@ const useSelectionDraft = createLanguageDraft<{
 }>();
 
 export function SelectionForm({ gamesCatalog }: { gamesCatalog: Game[] }) {
+  const ui = useTranslations("ui");
+  const BUDGET_BUCKETS = [
+    { label: ui("budgetLow"), value: "0-40", note: "~$600–1000" },
+    { label: "40–80 000 ₴", value: "40-80", note: "$1000–1900" },
+    { label: "80 000 ₴+", value: "80-200", note: "$1900+" },
+  ];
   const router = useRouter();
   const [games, setGames] = useState<string[]>([]);
   const [budget, setBudget] = useState<string | null>(null);
@@ -68,9 +69,9 @@ export function SelectionForm({ gamesCatalog }: { gamesCatalog: Game[] }) {
       {/* GAMES */}
       <section>
         <div className="mb-9 md:mb-5 flex flex-col md:flex-row items-baseline justify-between gap-6">
-          <h2 className="font-display text-2xl font-bold">ДЛЯ ЯКИХ ІГОР АБО ЗАДАЧ?</h2>
+          <h2 className="font-display text-2xl font-bold">{ui("gamesQuestion")}</h2>
           <div className="text-xs text-muted-foreground">
-            Обрано: {games.length}/3
+            {ui("selected")} {games.length}/3
           </div>
         </div>
 
@@ -120,7 +121,7 @@ export function SelectionForm({ gamesCatalog }: { gamesCatalog: Game[] }) {
       {/* BUDGET */}
       <section>
         <div className="mb-5">
-          <h2 className="font-display text-2xl font-bold">Який твій бюджет?</h2>
+          <h2 className="font-display text-2xl font-bold">{ui("budgetQuestion")}</h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {BUDGET_BUCKETS.map((b) => {
@@ -159,13 +160,13 @@ export function SelectionForm({ gamesCatalog }: { gamesCatalog: Game[] }) {
           <ChevronDown
             className={cn("size-4 transition", showRefine && "rotate-180")}
           />
-          Уточнити (не обов&apos;язково)
+          {ui("refine")}
         </button>
         {showRefine && (
           <div className="mt-5 space-y-5">
             <div>
               <Label className="mb-2 block">
-                Для якого монітора підбираєш?
+                {ui("monitor")}
               </Label>
               <div className="flex flex-wrap gap-2">
                 {RESOLUTIONS.map((r) => (
@@ -201,10 +202,10 @@ export function SelectionForm({ gamesCatalog }: { gamesCatalog: Game[] }) {
           onClick={submit}
         >
           {canSubmit
-            ? "Показати збірки"
+            ? ui("showBuilds")
             : games.length === 0
-              ? "Обери хоча б одну гру"
-              : "Обери бюджет"}
+              ? ui("selectGame")
+              : ui("chooseBudget")}
         </TechButton>
       </div>
     </div>

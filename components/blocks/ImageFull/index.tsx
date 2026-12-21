@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { SanityImage } from "@/components/shared/SanityImage";
 import type {ImageAsset} from "@/lib/data/types/content";
 
@@ -19,6 +20,7 @@ export function ImageFull({
   caption?: string;
   aspectRatio?: AspectRatio;
 }) {
+  const ui = useTranslations("ui");
   return (
     <div className="container-site py-12 md:py-16">
       <figure>
@@ -50,7 +52,7 @@ export function ImageFull({
               />
               <div className="absolute inset-0 grid place-items-center">
                 <div className="px-8 text-center text-xs uppercase tracking-widest text-muted-foreground">
-                  {image?.alt || "Зображення"}
+                  {image?.alt || ui("image")}
                 </div>
               </div>
             </>

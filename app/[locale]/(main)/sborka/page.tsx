@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { LazyCustomBuildForm } from "./LazyCustomBuildForm";
@@ -14,33 +15,32 @@ export async function generateMetadata({ params: localeParams }: { params: Local
   return metadataForSitePage("seoCustomBuildPage");
 }
 
-const WHAT_WE_CAN = [
-  {
-    n: "01",
-    title: "ІГРОВИЙ ПК З НУЛЯ",
-    text: "Будь-яка конфігурація під твої ігри та бюджет.",
-  },
-  {
-    n: "02",
-    title: "РОБОЧА СТАНЦІЯ",
-    text: "Для монтажу відео, 3D, роботи з AI, програмування.",
-  },
-  {
-    n: "03",
-    title: "УНІКАЛЬНИЙ ДІЗАЙН",
-    text: "Кастомний корпус, обтяжка, RGB-підсвітка під твій стиль.",
-  },
-];
-
-const STEPS = [
-  "Заповнюєш заявку",
-  "Ми зв'яжемося за 2 години",
-  "Оплата та збірка (5–7 днів)",
-  "Надійне пакування та страхування посилки НП",
-];
-
 export default async function SborkaPage({ params: localeParams }: { params: LocaleParams }) {
   await initLocale(localeParams);
+  const ui = await getTranslations("ui");
+  const WHAT_WE_CAN = [
+    {
+      n: "01",
+      title: ui("customTitle"),
+      text: ui("customText"),
+    },
+    {
+      n: "02",
+      title: ui("workstation"),
+      text: ui("workstationText"),
+    },
+    {
+      n: "03",
+      title: ui("design"),
+      text: ui("designText"),
+    },
+  ];
+  const STEPS = [
+    ui("fillForm"),
+    ui("contactSoon"),
+    ui("assemblyTime"),
+    ui("shippingInsurance"),
+  ];
   return (
     <>
       <SitePageSchemaJson
@@ -70,9 +70,9 @@ fetchPriority="low"
           />
         </div>
         <SectionHeader
-          kicker="Кастомна збірка"
-          title="ЗБІРКА ПІД ТВОЇ ЗАДАЧІ"
-          subtitle="Не знайшов ідеальну конфігурацію в каталозі? Зберемо саме те, що тобі потрібно."
+          kicker={ui("custom")}
+          title={ui("customHeading")}
+          subtitle={ui("customIntro")}
           titleClassName="mt-3 mb-5 lg:mt-7 lg:mb-10 max-w-[328px] md:max-w-[490px]"
           subtitleClassName="text-[16px] leading-[120%] max-w-[328px] lg:max-w-[430px]"
           className="mb-12"
