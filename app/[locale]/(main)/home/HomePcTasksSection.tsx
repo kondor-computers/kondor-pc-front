@@ -1,6 +1,6 @@
 import { ViewportImage } from "@/components/shared/ViewportImage";
 import { DecorImage } from "@/components/shared/DecorImage";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Reveal } from "@/components/shared/Reveal";
 import ArrowIcon from "@/components/icons/ArrowIcon";

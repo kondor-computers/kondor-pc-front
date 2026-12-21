@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Minus, Plus, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { ChassisArt } from "@/components/brand/ChassisArt";

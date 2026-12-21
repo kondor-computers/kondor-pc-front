@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import type { BlogPost } from "@/types/blogPost";
 import { blogHeroDesktopUrl, blogHeroLcpUrl } from "@/lib/blog/heroImage";

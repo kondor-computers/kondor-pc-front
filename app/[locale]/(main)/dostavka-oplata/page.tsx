@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { faqsByScope, visibleFaqs } from "@/lib/mock/faqs";
@@ -23,7 +24,8 @@ import { JsonLd, faqPageJsonLd } from "@/lib/seo";
 import { DeliveryBusinessSection } from "./DeliveryBusinessSection";
 import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   return metadataForSitePage("seoDeliveryPaymentPage");
 }
 
@@ -117,7 +119,8 @@ const items = faqs.length > 0 ? faqs : visibleFaqs().slice(0, 5);
 const faqSchema = faqPageJsonLd(items);
 const paymentOptions = visiblePaymentOptions();
 
-export default function DeliveryPaymentPage() {
+export default async function DeliveryPaymentPage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   return (
     <>
       <DeferredSitePageSchema

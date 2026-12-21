@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/Wordmark";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import { ViewportImage } from "@/components/shared/ViewportImage";

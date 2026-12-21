@@ -1,5 +1,6 @@
 "use client";
 
+import { ContentLink } from "@/components/shared/ContentLink";
 import { useState } from "react";
 import {
   Accordion,
@@ -47,7 +48,7 @@ const faqLinkClassName =
 function renderFaqInline(node: InlineNode, i: number) {
   if (node.type === "link") {
     return (
-      <a
+      <ContentLink
         key={i}
         href={node.href}
         {...(node.external
@@ -56,7 +57,7 @@ function renderFaqInline(node: InlineNode, i: number) {
         className={faqLinkClassName}
       >
         {node.text}
-      </a>
+      </ContentLink>
     );
   }
   let el: React.ReactNode = node.text;
@@ -120,7 +121,7 @@ function renderAnswer(text: string) {
     const { href, label, external } = resolveLink(url);
     return (
       <span key={i}>
-        <a
+        <ContentLink
           href={href}
           {...(external
             ? { target: "_blank", rel: "noopener noreferrer" }
@@ -128,7 +129,7 @@ function renderAnswer(text: string) {
           className={faqLinkClassName}
         >
           {label}
-        </a>
+        </ContentLink>
         {trailing}
       </span>
     );

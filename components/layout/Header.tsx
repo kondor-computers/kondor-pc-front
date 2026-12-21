@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, ChevronDown } from "lucide-react";
@@ -252,7 +253,8 @@ export function Header({
                 )}
               </nav>
               {/* ACTIONS */}
-              <div className="flex items-center gap-3.5 lg:gap-6">
+              <div className="flex shrink-0 items-center gap-3.5 lg:gap-3 xl:gap-5">
+                <div className="hidden lg:flex"><LanguageSwitcher /></div>
                 <TechButtonLink
                   href="/pidbir"
                   size="sm"

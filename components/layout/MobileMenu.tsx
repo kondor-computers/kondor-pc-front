@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Phone, MessageSquare, Mail, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -118,7 +118,8 @@ export function MobileMenu({
           className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent"
         />
 
-        <nav className="container-site flex flex-col gap-1 pt-4 pb-2">
+        <div className="container-site flex justify-end pt-2"><LanguageSwitcher /></div>
+        <nav className="container-site flex flex-col gap-1 pb-2">
           {navItems.map((item) =>
             isNavGroup(item) ? (
               <MobileGroup

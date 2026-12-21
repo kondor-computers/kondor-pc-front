@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Plus } from "lucide-react";
 import { urlFor } from "@/lib/sanity/image";
 import { SanityImage } from "@/components/shared/SanityImage";

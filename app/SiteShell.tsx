@@ -1,3 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 import { isolated } from "@/lib/isolation";
 import type { Metadata } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
@@ -59,7 +62,7 @@ const metadataBase = (() => {
   }
 })();
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   title: {
     default: "Kondor PC — Ігрові ПК під замовлення",
     template: "%s · Kondor PC",
@@ -85,34 +88,35 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function SiteShell({
+  children, locale,
+}: { children: React.ReactNode; locale: Locale }) {
+  const { navigation, errors } = await getMessages({ locale });
   return (
     <html
-      lang="uk"
+      lang={locale}
       className={`${montserrat.variable} ${unbounded.variable} ${zenterSP.variable}`}
     >
       <body>
-        {!isolated && <GoogleTagManager gtmId={GTM_ID} />}
-        {!isolated && <ClickIdTracker />}
-        <Suspense fallback={null}>
-          <ScrollTopOnNavigate />
-        </Suspense>
-        {children}
-        <LazyCartDrawer />
-        <LazyScrollToTop />
-        {/* No-JS fallback: scroll-reveal relies on IntersectionObserver, which
-            never runs without JS, leaving content at opacity: 0. There is no
-            reliable CSS-only way to detect disabled JS (`@media (scripting:
-            none)` does not match when JS is turned off via DevTools), so we use
-            <noscript> to force the content visible for no-JS clients and
-            crawlers that do not execute scripts. */}
-        <noscript>
-          <style>{`.reveal-init{opacity:1!important;transform:none!important;transition:none!important}`}</style>
-        </noscript>
+        <NextIntlClientProvider locale={locale} messages={{ navigation, errors }}>
+          {!isolated && <GoogleTagManager gtmId={GTM_ID} />}
+          {!isolated && <ClickIdTracker />}
+          <Suspense fallback={null}>
+            <ScrollTopOnNavigate />
+          </Suspense>
+          {children}
+          <LazyCartDrawer />
+          <LazyScrollToTop />
+          {/* No-JS fallback: scroll-reveal relies on IntersectionObserver, which
+              never runs without JS, leaving content at opacity: 0. There is no
+              reliable CSS-only way to detect disabled JS (`@media (scripting:
+              none)` does not match when JS is turned off via DevTools), so we use
+              <noscript> to force the content visible for no-JS clients and
+              crawlers that do not execute scripts. */}
+          <noscript>
+            <style>{`.reveal-init{opacity:1!important;transform:none!important;transition:none!important}`}</style>
+          </noscript>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

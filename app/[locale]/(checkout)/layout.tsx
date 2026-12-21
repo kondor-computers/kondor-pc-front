@@ -1,3 +1,4 @@
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { RouteBreadcrumbs } from "@/components/shared/RouteBreadcrumbs";
@@ -9,10 +10,13 @@ import {
 } from "@/lib/sanity/siteContacts";
 
 export default async function CheckoutLayout({
+  params: localeParams,
   children,
 }: {
+  params: LocaleParams;
   children: React.ReactNode;
 }) {
+  await initLocale(localeParams);
   const [promoLinks, contacts] = await Promise.all([
     fetchLandingNavItems("promo").catch(() => []),
     getSiteContacts().catch(() => null),

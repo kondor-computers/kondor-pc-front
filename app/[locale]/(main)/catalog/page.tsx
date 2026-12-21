@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { getAllCategories, getCatalogItems } from "@/lib/sanity/fetchers";
 import { CatalogFilters } from "./CatalogFilters";
@@ -26,10 +27,13 @@ function hasSeoFilterParams(
 }
 
 export async function generateMetadata({
+  params: localeParams,
   searchParams,
 }: {
+  params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   const metadata = await metadataForSitePage("seoAccessoriesPage");
   const params = await searchParams;
   if (!hasSeoFilterParams(params)) return metadata;
@@ -60,10 +64,13 @@ function OtherProductsDivider() {
 }
 
 export default async function CatalogPage({
+  params: localeParams,
   searchParams,
 }: {
+  params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await initLocale(localeParams);
   const params = await searchParams;
   const [categories, items] = await Promise.all([
     getAllCategories(),

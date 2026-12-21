@@ -1,3 +1,4 @@
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -6,11 +7,14 @@ import { NAV } from "@/components/layout/nav";
 import { FooterWithNav, HeaderWithNav } from "./MainLayoutNav";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 
-export default function MainLayout({
+export default async function MainLayout({
+  params: localeParams,
   children,
 }: {
+  params: LocaleParams;
   children: React.ReactNode;
 }) {
+  await initLocale(localeParams);
   return (
     <>
       <Suspense fallback={null}>

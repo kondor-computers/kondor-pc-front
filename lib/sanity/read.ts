@@ -4,7 +4,8 @@ import { isolated } from "@/lib/isolation";
 import { sanityPcClient as pc } from "@/lib/sanity-pc/client";
 import { sanityClient as devices } from "./client";
 import { contentClient as content } from "./contentClient";
-import { LANDING_NAV_BY_PREFIX, LANDING_SLUGS_BY_PREFIX } from "./landingQueries";
+import { ALL_BLOG_POSTS_QUERY, ALL_BLOG_POST_SLUGS_QUERY } from "./blogQueries";
+import { LANDING_NAV_BY_PREFIX, LANDING_PREVIEWS_BY_PREFIX } from "./landingQueries";
 
 type Params = Record<string, unknown>;
 type Entry = { project: string; query: string; params: Params; result: unknown };
@@ -23,9 +24,15 @@ function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
   const fetchLocal = async (query: string, params: Params = {}) => {
     const row = find(project, query, params);
     if (row) return structuredClone(row.result);
-    // В кэше 3.5 часть списков есть только в проекции для меню.
-    if (query === LANDING_SLUGS_BY_PREFIX) {
-      return structuredClone(find(project, LANDING_NAV_BY_PREFIX, params)?.result ?? []);
+    // Для двух отсутствующих проекций достаточно сохранённых карточек.
+    if (query === ALL_BLOG_POST_SLUGS_QUERY) {
+      const posts = find(project, ALL_BLOG_POSTS_QUERY, {})?.result as { slug: string }[];
+      return posts.map(({ slug }) => ({ slug }));
+    }
+    if (query === LANDING_NAV_BY_PREFIX) {
+      const cards = find(project, LANDING_PREVIEWS_BY_PREFIX, params)?.result as
+        { slug: string; title: string; expiresAt?: string }[];
+      return cards.map(({ slug, title, expiresAt }) => ({ slug, label: title, expiresAt }));
     }
     if ("slug" in params || "documentId" in params) return null;
     throw new Error("Запроса нет в локальном снимке. Доступ к Sanity отключён.");

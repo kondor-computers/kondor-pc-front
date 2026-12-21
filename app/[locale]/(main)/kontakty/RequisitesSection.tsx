@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Building2 } from "lucide-react";
 import Image from "next/image";

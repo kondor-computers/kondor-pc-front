@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ContentLink } from "@/components/shared/ContentLink";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +38,7 @@ function Frame({ children }: { children: ReactNode }) {
 
 /**
  * Same look, but renders as a <span> — for use inside another interactive
- * parent (e.g. a `<Link>` wrapping the whole card). Avoids nested-button HTML
+ * parent (e.g. a `<ContentLink>` wrapping the whole card). Avoids nested-button HTML
  * and lets the parent Link own the click target.
  */
 export function TechButtonDisplay({
@@ -81,7 +81,7 @@ export function TechButtonLink({
   onClick?: () => void;
 }) {
   return (
-    <Link
+    <ContentLink
       href={href}
       target={target}
       rel={rel}
@@ -92,6 +92,6 @@ export function TechButtonLink({
       style={accent ? { ...style, ["--tech-accent" as string]: accent } : style}
     >
       <Frame>{children}</Frame>
-    </Link>
+    </ContentLink>
   );
 }

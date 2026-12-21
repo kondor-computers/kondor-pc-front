@@ -1,5 +1,7 @@
+import { localePath } from "@/i18n/paths";
+
 /** Заглушки не читают тело заказа, не сохраняют данные и не вызывают интеграции. */
-export function localApi(path: string) {
+export function localApi(path: string, locale?: string | null) {
   switch (path) {
     case "telegram":
     case "keycrm":
@@ -9,7 +11,7 @@ export function localApi(path: string) {
     case "nova-poshta/warehouses":
       return Response.json([{ ref: "local-office", number: "1", address: "Тестове відділення" }]);
     case "monopay/invoice":
-      return Response.json({ invoiceId: "local", pageUrl: "/oformlennya/uspikh?order=LOCAL&payment=monopay" });
+      return Response.json({ invoiceId: "local", pageUrl: localePath("/oformlennya/uspikh?order=LOCAL&payment=monopay", locale === "ru" ? "ru" : "uk") });
     case "monopay/status":
       return Response.json({ status: "success", local: true });
     case "promo/validate":

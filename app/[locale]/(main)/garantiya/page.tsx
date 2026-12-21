@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -23,7 +24,8 @@ import { formatUah } from "@/lib/format";
 import { WarrantyContactsBlock } from "./WarrantyContactsBlock";
 import { ServiceStepContacts } from "./ServiceStepContacts";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   return metadataForSitePage("seoWarrantyPage");
 }
 
@@ -87,7 +89,8 @@ const faqs =
     : visibleFaqs().slice(0, 5);
 const faqSchema = faqPageJsonLd(faqs);
 
-export default function WarrantyPage() {
+export default async function WarrantyPage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   return (
     <>
       <SitePageSchemaJson

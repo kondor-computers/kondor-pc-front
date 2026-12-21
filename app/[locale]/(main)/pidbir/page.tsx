@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SelectionForm } from "./SelectionForm";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -10,13 +11,15 @@ import { metadataForSitePage } from "@/lib/sanity/siteSeoFetcher";
 import { fetchLandingPreviews } from "@/lib/sanity/landingAdapter";
 import GamePcLandingsSection from "@/components/landings/GamePcLandingsSection";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   return metadataForSitePage("seoPickerPage");
 }
 
 export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
-export default async function PidbirPage() {
+export default async function PidbirPage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   const [gamesCatalog, gamePcLandings] = await Promise.all([
     getAllGames(),
     fetchLandingPreviews("game-pc").catch(() => []),

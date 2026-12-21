@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getBuildBySlug } from "@/lib/data/adapter";
 import type { ResolvedPageContext } from "@/lib/data/types";
 import type { FpsEntry } from "@/lib/data/types/build";

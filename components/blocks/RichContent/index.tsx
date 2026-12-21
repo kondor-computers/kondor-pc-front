@@ -1,9 +1,10 @@
+import { ContentLink } from "@/components/shared/ContentLink";
 import type { ContentNode, InlineNode } from "@/lib/data/types/content";
 
 function renderInline(node: InlineNode, i: number) {
   if (node.type === "link") {
     return (
-      <a
+      <ContentLink
         key={i}
         href={node.href}
         {...(node.external
@@ -12,7 +13,7 @@ function renderInline(node: InlineNode, i: number) {
         className="text-brand-primary underline-offset-4 transition-colors hover:text-foreground hover:underline"
       >
         {node.text}
-      </a>
+      </ContentLink>
     );
   }
   let el: React.ReactNode = node.text;

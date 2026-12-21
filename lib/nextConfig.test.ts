@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import nextConfig from "../next.config";
 
@@ -38,8 +38,21 @@ describe("next.config: cache for non-hashed static assets", () => {
     expect(nextConfig.images?.minimumCacheTTL).toBe(THIRTY_DAYS);
   });
 
-  it("keeps the existing Link preconnect header on every path", async () => {
-    const rules = await headerRules();
+  it("isolates local browsers from external integrations and indexing", async () => {
+    const all = (await headerRules()).find(r => r.source === "/:path*");
+    expect(all?.headers.find(h => h.key === "Content-Security-Policy")?.value).toContain("connect-src 'self'");
+    expect(all?.headers.find(h => h.key === "X-Robots-Tag")?.value).toContain("noindex");
+    expect(all?.headers.some(h => h.key === "Link")).toBe(false);
+  });
+
+  it("keeps the existing production Link preconnect header on every path", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("KONDOR_LOCAL_ONLY", "false");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.resetModules();
+    const config = await import("../next.config").finally(() => vi.unstubAllEnvs());
+    const rules = (await config.default.headers!()) ?? [];
     const all = rules.find((r) => r.source === "/:path*");
     expect(all?.headers.some((h) => h.key === "Link" && h.value.includes("cdn.sanity.io"))).toBe(
       true,

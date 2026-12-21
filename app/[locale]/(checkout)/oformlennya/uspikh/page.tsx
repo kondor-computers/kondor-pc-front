@@ -1,3 +1,4 @@
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { TechButtonLink } from "@/components/shared/TechButtonPrimitives";
 import { Check } from "lucide-react";
@@ -15,10 +16,13 @@ export const metadata: Metadata = {
 };
 
 export default async function SuccessPage({
+  params: localeParams,
   searchParams,
 }: {
+  params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await initLocale(localeParams);
   const params = await searchParams;
   const orderNumber = params.order ?? "UA-XXXXXX-XXXX";
 

@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { BuildCardStatic } from "@/components/shared/BuildCardStatic";
 import {
@@ -24,7 +25,8 @@ import { SiteWebPageJsonLd } from "@/components/seo/SiteWebPageJsonLd";
 import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 import { metadataForSitePage } from "@/lib/sanity/siteSeoFetcher";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   const base = await metadataForSitePage("seoPickerResultPage");
   return {
     ...base,
@@ -36,10 +38,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ResultPage({
+  params: localeParams,
   searchParams,
 }: {
+  params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await initLocale(localeParams);
   const sp = await searchParams;
   const games = parseGames(sp.games);
   const { min, max } = parseBudget(sp.budget);

@@ -1,3 +1,4 @@
+import { localePath } from "@/i18n/paths";
 import { isolated } from "@/lib/isolation";
 import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,7 +11,8 @@ const MONOBANK_INVOICE_URL =
   "https://api.monobank.ua/api/merchant/invoice/create";
 
 export async function POST(req: NextRequest) {
-  if (isolated) return localApi("monopay/invoice");
+  if (isolated) return localApi("monopay/invoice", req.nextUrl.searchParams.get("locale"));
+  const locale = req.nextUrl.searchParams.get("locale");
   try {
     const token = getMonopayToken();
     const { amount, orderNumber, basketOrder, orderValueUah } =
@@ -48,7 +50,7 @@ export async function POST(req: NextRequest) {
         destination: "Покупка в Kondor PC",
         comment: `Замовлення ${orderNumber}`,
       },
-      redirectUrl: `${siteUrl}/oformlennya/uspikh?order=${encodeURIComponent(orderNumber)}&payment=monopay${orderValueUah != null ? `&value=${orderValueUah}` : ""}`,
+      redirectUrl: `${siteUrl}${localePath("/oformlennya/uspikh", locale === "ru" ? "ru" : "uk")}?order=${encodeURIComponent(orderNumber)}&payment=monopay${orderValueUah != null ? `&value=${orderValueUah}` : ""}`,
       webHookUrl: `${siteUrl}/api/monopay/webhook`,
       validity: 3600,
       paymentType: "debit",

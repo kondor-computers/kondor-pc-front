@@ -1,5 +1,6 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -41,7 +42,8 @@ import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 
 export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   return metadataForSitePage("seoHomePage");
 }
 
@@ -97,7 +99,8 @@ const STEPS = [
 
 const HOME_REVIEWS_LIMIT = 3;
 
-export default async function HomePage() {
+export default async function HomePage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   const [builds, contacts] = await Promise.all([
     getAllBuilds(),
     getSiteContacts().catch(() => null),

@@ -1,3 +1,4 @@
+import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 
 /**
@@ -27,9 +28,11 @@ const isolated = process.env.KONDOR_LOCAL_ONLY === "true" ||
   process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production";
 
 const nextConfig: NextConfig = {
+  // Next 15 иначе заменяет 127.0.0.1 на localhost при внутреннем rewrite.
+  skipMiddlewareUrlNormalize: isolated,
   env: {
     NEXT_PUBLIC_KONDOR_LOCAL: isolated ? "1" : "0",
-    ...(isolated ? { NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000" } : {}),
+    ...(isolated ? { NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3042" } : {}),
   },
   images: {
     // Default is 60 s, so the browser re-validated every optimized image
@@ -63,6 +66,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/ru/dlya/:path*",
+        destination: "/ru/game-pc/:path*",
+        permanent: true,
+      },
+      {
         source: "/dlya/:path*",
         destination: "/game-pc/:path*",
         permanent: true,
@@ -80,7 +88,7 @@ const nextConfig: NextConfig = {
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
             "style-src 'self' 'unsafe-inline'",
-            "connect-src 'self' ws://127.0.0.1:3000 ws://localhost:3000",
+            "connect-src 'self' ws://127.0.0.1:3042 ws://localhost:3042",
             "img-src 'self' data: blob: https://cdn.sanity.io https://images.unsplash.com https://*.steamstatic.com",
             "font-src 'self' data:", "media-src 'self' blob: https://cdn.sanity.io",
             "form-action 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'self'",
@@ -104,4 +112,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./i18n/request.ts")(nextConfig);

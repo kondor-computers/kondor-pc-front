@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { LazyMarqueeLine } from "@/components/shared/LazyMarqueeLine";
@@ -11,11 +12,13 @@ import { LazyContactForm } from "./LazyContactForm";
 import { ContactsPanel } from "./ContactsPanel";
 import { RequisitesSection } from "./RequisitesSection";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   return metadataForSitePage("seoContactsPage");
 }
 
-export default function ContactsPage() {
+export default async function ContactsPage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   return (
     <>
       <SitePageSchemaJson pageId="seoContactsPage" />

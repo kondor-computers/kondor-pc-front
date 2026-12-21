@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { CatalogCardBuyButton } from "@/components/catalog/CatalogCardBuyButton";
 import { SanityImage } from "@/components/shared/SanityImage";

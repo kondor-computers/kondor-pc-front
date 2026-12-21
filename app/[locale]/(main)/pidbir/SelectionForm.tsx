@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { createLanguageDraft } from "@/i18n/useLanguageDraft";
+import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -22,12 +23,26 @@ const RESOLUTIONS = [
   { value: "4k", label: "4K" },
 ];
 
+const useSelectionDraft = createLanguageDraft<{
+  games: string[]; budget: string | null; showRefine: boolean; resolution: string | null;
+}>();
+
 export function SelectionForm({ gamesCatalog }: { gamesCatalog: Game[] }) {
   const router = useRouter();
   const [games, setGames] = useState<string[]>([]);
   const [budget, setBudget] = useState<string | null>(null);
   const [showRefine, setShowRefine] = useState(false);
   const [resolution, setResolution] = useState<string | null>(null);
+
+  useSelectionDraft(
+    () => ({ games, budget, showRefine, resolution }),
+    draft => {
+      setGames(draft.games);
+      setBudget(draft.budget);
+      setShowRefine(draft.showRefine);
+      setResolution(draft.resolution);
+    },
+  );
 
   const canSubmit = games.length > 0 && budget !== null;
 

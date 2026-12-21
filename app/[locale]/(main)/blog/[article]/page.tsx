@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale } from "@/i18n/page";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 export const dynamicParams = true;
 
 interface ArticlePageProps {
-  params: Promise<{ article: string }>;
+  params: Promise<{ locale: string; article: string }>;
 }
 
 export async function generateStaticParams() {
@@ -35,6 +36,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
+  if ((await initLocale(params)) === "ru") return draftMetadata;
   const { article } = await params;
   const post = await getBlogPostBySlug(article).catch(() => null);
   if (!post) return { title: "Стаття не знайдена" };
@@ -50,6 +52,7 @@ export async function generateMetadata({
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
+  await initLocale(params);
   const { article } = await params;
   const currentArticle = await getBlogPostBySlug(article);
 

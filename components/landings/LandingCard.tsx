@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { contentImageUrl } from "@/lib/sanity/contentClient";
 import { SanityImage } from "@/components/shared/SanityImage";
 import type { LandingPagePreview } from "@/lib/sanity/landingAdapter";

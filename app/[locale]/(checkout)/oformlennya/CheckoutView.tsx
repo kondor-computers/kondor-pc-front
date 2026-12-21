@@ -1,7 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { createLanguageDraft } from "@/i18n/useLanguageDraft";
+import { useLocale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -233,10 +236,16 @@ function formatPromoForTelegram(application: PromoApplication): string {
   return `${lines.join("\n")}\n`;
 }
 
+const useCheckoutDraft = createLanguageDraft<{
+  values: OrderFormValues; promoInput: string; appliedCode: string | null;
+  cityQuery: string; branchQuery: string;
+}>();
+
 export function CheckoutView() {
   const cartHydrated = useCartStore((s) => s.hydrated);
   const { items: cartItems, totalUah, clear } = useCartStore();
   const router = useRouter();
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const cartTotal = totalUah();
 
@@ -345,6 +354,8 @@ export function CheckoutView() {
 
   const {
     register,
+    getValues,
+    reset,
     handleSubmit,
     watch,
     setValue,
@@ -429,6 +440,17 @@ export function CheckoutView() {
     setBranchQuery("");
     setBranchOpen(false);
   }, [cityRef]);
+
+  useCheckoutDraft(
+    () => ({ values: getValues(), promoInput, appliedCode, cityQuery, branchQuery }),
+    draft => {
+      reset(draft.values);
+      setCityQuery(draft.cityQuery);
+      setBranchQuery(draft.branchQuery);
+      setPromoInput(draft.promoInput);
+      setAppliedCode(draft.appliedCode);
+    },
+  );
 
   const filteredBranches = useMemo(() => {
     const q = branchQuery.trim().toLowerCase();
@@ -532,7 +554,7 @@ export function CheckoutView() {
       if (!CHECKOUT_CONTACTS_ONLY && values.paymentMethod === "monopay") {
         const payTotalUah = Math.round(payableTotal * 1.013);
         const commissionUah = payTotalUah - payableTotal;
-        const invoiceRes = await fetch("/api/monopay/invoice", {
+        const invoiceRes = await fetch("/api/monopay/invoice?locale=" + locale, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

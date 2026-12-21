@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import BlogHero from "@/components/blog/BlogHero";
 import BlogList from "@/components/blog/BlogList";
@@ -11,10 +12,13 @@ import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
 export async function generateMetadata({
+  params: localeParams,
   searchParams,
 }: {
+  params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   const params = await searchParams;
   const pageParam = Number.parseInt(params.page ?? "1", 10);
   const isPaginatedPage = Number.isFinite(pageParam) && pageParam > 1;
@@ -42,10 +46,13 @@ const crumbs = [
 ];
 
 export default async function BlogPage({
+  params: localeParams,
   searchParams,
 }: {
+  params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await initLocale(localeParams);
   const [params, blogPosts, pageData] = await Promise.all([
     searchParams,
     getAllBlogPosts(),

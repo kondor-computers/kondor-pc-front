@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { LazyCustomBuildForm } from "./LazyCustomBuildForm";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -8,7 +9,8 @@ import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 import { metadataForSitePage } from "@/lib/sanity/siteSeoFetcher";
 import { JsonLd, howToAssemblyJsonLd } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
+  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
   return metadataForSitePage("seoCustomBuildPage");
 }
 
@@ -37,7 +39,8 @@ const STEPS = [
   "Надійне пакування та страхування посилки НП",
 ];
 
-export default function SborkaPage() {
+export default async function SborkaPage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   return (
     <>
       <SitePageSchemaJson

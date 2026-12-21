@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useForm } from "react-hook-form";
 import { Check } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";

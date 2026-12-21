@@ -1,3 +1,4 @@
+import { draftMetadata, initLocale } from "@/i18n/page";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {
@@ -25,8 +26,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{slug: string}>;
+  params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
+  if ((await initLocale(params)) === "ru") return draftMetadata;
   const {slug} = await params;
   const page = await getLandingPageBySlug(slug, "game-pc");
   if (!page) return {title: "Не знайдено"};
@@ -40,8 +42,9 @@ export async function generateMetadata({
 export default async function GamePcLandingPage({
   params,
 }: {
-  params: Promise<{slug: string}>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
+  await initLocale(params);
   const {slug} = await params;
   const page = await getLandingPageBySlug(slug, "game-pc");
   if (!page) notFound();

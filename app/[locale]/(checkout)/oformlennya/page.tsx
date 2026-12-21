@@ -1,3 +1,4 @@
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CheckoutView } from "./CheckoutView";
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function OformlennyaPage() {
+export default async function OformlennyaPage({ params: localeParams }: { params: LocaleParams }) {
+  await initLocale(localeParams);
   return (
     <div className="container-site py-10 md:py-14">
       <h1 className="font-display mb-8 text-3xl font-bold md:text-4xl">

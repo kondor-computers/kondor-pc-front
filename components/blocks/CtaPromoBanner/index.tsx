@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ContentLink } from "@/components/shared/ContentLink";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import {
@@ -142,12 +142,12 @@ export function CtaPromoBanner({
 
           {hasButton ? (
             <div className="mt-8">
-              <Link
+              <ContentLink
                 href={button!.href!}
                 className="inline-flex items-center justify-center rounded-lg bg-black px-8 py-4 text-sm font-bold uppercase tracking-wider text-brand-primary transition-colors hover:bg-black/85"
               >
                 {button!.text}
-              </Link>
+              </ContentLink>
             </div>
           ) : null}
         </div>

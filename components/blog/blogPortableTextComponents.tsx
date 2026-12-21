@@ -7,7 +7,7 @@
  * font-heading for h3, accent colour from brand-primary, body in muted-foreground.
  */
 import type { PortableTextComponents } from "@portabletext/react";
-import Link from "next/link";
+import { ContentLink } from "@/components/shared/ContentLink";
 import React from "react";
 import type {
   BlogPostContentFaqAnswerButton,
@@ -121,14 +121,14 @@ export const getBlogPortableTextComponents = (
       const href = value?.href || "#";
       const blank = value?.blank || false;
       return (
-        <Link
+        <ContentLink
           href={href}
           target={blank ? "_blank" : undefined}
           rel={blank ? "noopener noreferrer" : undefined}
           className="text-brand-primary underline-offset-4 transition-colors hover:text-foreground hover:underline"
         >
           {children}
-        </Link>
+        </ContentLink>
       );
     },
   },

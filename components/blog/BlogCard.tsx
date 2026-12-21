@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { BlogPostPreview } from "@/types/blogPost";
 import { contentImageUrl } from "@/lib/sanity/contentClient";
 import { SanityImage } from "@/components/shared/SanityImage";
