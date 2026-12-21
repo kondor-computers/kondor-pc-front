@@ -1,3 +1,4 @@
+import { seoLocale } from "@/lib/seo/locale";
 import type { Build } from "@/types/build";
 import { buildImageUrl } from "@/lib/build/images";
 import { SITE_URL } from "@/lib/seo/constants";
@@ -70,6 +71,11 @@ function gameplayVideoDescription(
     ),
   ).slice(0, 2);
 
+  if (seoLocale().ru) {
+    const games = gameNames.join(", ") || "CS2, Warzone";
+    return `Реальные тесты FPS на ПК ${build.name} в ${games} и других играх`;
+  }
+
   if (gameNames.length >= 2) {
     return `Реальні тести FPS на ПК ${build.name} у ${gameNames.join(", ")} та інших іграх`;
   }
@@ -87,10 +93,11 @@ export function pcBuildVideoObjectJsonLd(
 ): object[] {
   const gameLabels = options?.gameLabels ?? {};
   const schemas: object[] = [];
+  const { ru } = seoLocale();
 
   const assemblyVideo = buildVideoObject({
-    name: `Відеозвіт ПК ${build.name} - Kondor PC`,
-    description: `Відеозвіт готового ПК ${build.name} перед відправкою`,
+    name: ru ? `Видеоотчёт о ПК ${build.name} — Kondor PC` : `Відеозвіт ПК ${build.name} - Kondor PC`,
+    description: ru ? `Видеоотчёт о готовом ПК ${build.name} перед отправкой` : `Відеозвіт готового ПК ${build.name} перед відправкою`,
     uploadDate: build.assemblyVideoUploadDate,
     thumbnailUrl: buildImageUrl(build.assemblyVideoPoster),
     contentUrl: build.assemblyVideoUrl,
@@ -98,7 +105,7 @@ export function pcBuildVideoObjectJsonLd(
   if (assemblyVideo) schemas.push(assemblyVideo);
 
   const gameplayVideo = buildVideoObject({
-    name: `Реальний геймплей на ${build.name} - тест FPS`,
+    name: ru ? `Реальный геймплей на ${build.name} — тест FPS` : `Реальний геймплей на ${build.name} - тест FPS`,
     description: gameplayVideoDescription(build, gameLabels),
     uploadDate: build.gameplayVideoUploadDate,
     thumbnailUrl: buildImageUrl(build.gameplayVideoPoster),

@@ -1,3 +1,4 @@
+import { checkedOrigin } from "./lib/seo/origin";
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 
@@ -32,7 +33,7 @@ const nextConfig: NextConfig = {
   skipMiddlewareUrlNormalize: isolated,
   env: {
     NEXT_PUBLIC_KONDOR_LOCAL: isolated ? "1" : "0",
-    ...(isolated ? { NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3042" } : {}),
+    NEXT_PUBLIC_SITE_URL: checkedOrigin(isolated, process.env.NEXT_PUBLIC_SITE_URL),
   },
   images: {
     // Default is 60 s, so the browser re-validated every optimized image
@@ -79,6 +80,10 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/:locale(ru)?/oformlennya/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
       {
         source: "/:path*",
         headers: isolated ? [

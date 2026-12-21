@@ -1,6 +1,8 @@
+import { JsonLd, collectionJsonLd } from "@/lib/seo";
+import { technicalQuery } from "@/lib/seo/routes";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { getAllCategories, getCatalogItems } from "@/lib/sanity/fetchers";
 import { CatalogFilters } from "./CatalogFilters";
@@ -19,15 +21,6 @@ import {
 
 export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
-function hasSeoFilterParams(
-  params: Record<string, string | undefined>,
-): boolean {
-  return ["cat", "min", "max", "avail", "sort"].some((key) => {
-    const value = params[key];
-    return typeof value === "string" && value.trim().length > 0;
-  });
-}
-
 export async function generateMetadata({
   params: localeParams,
   searchParams,
@@ -35,22 +28,8 @@ export async function generateMetadata({
   params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
-  const metadata = await metadataForSitePage("seoAccessoriesPage");
-  const params = await searchParams;
-  if (!hasSeoFilterParams(params)) return metadata;
-
-  return {
-    ...metadata,
-    robots: {
-      index: false,
-      follow: true,
-      googleBot: {
-        index: false,
-        follow: true,
-      },
-    },
-  };
+  await initLocale(localeParams);
+  return metadataForSitePage("seoAccessoriesPage", technicalQuery(await searchParams));
 }
 
 function OtherProductsDivider() {
@@ -93,7 +72,8 @@ export default async function CatalogPage({
 
   return (
     <>
-      <SitePageSchemaJson pageId="seoAccessoriesPage" />
+      <SitePageSchemaJson pageId="seoAccessoriesPage" excludeTypes={["CollectionPage"]} />
+      {!technicalQuery(params) && <JsonLd data={collectionJsonLd("/catalog", ui("accessories"))} />}
       <div className="relative container-site pt-8 lg:pt-12 pb-12 lg:pb-16">
         <div className="absolute -z-10 top-[-223px] lg:top-[-154px] left-[-860px] lg:left-[-160px] w-[1929px] h-[2007px]">
           <Image

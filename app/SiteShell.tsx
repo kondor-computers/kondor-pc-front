@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/seo/constants";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
@@ -54,13 +55,7 @@ const zenterSP = localFont({
   adjustFontFallback: false,
 });
 
-const metadataBase = (() => {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://kondor-pc.ua");
-  } catch {
-    return new URL("https://kondor-pc.ua");
-  }
-})();
+const metadataBase = new URL(SITE_URL);
 
 export const siteMetadata: Metadata = {
   title: {
@@ -75,7 +70,7 @@ export const siteMetadata: Metadata = {
     locale: "uk_UA",
     siteName: "Kondor PC",
   },
-  robots: {
+  robots: isolated ? { index: false, follow: false } : {
     index: true,
     follow: true,
     googleBot: {

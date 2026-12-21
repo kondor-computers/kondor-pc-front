@@ -1,5 +1,6 @@
+import { buildSeo } from "@/lib/seo/offerText";
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale } from "@/i18n/page";
+import { initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -37,7 +38,6 @@ import {
 } from "@/lib/seo";
 import {
   getAllBuilds,
-  getBuildBySlug,
   getBuildSlugs,
   pickSimilarBuilds,
 } from "@/lib/sanity-pc/builds";
@@ -49,7 +49,6 @@ import {
 import { getAddonItems } from "@/lib/sanity/fetchers";
 import { groupProducts } from "@/lib/catalog/group";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/lib/format";
 import { SchemaJsonFromSeo } from "@/components/seo/SchemaJsonFromUrl";
 import { SeoContentBlock } from "@/components/seo/SeoContentBlock";
 import { ProductOgType } from "@/components/seo/ProductOgType";
@@ -83,16 +82,15 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  if ((await initLocale(params)) === "ru") return draftMetadata;
+  const locale = await initLocale(params);
   const { slug } = await params;
-  const b = await getBuildBySlug(slug);
-  if (!b) return { title: "Не знайдено" };
+  const builds = await getAllBuilds();
+  const b = builds.find(entry => entry.slug === slug);
+  if (!b) notFound();
   return buildPageMetadata({
-    seo: b.seo,
+    seo: buildSeo(b, builds, locale),
     path: `/pk/${slug}`,
     openGraphType: "product",
-    defaultTitle: `${b.name} — ${b.spec.cpu} + ${b.spec.gpu}`,
-    defaultDescription: `${b.name} — ігровий ПК: ${b.spec.cpu}, ${b.spec.gpu}, ${b.spec.ram}. ${b.shortTagline}. Купити за ${formatPrice(b.priceUah)}.`,
   });
 }
 

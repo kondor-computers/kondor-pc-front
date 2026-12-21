@@ -1,5 +1,6 @@
+import { isActive } from "@/lib/seo/routes";
 import { useTranslations } from "next-intl";
-import { draftMetadata, initLocale } from "@/i18n/page";
+import { initLocale } from "@/i18n/page";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {
@@ -11,7 +12,7 @@ import {SchemaJsonFromSeo} from "@/components/seo/SchemaJsonFromUrl";
 import {SeoContentBlock} from "@/components/seo/SeoContentBlock";
 import {LandingPageBody} from "@/components/landings/LandingPageBody";
 import {buildLandingMetadata} from "@/lib/sanity/landingSeo";
-import {JsonLd, faqPageJsonLd} from "@/lib/seo";
+import {JsonLd, webPageJsonLd, faqPageJsonLd} from "@/lib/seo";
 import {extractLandingFaqSchemaItems} from "@/lib/seo/faqSchema";
 
 // ISR. Promo pages can have `expiresAt` set in Sanity; expired ones drop
@@ -29,32 +30,16 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  if ((await initLocale(params)) === "ru") return draftMetadata;
+  await initLocale(params);
   const {slug} = await params;
   const page = await getLandingPageBySlug(slug, "promo");
-  if (!page) return {title: "Не знайдено"};
-  const metadata = buildLandingMetadata({
+  if (!page) notFound();
+  return buildLandingMetadata({
     seo: page.seo,
+    exclude: !isActive(page.expiresAt),
     path: `/promo/${slug}`,
     defaultTitle: page.internalTitle ?? slug,
   });
-
-  const isExpired =
-    page.expiresAt != null && new Date(page.expiresAt).getTime() <= Date.now();
-
-  if (!isExpired) return metadata;
-
-  return {
-    ...metadata,
-    robots: {
-      index: false,
-      follow: true,
-      googleBot: {
-        index: false,
-        follow: true,
-      },
-    },
-  };
 }
 
 function PromoExpiredBanner() {
@@ -79,15 +64,15 @@ export default async function PromoLandingPage({
   const page = await getLandingPageBySlug(slug, "promo");
   if (!page) notFound();
 
-  const isExpired =
-    page.expiresAt != null && new Date(page.expiresAt).getTime() <= Date.now();
+  const isExpired = !isActive(page.expiresAt);
 
   const pageContext = buildSanityPageContext("promo", slug);
   const faqSchema = faqPageJsonLd(extractLandingFaqSchemaItems(page.sections));
 
   return (
     <>
-      <SchemaJsonFromSeo seo={page.seo} excludeTypes={["FAQPage"]} />
+      <SchemaJsonFromSeo seo={page.seo} excludeTypes={["FAQPage", "WebPage"]} />
+      <JsonLd data={webPageJsonLd({path: "/promo/" + slug, name: page.seo?.metaTitle || page.internalTitle || slug})} />
       {faqSchema ? <JsonLd data={faqSchema} /> : null}
       {isExpired ? <PromoExpiredBanner /> : null}
       <LandingPageBody page={page} pageContext={pageContext} />

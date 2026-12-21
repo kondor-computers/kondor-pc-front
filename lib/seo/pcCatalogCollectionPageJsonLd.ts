@@ -1,3 +1,4 @@
+import { seoLocale } from "@/lib/seo/locale";
 import type { Build } from "@/types/build";
 import { SITE_URL } from "@/lib/seo/constants";
 import { formatPrice } from "@/lib/format";
@@ -18,6 +19,7 @@ function defaultCatalogDescription(builds: Build[]): string | undefined {
     builds[0].priceUah,
   );
 
+  if (seoLocale().ru) return `${builds.length} игровых ПК от ${formatPrice(minPrice)}. Реальные тесты FPS в играх.`;
   return `${builds.length} готових ігрових ПК від ${formatPrice(minPrice)}. Реальний FPS у CS2, Warzone, Cyberpunk 2077. Збірка 3 дні, гарантія від 12 місяців.`;
 }
 
@@ -26,9 +28,10 @@ export function pcCatalogCollectionPageJsonLd(
   options?: { name?: string; description?: string },
 ) {
   const siteUrl = normalizeSiteUrl();
-  const catalogUrl = `${siteUrl}/pk`;
+  const { language, url, ru } = seoLocale();
+  const catalogUrl = url("/pk");
   const catalogBuilds = visibleCatalogBuilds(builds);
-  const name = options?.name?.trim() || "Каталог ігрових ПК — Kondor PC";
+  const name = options?.name?.trim() || (ru ? "Каталог игровых ПК — Kondor PC" : "Каталог ігрових ПК — Kondor PC");
   const description =
     options?.description?.trim() || defaultCatalogDescription(catalogBuilds);
 
@@ -38,7 +41,7 @@ export function pcCatalogCollectionPageJsonLd(
     name,
     url: catalogUrl,
     ...(description ? { description } : {}),
-    inLanguage: "uk-UA",
+    inLanguage: language,
     publisher: { "@id": `${siteUrl}/#organization` },
     mainEntity: {
       "@type": "ItemList",
@@ -46,7 +49,7 @@ export function pcCatalogCollectionPageJsonLd(
         "@type": "ListItem",
         position: index + 1,
         name: build.name,
-        url: `${siteUrl}/pk/${build.slug}`,
+        url: url("/pk/" + build.slug),
       })),
     },
   };

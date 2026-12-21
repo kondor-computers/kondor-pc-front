@@ -1,3 +1,4 @@
+import { seoLocale } from "@/lib/seo/locale";
 import type { Build, Resolution } from "@/types/build";
 import { SITE_URL } from "@/lib/seo/constants";
 
@@ -46,38 +47,32 @@ function getOsLabel(build: Build): string | undefined {
 }
 
 function getWarrantyLabel(build: Build): string {
+  const { ru } = seoLocale();
   const maxComponentMonths = build.components.reduce(
     (max, component) => Math.max(max, component.warrantyMonths ?? 0),
     0,
   );
   if (maxComponentMonths > 0) {
-    return `${maxComponentMonths} місяців`;
+    return `${maxComponentMonths} ${ru ? "месяцев" : "місяців"}`;
   }
 
   const warrantyBenefit = build.includedBenefits.find((b) => b.key === "warranty");
   const fromBenefit = warrantyBenefit?.title
-    ?.replace(/^гарантія\s*/iu, "")
+    ?.replace(/^гарант[иі]я\s*/iu, "")
     .trim();
-  return fromBenefit || "12 місяців";
+  return fromBenefit || (ru ? "12 месяцев" : "12 місяців");
 }
 
 function buildProductDescription(build: Build): string {
-  const fromSeo = build.seo?.metaDescription?.trim();
-  if (fromSeo) return fromSeo;
-
-  const descriptionParts = [
-    `Ігровий ПК ${build.name}: ${build.spec.cpu}, ${formatGpuSpec(build)}, ${formatRamSpec(build)}, ${build.spec.storage}.`,
-    build.shortTagline?.trim(),
-  ].filter(Boolean);
-
-  return descriptionParts.join(" ");
+  return `${seoLocale().ru ? "Игровой ПК" : "Ігровий ПК"} ${build.name}: ${build.spec.cpu}, ${formatGpuSpec(build)}, ${formatRamSpec(build)}, ${build.spec.storage}.`;
 }
 
 function buildAdditionalProperties(
   build: Build,
   gameLabels: Record<string, string>,
-): Array<{ "@type": "PropertyValue"; name: string; value: string }> {
-  const properties: Array<{ "@type": "PropertyValue"; name: string; value: string }> = [
+): Array<{ "@type": "PropertyValue"; name: string; value: string; unitCode?: string }> {
+  const { ru } = seoLocale();
+  const properties: Array<{ "@type": "PropertyValue"; name: string; value: string; unitCode?: string }> = [
     { "@type": "PropertyValue", name: "CPU", value: build.spec.cpu },
     { "@type": "PropertyValue", name: "GPU", value: formatGpuSpec(build) },
     { "@type": "PropertyValue", name: "RAM", value: formatRamSpec(build) },
@@ -90,15 +85,16 @@ function buildAdditionalProperties(
   }
 
   properties.push(
-    { "@type": "PropertyValue", name: "Warranty", value: getWarrantyLabel(build) },
+    { "@type": "PropertyValue", name: ru ? "Гарантия" : "Гарантія", value: getWarrantyLabel(build) },
     {
       "@type": "PropertyValue",
-      name: "Build time",
-      value: `${build.assemblyDays} робочі дні`,
+      name: ru ? "Срок сборки" : "Термін збірки",
+      value: String(build.assemblyDays),
+      unitCode: "DAY",
     },
     {
       "@type": "PropertyValue",
-      name: "Target resolution",
+      name: ru ? "Целевое разрешение" : "Цільова роздільна здатність",
       value: TARGET_RESOLUTION_LABEL[build.targetResolution],
     },
   );
@@ -122,7 +118,7 @@ export function pcBuildProductJsonLd(
   options?: { gameLabels?: Record<string, string> },
 ) {
   const siteUrl = normalizeSiteUrl();
-  const productUrl = `${siteUrl}/pk/${build.slug}`;
+  const productUrl = seoLocale().url("/pk/" + build.slug);
   const gameLabels = options?.gameLabels ?? {};
   const handlingMaxDays = Math.max(build.assemblyDays + 2, build.assemblyDays);
 
@@ -130,6 +126,7 @@ export function pcBuildProductJsonLd(
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${productUrl}#product`,
+    url: productUrl,
     name: build.name,
     description: buildProductDescription(build),
     image: imageUrl,
@@ -141,7 +138,7 @@ export function pcBuildProductJsonLd(
     manufacturer: {
       "@id": `${siteUrl}/#organization`,
     },
-    category: "Gaming PC",
+    category: seoLocale().ru ? "Игровой ПК" : "Ігровий ПК",
     additionalProperty: buildAdditionalProperties(build, gameLabels),
     offers: {
       "@type": "Offer",

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { BuildCardStatic } from "@/components/shared/BuildCardStatic";
 import {
@@ -27,15 +27,8 @@ import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 import { metadataForSitePage } from "@/lib/sanity/siteSeoFetcher";
 
 export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
-  const base = await metadataForSitePage("seoPickerResultPage");
-  return {
-    ...base,
-    robots: {
-      index: false,
-      follow: false,
-    },
-  };
+  await initLocale(localeParams);
+  return metadataForSitePage("seoPickerResultPage");
 }
 
 export default async function ResultPage({

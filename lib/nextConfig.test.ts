@@ -26,10 +26,12 @@ describe("next.config: cache for non-hashed static assets", () => {
     }
   });
 
-  it("only those two paths set Cache-Control (never HTML, _next/static, /fonts or mutable files)", async () => {
+  it("кеширует только статику и запрещает хранить оформление заказа на обоих языках", async () => {
     const rules = await headerRules();
     const withCacheControl = rules.filter((r) => cacheControlOf(r) !== undefined);
-    expect(withCacheControl.map((r) => r.source).sort()).toEqual(
+    const checkout = withCacheControl.find(r => r.source === "/:locale(ru)?/oformlennya/:path*");
+    expect(checkout && cacheControlOf(checkout)).toBe("private, no-store");
+    expect(withCacheControl.filter(r => r !== checkout).map((r) => r.source).sort()).toEqual(
       ["/favicon.ico", "/images/:path*"].sort(),
     );
   });
@@ -50,6 +52,7 @@ describe("next.config: cache for non-hashed static assets", () => {
     vi.stubEnv("KONDOR_LOCAL_ONLY", "false");
     vi.stubEnv("VERCEL", "1");
     vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.kondorpc.com.ua");
     vi.resetModules();
     const config = await import("../next.config").finally(() => vi.unstubAllEnvs());
     const rules = (await config.default.headers!()) ?? [];

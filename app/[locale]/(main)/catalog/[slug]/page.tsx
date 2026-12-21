@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale } from "@/i18n/page";
+import { initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -11,7 +11,7 @@ import { urlFor } from "@/lib/sanity/image";
 import { catalogLcpSrc } from "@/lib/catalog/photoUrls";
 import { SimilarCatalogSection } from "./SimilarCatalogSection";
 import { SimilarCatalogSkeleton } from "./SimilarCatalogSkeleton";
-import { SITE_URL } from "@/lib/seo/constants";
+import { buildPageMetadata } from "@/lib/sanity/pageSeo";
 import { CatalogDetailProvider } from "./CatalogDetailProvider";
 import { ViewItemTracker } from "@/components/analytics/ViewItemTracker";
 import { CatalogHeroLcpImage } from "./CatalogHeroLcpImage";
@@ -33,10 +33,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  if ((await initLocale(params)) === "ru") return draftMetadata;
+  const locale = await initLocale(params);
   const { slug } = await params;
   const item = await getItemBySlug(slug);
-  if (!item) return { title: "Не знайдено" };
+  if (!item) notFound();
 
   const ogImage = item.seoImage?.asset
     ? urlFor(item.seoImage).width(1200).height(630).fit("crop").url()
@@ -48,42 +48,15 @@ export async function generateMetadata({
           .url()
       : undefined;
 
-  const canonicalUrl = `${SITE_URL}/catalog/${slug}`;
-  const title = item.seoTitle || item.name;
-  const description =
-    item.seoDescription ||
-    item.description ||
-    `${item.name} — купити в Kondor PC`;
-
-  return {
-    title: { absolute: title },
-    description,
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        "uk-UA": canonicalUrl,
-        "x-default": canonicalUrl,
-      },
-    },
-    openGraph: {
-      // No `type` here so Next emits no `og:type`; the page renders
-      // <ProductOgType /> instead (product card → og:type=product).
-      title,
-      description,
-      locale: "uk_UA",
-      siteName: "Kondor PC",
-      url: canonicalUrl,
-      images: ogImage
-        ? [{ url: ogImage, width: 1200, height: 630, alt: title }]
-        : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ogImage ? [ogImage] : undefined,
-    },
-  };
+  return buildPageMetadata({
+    path: `/catalog/${item.slug}`,
+    seo: null,
+    defaultTitle: item.seoTitle || item.name,
+    defaultDescription: item.seoDescription || item.description ||
+      `${item.name} — ${locale === "ru" ? "купить в" : "купити в"} Kondor PC`,
+    imageUrl: ogImage,
+    openGraphType: "product",
+  });
 }
 
 export default async function CatalogDetailPage({

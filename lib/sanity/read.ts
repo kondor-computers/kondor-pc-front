@@ -12,20 +12,32 @@ type Params = Record<string, unknown>;
 type Entry = { project: string; query: string; params: Params; result: unknown };
 let snapshot: Entry[] | undefined;
 let preview: Preview | undefined;
-function localResult(result: unknown) {
-  if (contentLanguage().locale !== "ru") return structuredClone(result);
+function loadPreview() {
   const filename = ".local/ru-preview.json";
   if (!preview && existsSync(filename)) {
     const data = JSON.parse(readFileSync(filename, "utf8")) as Preview;
     if (data.version !== 1) throw new Error("Неизвестная версия пакета переводов");
     preview = data;
   }
-  return preview ? translateSnapshot(result, preview) : structuredClone(result);
+  return preview;
+}
+
+function localResult(result: unknown) {
+  const data = contentLanguage().locale === "ru" ? loadPreview() : undefined;
+  return data ? translateSnapshot(result, data) : structuredClone(result);
+}
+
+export function localSeoSources() {
+  if (!isolated) throw new Error("Снимок доступен только локально");
+  return { entries: loadEntries(), preview: loadPreview() };
+}
+
+function loadEntries() {
+  return snapshot ??= JSON.parse(readFileSync(".local/published.json", "utf8")) as Entry[];
 }
 
 function find(project: string, query: string, params: Params) {
-  snapshot ??= JSON.parse(readFileSync(".local/published.json", "utf8")) as Entry[];
-  return snapshot.find(e => e.project === project && e.query === query &&
+  return loadEntries().find(e => e.project === project && e.query === query &&
     Object.keys(e.params).length === Object.keys(params).length &&
     Object.keys(params).every(k => params[k] === e.params[k]));
 }

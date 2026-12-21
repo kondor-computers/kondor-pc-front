@@ -1,5 +1,7 @@
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://kondor-pc.ua";
+import { isolated } from "@/lib/isolation";
+import { LOCAL_ORIGIN, PUBLIC_ORIGIN } from "./origin";
+
+export const SITE_URL = isolated ? LOCAL_ORIGIN : PUBLIC_ORIGIN;
 
 /**
  * Fallback contacts for when Sanity `siteContacts` is unavailable.

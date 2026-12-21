@@ -1,5 +1,6 @@
+import { technicalQuery } from "@/lib/seo/routes";
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { getAllBuilds } from "@/lib/sanity-pc/builds";
 import { getAllGames, makeGameShortLabelMap } from "@/lib/sanity-pc/games";
@@ -11,7 +12,7 @@ import Image from "next/image";
 import { SitePageSchemaJson } from "@/components/seo/SitePageSchemaJson";
 import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 import { metadataForSitePage, fetchSiteSeoByPageId } from "@/lib/sanity/siteSeoFetcher";
-import { SITE_SEO_CONFIG } from "@/lib/sanity/siteSeoConfig";
+import { siteDefaults } from "@/lib/sanity/siteSeoConfig";
 import { JsonLd, pcCatalogCollectionPageJsonLd } from "@/lib/seo";
 import {
   filterBuilds,
@@ -21,13 +22,6 @@ import {
 
 export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
-function hasSeoFilterParams(params: Record<string, string | undefined>): boolean {
-  return ["min", "max", "games", "res", "sort"].some((key) => {
-    const value = params[key];
-    return typeof value === "string" && value.trim().length > 0;
-  });
-}
-
 export async function generateMetadata({
   params: localeParams,
   searchParams,
@@ -35,22 +29,8 @@ export async function generateMetadata({
   params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
-  const metadata = await metadataForSitePage("seoPcCatalogPage");
-  const params = await searchParams;
-  if (!hasSeoFilterParams(params)) return metadata;
-
-  return {
-    ...metadata,
-    robots: {
-      index: false,
-      follow: true,
-      googleBot: {
-        index: false,
-        follow: true,
-      },
-    },
-  };
+  await initLocale(localeParams);
+  return metadataForSitePage("seoPcCatalogPage", technicalQuery(await searchParams));
 }
 
 export default async function CatalogPage({
@@ -60,7 +40,7 @@ export default async function CatalogPage({
   params: LocaleParams;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  await initLocale(localeParams);
+  const locale = await initLocale(localeParams);
   const ui = await getTranslations("ui");
   const params = await searchParams;
   const [builds, games] = await Promise.all([getAllBuilds(), getAllGames()]);
@@ -74,11 +54,11 @@ export default async function CatalogPage({
   const highlightGames = highlightGamesForFilters(filters);
   const fpsResolution =
     filters.resolution !== "all" ? filters.resolution : undefined;
-  const isFiltered = hasSeoFilterParams(params);
+  const isFiltered = technicalQuery(params);
   const catalogSeo = isFiltered
     ? null
     : await fetchSiteSeoByPageId("seoPcCatalogPage").catch(() => null);
-  const catalogSeoConfig = SITE_SEO_CONFIG.seoPcCatalogPage;
+  const catalogSeoConfig = siteDefaults("seoPcCatalogPage", locale === "ru");
 
   return (
     <>

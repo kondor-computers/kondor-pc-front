@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale } from "@/i18n/page";
+import { initLocale } from "@/i18n/page";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -37,10 +37,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
-  if ((await initLocale(params)) === "ru") return draftMetadata;
+  await initLocale(params);
   const { article } = await params;
   const post = await getBlogPostBySlug(article).catch(() => null);
-  if (!post) return { title: "Стаття не знайдена" };
+  if (!post) notFound();
   return buildPageMetadata({
     seo: post.seo ?? null,
     path: `/blog/${post.slug}`,

@@ -1,3 +1,4 @@
+import { seoLocale } from "@/lib/seo/locale";
 import type { Build, Faq } from "@/types/build";
 import type { CatalogProductDetail } from "@/types/catalog";
 import type { FaqSchemaItem } from "@/lib/seo/faqSchema";
@@ -83,18 +84,17 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "@id": `${siteUrl}/#website`,
+    "@id": seoLocale().url("/") + "#website",
     name: "Kondor PC",
-    url: siteUrl,
-    inLanguage: "uk-UA",
+    url: seoLocale().url("/"),
+    inLanguage: seoLocale().language,
     publisher: { "@id": `${siteUrl}/#organization` },
   };
 }
 
 export function webPageJsonLd({ path, name }: { path: string; name: string }) {
   const siteUrl = SITE_URL.replace(/\/$/, "");
-  const pathname = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
-  const url = `${siteUrl}${pathname}`;
+  const url = seoLocale().url(path);
 
   return {
     "@context": "https://schema.org",
@@ -102,9 +102,13 @@ export function webPageJsonLd({ path, name }: { path: string; name: string }) {
     "@id": `${url}#webpage`,
     name,
     url,
-    inLanguage: "uk-UA",
+    inLanguage: seoLocale().language,
     publisher: { "@id": `${siteUrl}/#organization` },
   };
+}
+
+export function collectionJsonLd(path: string, name: string) {
+  return { ...webPageJsonLd({ path, name }), "@type": "CollectionPage" };
 }
 
 export function breadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
@@ -115,7 +119,7 @@ export function breadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${SITE_URL}${item.url}`,
+      item: seoLocale().url(item.url),
     })),
   };
 }
@@ -137,10 +141,14 @@ export function catalogProductJsonLd(
   item: CatalogProductDetail,
   options?: { imageUrl?: string },
 ) {
-  const price = item.priceDiscount ?? item.price;
+  const price = typeof item.priceDiscount === "number" && item.priceDiscount < item.price
+    ? item.priceDiscount : item.price;
+  const url = seoLocale().url("/catalog/" + item.slug);
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": url + "#product",
+    url,
     name: item.name,
     ...(item.description ? { description: item.description } : {}),
     ...(options?.imageUrl ? { image: options.imageUrl } : {}),
@@ -149,7 +157,7 @@ export function catalogProductJsonLd(
     category: item.category?.name,
     offers: {
       "@type": "Offer",
-      url: `${SITE_URL}/catalog/${item.slug}`,
+      url,
       priceCurrency: "UAH",
       price: String(price),
       availability: item.outOfStock
@@ -159,8 +167,7 @@ export function catalogProductJsonLd(
           : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: {
-        "@type": "Organization",
-        name: "Kondor PC",
+        "@id": SITE_URL + "/#organization",
       },
     },
   };
@@ -182,6 +189,7 @@ export function faqPageJsonLd(items: Faq[] | FaqSchemaItem[]): object | null {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    inLanguage: seoLocale().language,
     mainEntity,
   };
 }
@@ -194,7 +202,7 @@ export function JsonLd({ data }: { data: object | object[] }) {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, "\\u003c") }}
         />
       ))}
     </>

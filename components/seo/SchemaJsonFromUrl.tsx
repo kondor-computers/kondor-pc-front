@@ -1,3 +1,4 @@
+import { seoLocale } from "@/lib/seo/locale";
 import { fetchSchemaJsonLd } from "@/lib/sanity/schemaJson";
 import { JsonLd } from "@/lib/seo";
 import type { PageSeo } from "@/types/blogPost";
@@ -39,6 +40,7 @@ export async function SchemaJsonFromUrl({
   url?: string | null;
   excludeTypes?: string[];
 }) {
+  if (seoLocale().ru) return null;
   const data = await fetchSchemaJsonLd(url);
   if (!data) return null;
   const filtered = filterSchemaJsonByType(data, excludeTypes);

@@ -1,5 +1,6 @@
+import { SiteWebPageJsonLd } from "@/components/seo/SiteWebPageJsonLd";
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { LazyMarqueeLine } from "@/components/shared/LazyMarqueeLine";
@@ -14,7 +15,7 @@ import { ContactsPanel } from "./ContactsPanel";
 import { RequisitesSection } from "./RequisitesSection";
 
 export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
+  await initLocale(localeParams);
   return metadataForSitePage("seoContactsPage");
 }
 
@@ -23,7 +24,8 @@ export default async function ContactsPage({ params: localeParams }: { params: L
   const ui = await getTranslations("ui");
   return (
     <>
-      <SitePageSchemaJson pageId="seoContactsPage" />
+      <SitePageSchemaJson pageId="seoContactsPage" excludeTypes={["WebPage"]} />
+      <SiteWebPageJsonLd pageId="seoContactsPage" />
       <section className="rounded-b-[40px] overflow-hidden">
         <div className="relative container-site pt-8 pb-[67px] lg:pt-12 lg:pb-[62px]">
           <div className="absolute -z-30 top-[170px] lg:top-[50px] right-[-64px] lg:right-[-190px] w-[322px] lg:w-[640px] h-[322px] lg:h-[640px] pointer-events-none">

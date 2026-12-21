@@ -1,3 +1,5 @@
+import { listingSeo } from "@/lib/seo/offerText";
+import { seoLocale } from "@/lib/seo/locale";
 import { cache } from "react";
 import type { Metadata } from "next";
 import type { PageSeo } from "@/types/blogPost";
@@ -5,7 +7,7 @@ import { buildPageMetadata } from "@/lib/sanity/pageSeo";
 import { webPageJsonLd } from "@/lib/seo";
 import {
   LEGAL_SEO_BY_SLUG,
-  SITE_SEO_CONFIG,
+  siteDefaults,
   type SiteSeoPageId,
 } from "@/lib/sanity/siteSeoConfig";
 import { contentClient } from "@/lib/sanity/read";
@@ -24,6 +26,9 @@ export const fetchSiteSeoByPageId = cache(
         },
       },
     );
+    if (["seoHomePage", "seoPickerPage", "seoPcCatalogPage", "seoAccessoriesPage"].includes(pageId)) {
+      return listingSeo(row?.seo);
+    }
     return row?.seo ?? null;
   },
 );
@@ -31,11 +36,13 @@ export const fetchSiteSeoByPageId = cache(
 /** Build Next.js Metadata for a configured site page (Sanity → defaults). */
 export async function metadataForSitePage(
   pageId: SiteSeoPageId,
+  exclude = pageId === "seoPickerResultPage",
 ): Promise<Metadata> {
-  const config = SITE_SEO_CONFIG[pageId];
+  const config = siteDefaults(pageId, seoLocale().ru);
   const seo = await fetchSiteSeoByPageId(pageId).catch(() => null);
   return buildPageMetadata({
     seo,
+    exclude,
     path: config.path,
     defaultTitle: config.defaultTitle,
     defaultDescription: config.defaultDescription,
@@ -44,7 +51,7 @@ export async function metadataForSitePage(
 
 /** WebPage JSON-LD for a configured site page (Sanity meta title → defaults). */
 export async function webPageSchemaForSitePage(pageId: SiteSeoPageId) {
-  const config = SITE_SEO_CONFIG[pageId];
+  const config = siteDefaults(pageId, seoLocale().ru);
   const seo = await fetchSiteSeoByPageId(pageId).catch(() => null);
   const name = seo?.metaTitle?.trim() || config.defaultTitle;
   return webPageJsonLd({ path: config.path, name });

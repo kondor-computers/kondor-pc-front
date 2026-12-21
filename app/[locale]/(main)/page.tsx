@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
@@ -44,7 +44,7 @@ import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 export const revalidate = 86400; // 24h fallback; see lib/sanity/revalidate.ts
 
 export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
+  await initLocale(localeParams);
   return metadataForSitePage("seoHomePage");
 }
 

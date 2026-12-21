@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale } from "@/i18n/page";
+import { initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LEGAL_PAGES, legalBySlug, visibleLegalParagraphs } from "@/lib/mock/legal-pages";
@@ -30,17 +30,17 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  if ((await initLocale(params)) === "ru") return draftMetadata;
+  const locale = await initLocale(params);
   const { slug } = await params;
-  const page = legalBySlug(slug);
-  if (!page) return { title: "Не знайдено" };
+  const page = legalBySlug(slug, locale);
+  if (!page) notFound();
 
   const fromSanity = await metadataForLegalSlug(slug);
   if (fromSanity) return fromSanity;
 
   return {
     title: page.title,
-    robots: { index: true, follow: true },
+    robots: { index: false, follow: false },
   };
 }
 

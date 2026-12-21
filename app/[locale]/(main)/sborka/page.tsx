@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { LazyCustomBuildForm } from "./LazyCustomBuildForm";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -11,7 +11,7 @@ import { metadataForSitePage } from "@/lib/sanity/siteSeoFetcher";
 import { JsonLd, howToAssemblyJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
+  await initLocale(localeParams);
   return metadataForSitePage("seoCustomBuildPage");
 }
 

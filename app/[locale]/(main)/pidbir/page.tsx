@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SelectionForm } from "./SelectionForm";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -13,7 +13,7 @@ import { fetchLandingPreviews } from "@/lib/sanity/landingAdapter";
 import GamePcLandingsSection from "@/components/landings/GamePcLandingsSection";
 
 export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
+  await initLocale(localeParams);
   return metadataForSitePage("seoPickerPage");
 }
 

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { draftMetadata, initLocale, type LocaleParams } from "@/i18n/page";
+import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { faqsByScope, localizedFaqs } from "@/lib/mock/faqs";
@@ -26,7 +26,7 @@ import { DeliveryBusinessSection } from "./DeliveryBusinessSection";
 import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
 
 export async function generateMetadata({ params: localeParams }: { params: LocaleParams }): Promise<Metadata> {
-  if ((await initLocale(localeParams)) === "ru") return draftMetadata;
+  await initLocale(localeParams);
   return metadataForSitePage("seoDeliveryPaymentPage");
 }
 

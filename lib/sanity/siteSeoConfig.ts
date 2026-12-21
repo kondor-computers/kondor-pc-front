@@ -56,7 +56,7 @@ export const SITE_SEO_CONFIG: Record<SiteSeoPageId, SiteSeoPageConfig> = {
     path: "/pk",
     defaultTitle: "Каталог ігрових ПК",
     defaultDescription:
-      "Каталог ігрових ПК у Києві: перевірені збірки від 20 000 до 200 000 ₴.",
+      "Готові збірки Kondor PC з цінами, характеристиками та результатами тестів FPS.",
   },
   seoAccessoriesPage: {
     path: "/catalog",
@@ -121,3 +121,26 @@ export const LEGAL_SEO_BY_SLUG: Record<string, SiteSeoPageId> = {
   "politika-konfidentsiynosti": "seoPrivacyPolicyPage",
   "pravova-informatsiya": "seoRequisitesPage",
 };
+
+const ruDefaults: Record<SiteSeoPageId, [string, string]> = {
+  seoHomePage: ["Игровые ПК на заказ", "Игровые ПК с тестами FPS, гарантией и доставкой по Украине. Подбор под твои игры и бюджет."],
+  seoPickerPage: ["Подбор игрового ПК", "Выбери игры, разрешение и бюджет, чтобы сравнить подходящие сборки Kondor PC."],
+  seoPickerResultPage: ["Результаты подбора ПК", "Игровые ПК по выбранным параметрам."],
+  seoCustomBuildPage: ["Сборка ПК на заказ", "Подбор комплектующих и сборка компьютера под твои задачи и бюджет."],
+  seoPcCatalogPage: ["Каталог игровых ПК", "Готовые сборки Kondor PC с ценами, характеристиками и результатами тестов FPS."],
+  seoAccessoriesPage: ["Игровые аксессуары", "Клавиатуры, мыши и коврики для игрового компьютера."],
+  seoDeliveryPaymentPage: ["Доставка и оплата", "Способы оплаты и доставки компьютеров и аксессуаров по Украине."],
+  seoWarrantyPage: ["Гарантия и возврат", "Условия гарантии, обслуживания и возврата товаров Kondor PC."],
+  seoContactsPage: ["Контакты Kondor PC", "Телефон, почта, адрес и способы связи с Kondor PC."],
+  seoPublicOfferPage: ["Публичная оферта", "Условия покупки, оплаты и доставки товаров в магазине Kondor PC."],
+  seoPrivacyPolicyPage: ["Политика конфиденциальности", "Условия обработки и защиты персональных данных покупателей Kondor PC."],
+  seoRequisitesPage: ["Реквизиты Kondor PC", "Правовая информация и реквизиты продавца."],
+  seoCheckoutPage: ["Оформление заказа", "Данные для оплаты и доставки заказа."],
+  seoOrderSuccessPage: ["Заказ оформлен", "Спасибо за заказ в Kondor PC."],
+};
+
+export function siteDefaults(id: SiteSeoPageId, ru: boolean): SiteSeoPageConfig {
+  if (!ru) return SITE_SEO_CONFIG[id];
+  const [defaultTitle, defaultDescription] = ruDefaults[id];
+  return { path: SITE_SEO_CONFIG[id].path, defaultTitle, defaultDescription };
+}
