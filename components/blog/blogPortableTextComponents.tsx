@@ -6,6 +6,7 @@
  * Renders Kondor PC-themed markup — typography uses font-display for h2 and
  * font-heading for h3, accent colour from brand-primary, body in muted-foreground.
  */
+import { HeadingText } from "@/components/shared/HeadingText";
 import type { PortableTextComponents } from "@portabletext/react";
 import { ContentLink } from "@/components/shared/ContentLink";
 import React from "react";
@@ -57,7 +58,7 @@ export const getBlogPortableTextComponents = (
           key={key}
           className="mt-12 mb-4 font-display text-[24px] font-bold uppercase leading-[120%] tracking-tight text-foreground lg:text-[36px]"
         >
-          {titleText}
+          <HeadingText>{titleText}</HeadingText>
         </h2>
       );
     },

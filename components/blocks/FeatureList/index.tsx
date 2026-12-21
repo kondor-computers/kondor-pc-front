@@ -43,7 +43,7 @@ export function FeatureList({
         {features.map((f, i) => (
           <article
             key={i}
-            className="clip-angular-12 border border-border bg-surface p-6 transition-colors hover:border-brand-primary/40"
+            className="clip-angular-12 border border-border bg-surface p-6 lg:px-4 xl:px-6 transition-colors hover:border-brand-primary/40"
           >
             <div className="mb-4 inline-flex size-10 items-center justify-center rounded-md bg-background ring-1 ring-inset ring-white/5">
               <FeatureIcon icon={f.icon} />

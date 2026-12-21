@@ -409,11 +409,11 @@ export default async function BuildPage({
             className="mb-8"
             titleClassName="mt-3 lg:mt-7 lg:text-[36px]"
           />
-          <div className="grid gap-4 md:grid-cols-5">
+          <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
             {ASSEMBLY_STEPS.map((s) => (
               <div
                 key={s.n}
-                className="relative overflow-hidden clip-angular-12 bg-brand-primary p-5 text-black"
+                className="relative overflow-hidden clip-angular-12 bg-brand-primary p-5 text-black [overflow-wrap:anywhere] @container"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex size-9 items-center justify-center rounded-md bg-background ring-1 ring-inset ring-white/5 text-white">
@@ -423,7 +423,7 @@ export default async function BuildPage({
                     {String(s.n).padStart(2, "0")}
                   </div>
                 </div>
-                <div className="font-heading text-[16px] font-semibold leading-[120%] uppercase">
+                <div className="font-heading text-[min(7.5cqw,16px)] font-semibold leading-[120%] uppercase">
                   {s.title}
                 </div>
                 <p className="mt-1.5 text-xs">{s.text}</p>
@@ -623,7 +623,7 @@ export default async function BuildPage({
                 subtitle={ui("compare")}
                 titleClassName="mt-3 lg:mt-7 mb-5 lg:mb-10 lg:text-[36px]"
               />
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {similarBuilds.map((s) => (
                   <BuildCardStatic
                     key={s.slug}

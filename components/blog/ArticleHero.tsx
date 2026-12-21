@@ -1,3 +1,4 @@
+import { HeadingText } from "@/components/shared/HeadingText";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
@@ -95,7 +96,7 @@ export default function ArticleHero({ article }: HeroProps) {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/55 to-black/85" />
       <div className="container-site py-20 md:py-28 lg:py-32">
         <h1 className="max-w-[980px] font-display text-[28px] font-bold uppercase leading-[110%] text-foreground md:text-[44px] lg:text-[56px]">
-          {heroTitle}
+          <HeadingText>{heroTitle}</HeadingText>
         </h1>
         {author?.name && (
           <div className="mt-5 flex items-center gap-3">

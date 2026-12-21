@@ -46,6 +46,17 @@ describe("Локализация интерфейса магазина", () => {
     expect(catalogLabel("ru", "GeForce RTX 5070")).toBe("GeForce RTX 5070");
   });
 
+  it("показывает состояние видеокарты на языке открытой корзины", () => {
+    expect(catalogLabel("uk", "RX 6700 XT 12GB б/у")).toBe("RX 6700 XT 12GB б/в");
+    expect(catalogLabel("ru", "RX 6700 XT 12GB б/в")).toBe("RX 6700 XT 12GB б/у");
+  });
+
+  it("сохраняет шаблон счётчика полноэкранной галереи", () => {
+    const slots = { value0: "{index}", value1: "{total}" };
+    expect(translator("uk")("slideNumber", slots)).toBe("{index} з {total}");
+    expect(translator("ru")("slideNumber", slots)).toBe("{index} из {total}");
+  });
+
   it("различает формы числительных", () => {
     const ui = translator("ru");
     expect([1, 2, 5, 11, 21].map(days => ui("buildDays", { days }))).toEqual([

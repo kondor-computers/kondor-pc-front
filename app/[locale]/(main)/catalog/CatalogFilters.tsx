@@ -138,8 +138,7 @@ export function CatalogFilters({
         </button>
       </div>
 
-      {filtersExpanded && (
-        <>
+      <div className={cn("space-y-6", !filtersExpanded && "hidden md:block")}>
           <div>
             <Label className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground">
               {ui("type")}
@@ -267,8 +266,7 @@ export function CatalogFilters({
               {ui("resetFilters")}
             </button>
           )}
-        </>
-      )}
+      </div>
     </aside>
   );
 }

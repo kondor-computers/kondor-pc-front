@@ -114,11 +114,12 @@ export function ProductGallery({
     );
     obs.observe(stage);
     const onKey = (e: KeyboardEvent) => {
-      if (!inView || lightboxOpen) return;
+      if (!inView || lightboxOpen || e.defaultPrevented) return;
       const t = e.target as HTMLElement | null;
       if (
         t &&
-        (t.tagName === "INPUT" ||
+        (t.closest('[role="dialog"]') ||
+          t.tagName === "INPUT" ||
           t.tagName === "TEXTAREA" ||
           t.isContentEditable)
       ) {
@@ -302,6 +303,16 @@ export function ProductGallery({
       {/* LIGHTBOX */}
       {lightbox.mounted && <Lightbox
         open={lightboxOpen}
+        labels={{
+          Close: ui("close"),
+          Previous: ui("previousPhoto"),
+          Next: ui("nextPhoto"),
+          Lightbox: ui("gallery"),
+          "Photo gallery": ui("gallery"),
+          Carousel: ui("carousel"),
+          Slide: ui("slide"),
+          "{index} of {total}": ui("slideNumber", { value0: "{index}", value1: "{total}" }),
+        }}
         close={lightbox.close}
         noScroll={{ disabled: true }}
         index={index}

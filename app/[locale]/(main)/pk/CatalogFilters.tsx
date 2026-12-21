@@ -106,7 +106,7 @@ export function CatalogFilters({
   const activeFilters = countActiveFilters(filters);
 
   return (
-    <aside className="sticky top-[calc(var(--header-h,64px)+16px)] z-10 h-fit space-y-6 rounded-lg border border-border bg-surface/95 p-5 backdrop-blur-md">
+    <aside className="md:sticky md:top-[calc(var(--header-h,64px)+16px)] z-10 h-fit space-y-6 rounded-lg border border-border bg-surface/95 p-5 backdrop-blur-md">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
           {ui("filters")}
@@ -128,8 +128,7 @@ export function CatalogFilters({
           />
         </button>
       </div>
-      {filtersExpanded && (
-        <>
+      <div className={cn("space-y-6", !filtersExpanded && "hidden md:block")}>
           <div>
             <div className="flex items-center justify-between">
               <Label
@@ -276,8 +275,7 @@ export function CatalogFilters({
               </SelectContent>
             </Select>
           </div>
-        </>
-      )}
+      </div>
     </aside>
   );
 }

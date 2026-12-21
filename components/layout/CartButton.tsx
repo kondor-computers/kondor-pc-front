@@ -12,7 +12,7 @@ import { useCartStore } from "@/lib/cartStore";
  * outside the Button's `clip-angular-xs` clip-path — otherwise the corner of
  * the badge gets sliced off.
  */
-export function CartButton() {
+export function CartButton({ onOpen }: { onOpen?: () => void }) {
   const ui = useTranslations("ui");
   const { openDrawer, items, hydrated } = useCartStore();
   const count = hydrated ? items.reduce((s, i) => s + i.quantity, 0) : 0;
@@ -27,7 +27,10 @@ export function CartButton() {
         variant="ghost"
         size="icon-sm"
         aria-label={count > 0 ? ui("cartCount", { value0: count }) : ui("cart")}
-        onClick={openDrawer}
+        onClick={() => {
+          onOpen?.();
+          openDrawer();
+        }}
         className={cn(
           "transition-transform duration-200 ease-out hover:scale-110 active:scale-95",
         )}

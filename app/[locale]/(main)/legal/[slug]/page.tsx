@@ -1,3 +1,4 @@
+import { HeadingText } from "@/components/shared/HeadingText";
 import { getTranslations } from "next-intl/server";
 import { initLocale } from "@/i18n/page";
 import type { Metadata } from "next";
@@ -92,7 +93,7 @@ export default async function LegalPage({
             {ui("legalInfo")}
           </div>
           <h1 className="font-display text-3xl font-bold md:text-4xl">
-            {page.title}
+            <HeadingText>{page.title}</HeadingText>
           </h1>
         </div>
 

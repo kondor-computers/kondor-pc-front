@@ -140,7 +140,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
         />
         <div className="container-site relative grid gap-12 py-10 md:py-16 md:grid-cols-[1.3fr_1fr] lg:items-center">
           <div>
-            <h1 className="relative md:max-w-[448px] lg:max-w-full font-display text-[44px] font-bold leading-[1.02] tracking-tight md:text-6xl lg:text-[102px]">
+            <h1 className="relative md:max-w-[448px] lg:max-w-full font-display text-[44px] font-bold leading-[1.02] tracking-tight md:text-6xl lg:text-[min(9vw,102px)]">
               {ui("heroTitle")}
               <Image
                 src="/images/home/hero/triangle.svg"

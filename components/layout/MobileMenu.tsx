@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "@/components/shared/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -58,6 +59,8 @@ export function MobileMenu({
     }
   }, [isOpen]);
 
+  const panelRef = useDialogFocus<HTMLDivElement>(isOpen);
+
   // Auto-close when route changes (link click inside menu triggers this via pathname).
   useEffect(() => {
     if (isOpen) onClose();
@@ -73,16 +76,6 @@ export function MobileMenu({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
-
-  // Body scroll lock while open
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen]);
 
   return (
     <div
@@ -103,6 +96,7 @@ export function MobileMenu({
 
       {/* Panel */}
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={ui("mobileMenu")}

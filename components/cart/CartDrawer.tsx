@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "@/components/shared/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
@@ -36,15 +37,7 @@ export function CartDrawer() {
   const total = totalUah();
   const count = items.reduce((s, i) => s + i.quantity, 0);
 
-  // Lock body scroll when drawer is open.
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen]);
+  const panelRef = useDialogFocus<HTMLElement>(isOpen);
 
   // Close on Escape.
   useEffect(() => {
@@ -72,6 +65,7 @@ export function CartDrawer() {
           />
           <motion.aside
             key="drawer"
+            ref={panelRef}
             variants={drawerVariants}
             initial="hidden"
             animate="visible"
@@ -104,56 +98,57 @@ export function CartDrawer() {
               </button>
             </header>
 
-            {/* Body */}
-            {items.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-                <div className="flex size-14 items-center justify-center rounded-full border border-border bg-surface">
-                  <ShoppingBag
-                    className="size-6 text-muted-foreground"
-                    strokeWidth={1.5}
-                  />
-                </div>
-                <div>
-                  <div className="font-display text-lg font-bold">
-                    {ui("emptyCart")}
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {ui("cartHint")}
-                  </p>
-                </div>
-                <div className="mt-2 flex flex-col gap-2">
-                  <TechButtonLink href="/pk" size="sm" onClick={closeDrawer}>
-                    {ui("gamingPcs")}
-                  </TechButtonLink>
-                  <Link
-                    href="/catalog"
-                    onClick={closeDrawer}
-                    className="text-xs uppercase tracking-wider text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                  >
-                    {ui("accessoriesArrow")}
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <ul className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
-                <AnimatePresence mode="popLayout">
-                  {items.map((item) => (
-                    <CartListItem
-                      key={lineKey({
-                        slug: item.slug,
-                        options: item.options,
-                        colorCode: item.colorCode,
-                      })}
-                      item={item}
-                      onNavigate={closeDrawer}
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              {items.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+                  <div className="flex size-14 items-center justify-center rounded-full border border-border bg-surface">
+                    <ShoppingBag
+                      className="size-6 text-muted-foreground"
+                      strokeWidth={1.5}
                     />
-                  ))}
-                </AnimatePresence>
-              </ul>
-            )}
+                  </div>
+                  <div>
+                    <div className="font-display text-lg font-bold">
+                      {ui("emptyCart")}
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {ui("cartHint")}
+                    </p>
+                  </div>
+                  <div className="mt-2 flex flex-col gap-2">
+                    <TechButtonLink href="/pk" size="sm" onClick={closeDrawer}>
+                      {ui("gamingPcs")}
+                    </TechButtonLink>
+                    <Link
+                      href="/catalog"
+                      onClick={closeDrawer}
+                      className="text-xs uppercase tracking-wider text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                      {ui("accessoriesArrow")}
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <ul className="flex-1 space-y-2 px-4 py-4">
+                  <AnimatePresence mode="popLayout">
+                    {items.map((item) => (
+                      <CartListItem
+                        key={lineKey({
+                          slug: item.slug,
+                          options: item.options,
+                          colorCode: item.colorCode,
+                        })}
+                        item={item}
+                        onNavigate={closeDrawer}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              )}
 
-            {/* Cross-sell — appears when cart contains a PC build */}
-            {items.length > 0 && <CartCrossSell />}
+              {/* Cross-sell — appears when cart contains a PC build */}
+              {items.length > 0 && <CartCrossSell />}
+            </div>
 
             {/* Footer */}
             {items.length > 0 && (

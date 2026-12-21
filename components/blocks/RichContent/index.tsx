@@ -1,3 +1,4 @@
+import { HeadingText } from "@/components/shared/HeadingText";
 import { ContentLink } from "@/components/shared/ContentLink";
 import type { ContentNode, InlineNode } from "@/lib/data/types/content";
 
@@ -38,7 +39,7 @@ export function RichContent({ nodes }: { nodes: ContentNode[] }) {
                 id={node.id}
                 className="mt-12 mb-4 font-display text-[24px] font-bold uppercase leading-[120%] tracking-tight text-foreground lg:text-[36px]"
               >
-                {node.text}
+                <HeadingText>{node.text}</HeadingText>
               </h2>
             );
           case "h3":

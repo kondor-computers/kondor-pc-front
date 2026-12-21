@@ -71,9 +71,9 @@ export function BuildCardStatic({
       <div className="pointer-events-none absolute top-[-100px] right-[-100px] size-[256px] rounded-full bg-brand-primary/25 blur-[64px]" />
 
       <div className="relative flex h-full flex-col gap-4 p-5">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="font-heading text-2xl font-bold uppercase tracking-wider">
+            <div className="font-heading [overflow-wrap:anywhere] text-2xl font-bold uppercase tracking-wider">
               {build.name}
             </div>
           </div>
@@ -98,8 +98,8 @@ export function BuildCardStatic({
             // /pk has a 260px sidebar + 32px gap at md. Allow 20% for
             // 16:10 sources covering a 4:3 frame, including card padding.
             sizes={pcGrid
-              ? "(min-width: 1280px) 310px, (min-width: 768px) calc(60vw - 260px), (min-width: 640px) 50vw, 92vw"
-              : "(min-width: 1280px) 400px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 92vw"}
+              ? "(min-width: 1280px) 310px, (min-width: 1024px) calc(60vw - 260px), (min-width: 768px) calc(120vw - 456px), (min-width: 640px) 50vw, 92vw"
+              : "(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw"}
             quality={85}
             priority={priority}
           />

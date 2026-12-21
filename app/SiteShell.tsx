@@ -14,6 +14,7 @@ const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-KWHVVR26";
 import { Suspense } from "react";
 import { LazyCartDrawer } from "@/components/cart/LazyCartDrawer";
 import { LazyScrollToTop } from "@/components/shared/LazyScrollToTop";
+import { NoScriptError } from "@/components/shared/NoScriptError";
 import { ScrollTopOnNavigate } from "@/components/shared/ScrollTopOnNavigate";
 
 const montserrat = Montserrat({
@@ -93,6 +94,7 @@ export default async function SiteShell({
       className={`${montserrat.variable} ${unbounded.variable} ${zenterSP.variable}`}
     >
       <body>
+        <NoScriptError locale={locale} />
         <NextIntlClientProvider locale={locale} messages={{ navigation, errors, ui }}>
           {!isolated && <GoogleTagManager gtmId={GTM_ID} />}
           {!isolated && <ClickIdTracker />}

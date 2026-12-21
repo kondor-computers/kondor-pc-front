@@ -1,3 +1,4 @@
+import { HeadingText } from "@/components/shared/HeadingText";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { BlogPostPreview } from "@/types/blogPost";
@@ -33,7 +34,7 @@ export default function BlogCard({ post }: BlogCardProps) {
       <div className="flex flex-1 flex-col justify-between gap-4 p-5 lg:p-6">
         <div>
           <h3 className="mb-3 font-display text-[16px] font-bold uppercase leading-[120%] tracking-tight text-foreground lg:text-[20px]">
-            {heroTitle}
+            <HeadingText>{heroTitle}</HeadingText>
           </h3>
           <p className="line-clamp-4 text-[13px] leading-[150%] text-muted-foreground lg:text-[14px]">
             {heroDescription}

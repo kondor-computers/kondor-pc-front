@@ -106,6 +106,8 @@ const russianLabels = new Map<string, string>([
 export function catalogLabel(locale: Locale, label: string): string;
 export function catalogLabel(locale: Locale, label: string | null | undefined): string | undefined;
 export function catalogLabel(locale: Locale, label: string | null | undefined) {
-  if (!label || locale === "uk") return label ?? undefined;
-  return russianLabels.get(label.trim()) ?? label;
+  if (!label) return label ?? undefined;
+  // В корзине название видеокарты сохраняется на языке добавления.
+  const text = locale === "ru" ? russianLabels.get(label.trim()) ?? label : label;
+  return text.replace(/б\/[ув](?=\s*$)/i, locale === "ru" ? "б/у" : "б/в");
 }

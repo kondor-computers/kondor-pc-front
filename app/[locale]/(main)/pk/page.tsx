@@ -88,7 +88,7 @@ export default async function CatalogPage({
 className="object-cover"
           />
         </div>
-        <div className="mb-8 flex flex-wrap md:flex-nowrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap lg:flex-nowrap items-end justify-between gap-4">
           <div className="mb-5 md:mb-0">
             <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
               {ui("catalog")}
@@ -104,7 +104,7 @@ className="object-cover"
             href="/pidbir"
             variant="white"
             size="sm"
-            className="w-full md:max-w-[411px] min-h-7.5 py-1 px-2 text-center font-heading text-[10px] lg:text-[13px] font-medium leading-none tracking-normal"
+            className="w-full lg:max-w-[411px] min-h-7.5 py-1 px-2 text-center font-heading text-[10px] lg:text-[13px] font-medium leading-none tracking-normal"
           >
             <span className="flex items-center justify-center gap-1">
               <span className="text-balance">{ui("helpChoose")}</span>
@@ -150,7 +150,7 @@ className="object-cover"
                 </div>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
                 {filtered.map((b, i) => (
                   <BuildCardStatic
                     key={b.slug}
