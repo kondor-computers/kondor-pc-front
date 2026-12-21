@@ -48,7 +48,7 @@ export function ImageTextSplit({
                 href={cta.href}
                 size="md"
                 variant="primary"
-                className="h-[44px] px-6"
+                className="min-h-[44px] max-w-full px-6 py-2 text-center text-balance leading-tight [overflow-wrap:anywhere]"
               >
                 {cta.text}
               </TechButtonLink>

@@ -1,11 +1,13 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { catalogLabel } from "@/i18n/catalogLabels";
+import { useLocale, useTranslations } from "next-intl";
 import { PriceBlock } from "@/components/shared/PriceBlock";
 import { PurchaseActions } from "@/components/shared/PurchaseActions";
 import { useProductConfigurator } from "@/components/shared/ProductConfigurator";
 
 export function BuildRepeatCta() {
+  const locale = useLocale();
   const ui = useTranslations("ui");
   const { build, resolvedPriceUah, resolvedOldPriceUah, selectedOptions } =
     useProductConfigurator();
@@ -54,8 +56,8 @@ export function BuildRepeatCta() {
                   className="flex items-center gap-2"
                 >
                   <span className="text-[color:var(--sku)]">✓</span>
-                  <span>{groupLabel}:</span>
-                  <span className="text-foreground">{option.label}</span>
+                  <span>{catalogLabel(locale, groupLabel)}:</span>
+                  <span className="text-foreground">{catalogLabel(locale, option.label)}</span>
                 </li>
               ))}
             </ul>

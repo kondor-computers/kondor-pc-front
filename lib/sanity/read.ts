@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { contentLanguage, translateSnapshot, type Preview } from "./localTranslation";
 import type { SanityClient } from "@sanity/client";
 import { isolated } from "@/lib/isolation";
 import { sanityPcClient as pc } from "@/lib/sanity-pc/client";
@@ -10,6 +11,17 @@ import { LANDING_NAV_BY_PREFIX, LANDING_PREVIEWS_BY_PREFIX } from "./landingQuer
 type Params = Record<string, unknown>;
 type Entry = { project: string; query: string; params: Params; result: unknown };
 let snapshot: Entry[] | undefined;
+let preview: Preview | undefined;
+function localResult(result: unknown) {
+  if (contentLanguage().locale !== "ru") return structuredClone(result);
+  const filename = ".local/ru-preview.json";
+  if (!preview && existsSync(filename)) {
+    const data = JSON.parse(readFileSync(filename, "utf8")) as Preview;
+    if (data.version !== 1) throw new Error("Неизвестная версия пакета переводов");
+    preview = data;
+  }
+  return preview ? translateSnapshot(result, preview) : structuredClone(result);
+}
 
 function find(project: string, query: string, params: Params) {
   snapshot ??= JSON.parse(readFileSync(".local/published.json", "utf8")) as Entry[];
@@ -23,14 +35,14 @@ function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
   const project = client.config().projectId!;
   const fetchLocal = async (query: string, params: Params = {}) => {
     const row = find(project, query, params);
-    if (row) return structuredClone(row.result);
+    if (row) return localResult(row.result);
     // Для двух отсутствующих проекций достаточно сохранённых карточек.
     if (query === ALL_BLOG_POST_SLUGS_QUERY) {
       const posts = find(project, ALL_BLOG_POSTS_QUERY, {})?.result as { slug: string }[];
       return posts.map(({ slug }) => ({ slug }));
     }
     if (query === LANDING_NAV_BY_PREFIX) {
-      const cards = find(project, LANDING_PREVIEWS_BY_PREFIX, params)?.result as
+      const cards = localResult(find(project, LANDING_PREVIEWS_BY_PREFIX, params)?.result) as
         { slug: string; title: string; expiresAt?: string }[];
       return cards.map(({ slug, title, expiresAt }) => ({ slug, label: title, expiresAt }));
     }

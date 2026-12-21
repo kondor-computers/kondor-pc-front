@@ -59,7 +59,7 @@ export function HeroSimple({
       )}
 
       <div className="container-site relative pt-8 pb-16 pt-12 lg:pb-28">
-        <div className="max-w-3xl">
+        <div className="@container max-w-3xl">
           <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
             {ui("readyPcs")}
             <span className="ml-3 inline-block size-2 rounded-full bg-brand-primary align-middle" />
@@ -67,7 +67,9 @@ export function HeroSimple({
           <h1
             className={cn(
               "font-display text-[40px] font-bold uppercase leading-[1.02] tracking-tight",
-              "md:text-6xl lg:text-[80px]",
+              "md:text-6xl lg:text-[80px] [overflow-wrap:anywhere]",
+              h1.split(/\s+/).some(word => word.length >= 9) &&
+                "text-[min(40px,8.8cqw)] md:text-[min(60px,8.8cqw)] lg:text-[min(80px,8.8cqw)]",
             )}
           >
             {h1}
@@ -83,7 +85,7 @@ export function HeroSimple({
               <TechButtonLink
                 href={cta!.href!}
                 size="lg"
-                className="h-[48px] w-full max-w-[360px]"
+                className="min-h-[48px] w-full max-w-[360px] py-2 text-center text-balance leading-tight"
               >
                 {cta!.text}
               </TechButtonLink>

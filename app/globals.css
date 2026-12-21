@@ -968,3 +968,9 @@
     transition: none !important;
   }
 }
+
+/* Длинные слова из CMS должны оставаться внутри колонки. */
+main :is(h1, h2, h3, h4) {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}

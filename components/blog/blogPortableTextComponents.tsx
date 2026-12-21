@@ -264,7 +264,7 @@ export const getBlogPortableTextComponents = (
             href={href}
             size="sm"
             variant="primary"
-            className="h-[40px] px-6 text-[13px] lg:text-[14px] !no-underline hover:!no-underline"
+            className="min-h-[40px] max-w-full px-6 py-2 text-center text-balance leading-tight [overflow-wrap:anywhere] text-[13px] lg:text-[14px] !no-underline hover:!no-underline"
             target={value.newTab ? "_blank" : undefined}
             rel={value.newTab ? "noopener noreferrer" : undefined}
           >

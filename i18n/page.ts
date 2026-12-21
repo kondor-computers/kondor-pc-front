@@ -1,3 +1,4 @@
+import { contentLanguage } from "@/lib/sanity/localTranslation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -12,6 +13,7 @@ export async function initLocale(params: LocaleParams) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale) || (locale === "ru" && !isolated)) notFound();
   setRequestLocale(locale);
+  if (isolated) contentLanguage().locale = locale;
   return locale;
 }
 
