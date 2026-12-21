@@ -124,10 +124,12 @@ className="object-cover"
             href="/pidbir"
             variant="white"
             size="sm"
-            className="w-full md:max-w-[411px] h-7.5 px-2 font-heading text-[10px] lg:text-[13px] font-medium leading-none tracking-normal"
+            className="w-full md:max-w-[411px] min-h-7.5 py-1 px-2 text-center font-heading text-[10px] lg:text-[13px] font-medium leading-none tracking-normal"
           >
-            <span>{ui("helpChoose")}</span>
-            <ArrowIcon className="inline-block size-4 mb-0.5 ml-1" />
+            <span className="flex items-center justify-center gap-1">
+              <span className="text-balance">{ui("helpChoose")}</span>
+              <ArrowIcon className="size-4 shrink-0" />
+            </span>
           </TechButtonLink>
         </div>
 

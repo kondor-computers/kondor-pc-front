@@ -252,7 +252,7 @@ export function ProductGallery({
               aria-label={ui("goTo", { value0: slide.kind === "video" ? ui("videoLower") : ui("photoLower", { value0: i + 1 }) })}
               aria-current={i === index}
               className={cn(
-                "group/thumb relative aspect-square overflow-hidden rounded-md border transition-all duration-300 ease-out",
+                "group/thumb @container relative aspect-square overflow-hidden rounded-md border transition-all duration-300 ease-out",
                 i === index
                   ? "border-foreground ring-2 ring-foreground/30"
                   : "border-border hover:border-white/25 opacity-70 hover:opacity-100",
@@ -281,7 +281,7 @@ export function ProductGallery({
                     />
                   )}
                   <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/30">
-                    <div className="flex size-8 items-center justify-center rounded-full bg-foreground/90 text-background">
+                    <div className="flex size-8 max-h-[85%] max-w-[85%] items-center justify-center rounded-full bg-foreground/90 text-background">
                       <Play
                         className="ml-0.5 size-3.5"
                         fill="currentColor"
@@ -289,7 +289,7 @@ export function ProductGallery({
                       />
                     </div>
                   </div>
-                  <div className="absolute bottom-1 left-1 z-20 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider">
+                  <div className="absolute bottom-1 left-1 z-20 hidden @[64px]:block rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider">
                     {ui("video")}
                   </div>
                 </>

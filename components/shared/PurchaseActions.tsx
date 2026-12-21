@@ -111,14 +111,14 @@ export function PurchaseActions({
         <TechButton
           size={size}
           variant="inverse"
-          className="flex-1 font-heading  h-[49px] tracking-normal"
+          className="flex-1 px-3 py-1 font-heading min-h-[49px] leading-tight tracking-normal text-balance"
           onClick={buyNow}
         >
           {ui("buyNow")}
         </TechButton>
         <TechButton
           size={size}
-          className="flex-1 font-heading h-[49px] tracking-normal"
+          className="flex-1 px-3 py-1 font-heading min-h-[49px] leading-tight tracking-normal text-balance"
           variant="muted"
           onClick={addAndStay}
         >

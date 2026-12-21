@@ -63,7 +63,7 @@ export function GameTile({
   if (imageOnly) {
     return (
       <div
-        className={cn("relative overflow-hidden rounded-md", className)}
+        className={cn("@container relative overflow-hidden rounded-md", className)}
         style={
           coverImageUrl
             ? undefined
@@ -91,11 +91,11 @@ className="object-cover transition-transform duration-500 ease-out group-hover:s
             />
           </>
         )}
-        <div className="absolute inset-x-0 bottom-0 p-3">
+        <div className="absolute inset-x-0 bottom-0 p-2 @[200px]:p-3 [overflow-wrap:anywhere]">
           <div
             className={cn(
               "font-heading font-semibold uppercase leading-[120%] tracking-wide text-white",
-              titleSize,
+              size === "md" ? "text-[clamp(11px,7cqw,16px)]" : titleSize,
             )}
           >
             {ukrName || name}

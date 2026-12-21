@@ -269,7 +269,7 @@ export default async function HomePage({ params: localeParams }: { params: Local
                 href="/pidbir"
                 size="md"
                 variant="swap"
-                className="w-full md:max-w-[209px] h-[49px]"
+                className="w-full md:max-w-[209px] px-3 min-h-[49px]"
               >
                 {ui("startPick")}
               </TechButtonLink>

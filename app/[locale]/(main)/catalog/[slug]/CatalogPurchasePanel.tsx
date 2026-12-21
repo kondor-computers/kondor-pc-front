@@ -152,7 +152,7 @@ export function CatalogPurchasePanel() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <TechButton
             size="lg"
-            className="flex-1"
+            className="flex-1 px-3 py-1 leading-tight text-balance tracking-normal"
             onClick={buyNow}
             variant={outOfStock ? "muted" : "inverse"}
             disabled={outOfStock}
@@ -163,7 +163,7 @@ export function CatalogPurchasePanel() {
             <TechButton
               size="lg"
               variant="muted"
-              className="flex-1"
+              className="flex-1 px-3 py-1 leading-tight text-balance tracking-normal"
               onClick={addToCart}
             >
               {justAdded ? (
