@@ -12,10 +12,8 @@ import type {
   ResolvedPageContext,
   Section,
 } from "@/lib/data/types";
-import {
-  contentClient,
-  contentImageUrl,
-} from "@/lib/sanity/contentClient";
+import { contentImageUrl } from "@/lib/sanity/contentClient";
+import { contentClient } from "@/lib/sanity/read";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
 import {
   LANDING_PAGE_BY_SLUG,

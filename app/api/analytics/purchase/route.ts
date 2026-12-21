@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 import { POST as postEvent } from "@/app/api/analytics/event/route";
@@ -7,6 +9,7 @@ import { POST as postEvent } from "@/app/api/analytics/event/route";
  * викликати його зі старим форматом (`orderNumber`). Перенаправляє на `/event`.
  */
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("analytics/purchase");
   const body = (await req.json().catch(() => null)) as {
     orderNumber?: string;
   } | null;

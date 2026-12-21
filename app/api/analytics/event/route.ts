@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 import { sendServerEvent } from "@/lib/analytics/server/events";
@@ -23,6 +25,7 @@ function clientIp(req: NextRequest): string | undefined {
 }
 
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("analytics/event");
   if (!isSameOrigin(req)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }

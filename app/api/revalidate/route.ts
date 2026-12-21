@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { isValidSignature, SIGNATURE_HEADER_NAME } from "@sanity/webhook";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
@@ -39,6 +41,7 @@ import {
  */
 
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("revalidate");
   const secret = process.env.SANITY_REVALIDATE_SECRET;
   if (!secret) {
     console.error("[api/revalidate] SANITY_REVALIDATE_SECRET is not set");

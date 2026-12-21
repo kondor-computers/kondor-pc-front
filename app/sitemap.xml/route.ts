@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { LEGAL_PAGES } from "@/lib/mock/legal-pages";
-import { sanityPcClient } from "@/lib/sanity-pc/client";
-import { sanityClient } from "@/lib/sanity/client";
-import { contentClient } from "@/lib/sanity/contentClient";
+import { sanityPcClient, sanityClient, contentClient } from "@/lib/sanity/read";
 
 type SitemapUrl = {
   loc: string;

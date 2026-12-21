@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 const BOT_ID = process.env.TELEGRAM_BOT_ID ?? "";
@@ -8,6 +10,7 @@ function stripHtml(input: string): string {
 }
 
 export async function POST(request: NextRequest) {
+  if (isolated) return localApi("telegram");
   try {
     const data = await request.json();
 

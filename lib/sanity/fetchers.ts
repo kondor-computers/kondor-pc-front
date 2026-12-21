@@ -1,5 +1,5 @@
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
-import { sanityClient } from "./client";
+import { sanityClient } from "@/lib/sanity/read";
 import {
   CATEGORIES_WITH_ITEM_IDS,
   ALL_ITEMS,

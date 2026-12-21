@@ -1,5 +1,5 @@
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
-import { contentClient } from "./contentClient";
+import { contentClient } from "@/lib/sanity/read";
 
 export interface PaymentRequisites {
   seller: string;

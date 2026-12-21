@@ -1,6 +1,6 @@
 import type { PromoCode } from "@/lib/promoCode/types";
 import { normalizePromoCodeInput } from "@/lib/promoCode/active";
-import { contentClient } from "@/lib/sanity/contentClient";
+import { contentClient } from "@/lib/sanity/read";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
 import { PROMO_CODE_BY_CODE } from "@/lib/sanity/promoCodeQueries";
 

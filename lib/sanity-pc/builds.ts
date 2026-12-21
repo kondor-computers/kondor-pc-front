@@ -20,7 +20,7 @@ import {
   defaultBuildImageAlt,
   GAMEPLAY_VIDEO_POSTER_FALLBACK_ALT,
 } from "@/lib/build/images";
-import { sanityPcClient } from "./client";
+import { sanityPcClient } from "@/lib/sanity/read";
 import { urlForPc } from "./image";
 
 const DEFAULT_REVIEW_CARD_IMAGE = "/images/home/reviews/review.webp";

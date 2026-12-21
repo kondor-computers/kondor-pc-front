@@ -1,3 +1,4 @@
+import { isolated } from "@/lib/isolation";
 import { readTrackingContext } from "@/lib/analytics/clickIds";
 import type { AnalyticsItem } from "@/lib/analytics/ecommerce";
 
@@ -15,7 +16,7 @@ type ServerEventParams = {
  * Помилки тут ніколи не повинні ламати оформлення замовлення.
  */
 export function sendServerEvent(params: ServerEventParams): void {
-  if (typeof window === "undefined") return;
+  if (isolated || typeof window === "undefined") return;
 
   try {
     void fetch("/api/analytics/event", {

@@ -21,7 +21,16 @@ import type { NextConfig } from "next";
 const ASSET_CACHE_SECONDS = 60 * 60 * 24 * 30;
 const ASSET_CACHE_CONTROL = `public, max-age=${ASSET_CACHE_SECONDS}, stale-while-revalidate=86400`;
 
+// Только явная рабочая сборка Vercel может обращаться к интеграциям.
+const isolated = process.env.KONDOR_LOCAL_ONLY === "true" ||
+  process.env.NODE_ENV !== "production" ||
+  process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production";
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_KONDOR_LOCAL: isolated ? "1" : "0",
+    ...(isolated ? { NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000" } : {}),
+  },
   images: {
     // Default is 60 s, so the browser re-validated every optimized image
     // (`/_next/image?url=/images/…`) a minute after loading it. The sources are
@@ -64,7 +73,19 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: [
+        headers: isolated ? [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Security-Policy", value: [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+            "style-src 'self' 'unsafe-inline'",
+            "connect-src 'self' ws://127.0.0.1:3000 ws://localhost:3000",
+            "img-src 'self' data: blob: https://cdn.sanity.io https://images.unsplash.com https://*.steamstatic.com",
+            "font-src 'self' data:", "media-src 'self' blob: https://cdn.sanity.io",
+            "form-action 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'self'",
+          ].join("; ") },
+        ] : [
           {
             key: "Link",
             value: "<https://cdn.sanity.io>; rel=preconnect; crossorigin",

@@ -1,3 +1,4 @@
+import { isolated } from "@/lib/isolation";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
 
 function isJsonLdObject(value: unknown): value is Record<string, unknown> {
@@ -8,7 +9,7 @@ function isJsonLdObject(value: unknown): value is Record<string, unknown> {
 export async function fetchSchemaJsonLd(
   url?: string | null,
 ): Promise<object | object[] | null> {
-  if (!url?.trim()) return null;
+  if (isolated || !url?.trim()) return null;
 
   try {
     const res = await fetch(url, {

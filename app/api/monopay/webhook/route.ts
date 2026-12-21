@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { createVerify } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -22,6 +24,7 @@ async function notifyTelegram(text: string) {
 }
 
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("monopay/webhook");
   try {
     const rawBody = await req.text();
     const signature = req.headers.get("x-sign");

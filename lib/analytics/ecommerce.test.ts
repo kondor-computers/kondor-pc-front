@@ -172,3 +172,5 @@ describe("ecommerce analytics", () => {
     expect(() => trackViewItem(build)).not.toThrow();
   });
 });
+
+vi.mock("@/lib/isolation", () => ({ isolated: false }));

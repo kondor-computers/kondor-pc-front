@@ -1,8 +1,11 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextResponse } from "next/server";
 
 import { searchSettlements } from "@/lib/nova-poshta/server";
 
 export async function GET(request: Request) {
+  if (isolated) return localApi("nova-poshta/settlements");
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
   const limitRaw = Number.parseInt(searchParams.get("limit") ?? "10", 10);

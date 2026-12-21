@@ -1,6 +1,6 @@
 import type { Game } from "@/types/build";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
-import { sanityPcClient } from "./client";
+import { sanityPcClient } from "@/lib/sanity/read";
 import { urlForPc } from "./image";
 
 type RawGame = {

@@ -8,7 +8,7 @@ import {
   SITE_SEO_CONFIG,
   type SiteSeoPageId,
 } from "@/lib/sanity/siteSeoConfig";
-import { contentClient } from "@/lib/sanity/contentClient";
+import { contentClient } from "@/lib/sanity/read";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
 import { SITE_SEO_BY_DOCUMENT_ID } from "@/lib/sanity/siteSeoQueries";
 

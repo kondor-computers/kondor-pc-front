@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 import { getMonopayToken } from "@/lib/monopay/server";
@@ -6,6 +8,7 @@ const MONOBANK_STATUS_URL =
   "https://api.monobank.ua/api/merchant/invoice/status";
 
 export async function GET(req: NextRequest) {
+  if (isolated) return localApi("monopay/status");
   try {
     const invoiceId = req.nextUrl.searchParams.get("invoiceId")?.trim();
     if (!invoiceId) {

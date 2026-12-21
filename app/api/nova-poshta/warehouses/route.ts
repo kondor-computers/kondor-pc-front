@@ -1,8 +1,11 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextResponse } from "next/server";
 
 import { getWarehouses } from "@/lib/nova-poshta/server";
 
 export async function GET(request: Request) {
+  if (isolated) return localApi("nova-poshta/warehouses");
   const { searchParams } = new URL(request.url);
   const cityRef = searchParams.get("cityRef")?.trim() ?? "";
 

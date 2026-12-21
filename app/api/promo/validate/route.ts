@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
@@ -14,6 +16,7 @@ type ValidateBody = {
 };
 
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("promo/validate");
   try {
     const body = (await req.json()) as ValidateBody;
     const code = normalizePromoCodeInput(body.code ?? "");

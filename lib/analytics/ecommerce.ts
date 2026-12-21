@@ -1,3 +1,4 @@
+import { isolated } from "@/lib/isolation";
 import { sendServerEvent } from "@/lib/analytics/serverEvent";
 
 export type AnalyticsItem = {
@@ -48,7 +49,7 @@ function newEventId(): string {
 }
 
 function pushEvent(event: string, payload: Record<string, unknown>): void {
-  if (typeof window === "undefined") return;
+  if (isolated || typeof window === "undefined") return;
 
   window.dataLayer = window.dataLayer ?? [];
   window.dataLayer.push({ event, ...payload });

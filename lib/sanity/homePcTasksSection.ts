@@ -1,5 +1,6 @@
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
-import { contentClient, contentImageUrl } from "./contentClient";
+import { contentImageUrl } from "./contentClient";
+import { contentClient } from "@/lib/sanity/read";
 
 export type HomePcTaskCard = {
   name: string;

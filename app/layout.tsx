@@ -1,3 +1,4 @@
+import { isolated } from "@/lib/isolation";
 import type { Metadata } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { ClickIdTracker } from "@/components/analytics/ClickIdTracker";
@@ -95,8 +96,8 @@ export default function RootLayout({
       className={`${montserrat.variable} ${unbounded.variable} ${zenterSP.variable}`}
     >
       <body>
-        <GoogleTagManager gtmId={GTM_ID} />
-        <ClickIdTracker />
+        {!isolated && <GoogleTagManager gtmId={GTM_ID} />}
+        {!isolated && <ClickIdTracker />}
         <Suspense fallback={null}>
           <ScrollTopOnNavigate />
         </Suspense>

@@ -1,8 +1,11 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createKeyCrmOrder } from "@/lib/keycrm/server";
 
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("keycrm");
   try {
     const body = await req.json();
     const data = await createKeyCrmOrder(body);

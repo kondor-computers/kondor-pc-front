@@ -5,7 +5,7 @@
 import { cache } from "react";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
 import { portableTextToContent, portableTextToPlain } from "@/lib/sanity/portableText";
-import { contentClient } from "./contentClient";
+import { contentClient } from "@/lib/sanity/read";
 import {
   ALL_BLOG_POSTS_QUERY,
   ALL_BLOG_POST_SLUGS_QUERY,

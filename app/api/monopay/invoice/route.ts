@@ -1,3 +1,5 @@
+import { isolated } from "@/lib/isolation";
+import { localApi } from "@/lib/localApi";
 import { NextRequest, NextResponse } from "next/server";
 
 import { sumMonopayBasketKop } from "@/lib/monopay/basket";
@@ -8,6 +10,7 @@ const MONOBANK_INVOICE_URL =
   "https://api.monobank.ua/api/merchant/invoice/create";
 
 export async function POST(req: NextRequest) {
+  if (isolated) return localApi("monopay/invoice");
   try {
     const token = getMonopayToken();
     const { amount, orderNumber, basketOrder, orderValueUah } =
