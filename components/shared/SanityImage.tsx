@@ -73,12 +73,21 @@ function transformUrl(
 // mirrors Next's own `deviceSizes` default, capped at 2560 since nothing on
 // this site renders wider than that.
 const FILL_WIDTHS = [420, 640, 768, 1024, 1280, 1536, 1920, 2560];
+// Only for Sanity images in explicitly sized containers. Keep large
+// candidates for wide cards, high DPR and galleries with few slides.
+const PROFILE_WIDTHS = {
+  thumbnail: [240, 320, 420, 640, 768, 1024, 1280, 1920, 2560],
+  square: [320, 420, 480, 640, 768, 960, 1120, 1280, 1536, 1920, 2560],
+  review: FILL_WIDTHS,
+  pcGrid: [320, 420, 512, 640, 768, 1024, 1280, 1536, 1920, 2560],
+};
 
 function fixedWidths(base: number): number[] {
   return Array.from(new Set([base, Math.round(base * 1.5), base * 2, base * 3]));
 }
 
 interface SanityImageProps {
+  profile?: keyof typeof PROFILE_WIDTHS;
   src: string;
   alt: string;
   /** Default 75, matches the `next/image` default. Not restricted to an allow-list — Sanity/Unsplash accept any integer 0-100 directly. */
@@ -96,6 +105,7 @@ interface SanityImageProps {
 }
 
 export function SanityImage({
+  profile,
   src,
   alt,
   quality = 75,
@@ -146,7 +156,16 @@ export function SanityImage({
   // via CSS) — the full breakpoint ladder lets the browser's srcset
   // negotiation pick the right one per viewport. No `sizes` means a truly
   // fixed pixel size (icon/avatar), where only DPR variants matter.
-  const widths = effectiveSizes ? FILL_WIDTHS : width ? fixedWidths(width) : FILL_WIDTHS;
+  const responsive =
+    profile && fill && src.startsWith("https://cdn.sanity.io/") ? profile : undefined;
+  // Native auto sizes use layout width and DPR, without a second request
+  // after hydration. Eager images and preloads must share explicit sizes.
+  const imageSizes = responsive && responsive !== "pcGrid" && !priority
+    ? `auto, ${effectiveSizes}`
+    : effectiveSizes;
+  const widths = responsive
+    ? PROFILE_WIDTHS[responsive]
+    : effectiveSizes || !width ? FILL_WIDTHS : fixedWidths(width);
   const srcSet = widths
     .map((w) => `${transformUrl(src, w, quality, aspect)} ${w}w`)
     .join(", ");
@@ -157,7 +176,7 @@ export function SanityImage({
       as: "image",
       fetchPriority: "high",
       imageSrcSet: srcSet,
-      imageSizes: effectiveSizes,
+      imageSizes,
     });
   }
 
@@ -166,7 +185,7 @@ export function SanityImage({
     <img
       src={displaySrc}
       srcSet={srcSet}
-      sizes={effectiveSizes}
+      sizes={imageSizes}
       alt={alt}
       width={fill ? undefined : width}
       height={fill ? undefined : height}

@@ -64,6 +64,8 @@ import { FaqBlock } from "@/components/shared/FaqBlock";
 import { ConfiguratorFpsTable } from "@/components/shared/ConfiguratorFpsTable";
 import { AccessoriesRailContent } from "@/components/catalog/AccessoriesRailContent";
 import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
+import { DecorImage } from "@/components/shared/DecorImage";
 import { BuildHeroLcpImage } from "./BuildHeroLcpImage";
 import { BuildHeroTitle } from "./BuildHeroTitle";
 import { LazyProductGallery } from "./LazyProductGallery";
@@ -364,7 +366,7 @@ export default async function BuildPage({
               />
             </div>
             <div className="lg:hidden absolute -z-10 left-[-932px] top-[-434px] w-[1483px] h-[1400px]">
-              <Image
+              <ViewportImage only="belowLg"
                 src="/images/pk/product/shadows-included-mob.svg"
                 alt="shadows-included-mob"
                 width="1483"
@@ -373,7 +375,7 @@ export default async function BuildPage({
               />
             </div>
             <div className="hidden lg:block absolute -z-10 lg:right-[-440px] lg:top-[-250px] w-[1981px] h-[1870px]">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/pk/product/shadows-included-desk.svg"
                 alt="shadows-included-desk"
                 width="1981"
@@ -508,7 +510,7 @@ export default async function BuildPage({
             <div className="absolute -z-40 inset-0 bg-brand-primary rounded-[40px]" />
             <div className="relative container-site pt-[233px] lg:py-[66px] pb-[122px]">
               <div className="lg:hidden absolute -z-20 top-[-125px] left-[calc(50%-460px)] w-[630px] h-[487px]">
-                <Image
+                <ViewportImage only="belowLg"
                   src="/images/home/faq/top-decor-mob.webp"
                   alt="top-decor-mob"
                   width="630"
@@ -517,7 +519,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="lg:hidden absolute -z-10 top-[-520px] left-[calc(50%-710px)] w-[1175px] h-[1153px]">
-                <Image
+                <ViewportImage only="belowLg"
                   src="/images/home/faq/top-shadows-mob.svg"
                   alt="top-shadows-mob"
                   width="1175"
@@ -526,7 +528,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="lg:hidden absolute -z-10 bottom-[-345px] left-[calc(50%-340px)] w-[748px] h-[549px]">
-                <Image
+                <DecorImage
                   src="/images/home/faq/bottom-decor-mob.webp"
                   alt="bottom-decor-mob"
                   width="748"
@@ -535,7 +537,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="lg:hidden absolute -z-20 bottom-[-265px] left-[calc(50%-467px)] w-[975px] h-[975px]">
-                <Image
+                <ViewportImage only="belowLg"
                   src="/images/home/faq/bottom-shadows-mob.svg"
                   alt="bottom-shadows-mob"
                   width="975"
@@ -544,7 +546,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="hidden lg:block absolute -z-20 top-[22px] left-[calc(50%-1440px)] w-[1231px] h-[767px]">
-                <Image
+                <DecorImage
                   src="/images/home/faq/left-decor-desk.webp"
                   alt="left-decor-desk"
                   width="1231"
@@ -553,7 +555,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="hidden lg:block absolute -z-20 top-[-69px] right-[calc(50%-1000px)] w-[1160px] h-[852px]">
-                <Image
+                <ViewportImage only="fromLg"
                   src="/images/home/faq/right-decor-desk.webp"
                   alt="right-decor-desk"
                   width="1160"
@@ -562,7 +564,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="hidden lg:block absolute -z-10 top-[0px] left-[calc(50%-502px)] w-[1004px] h-[695px]">
-                <Image
+                <ViewportImage only="fromLg"
                   src="/images/home/faq/center-shadows-desk.svg"
                   alt="center-decor-desk"
                   width="1004"
@@ -571,7 +573,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="hidden lg:block absolute -z-10 top-[-453px] left-[calc(50%-1480px)] w-[1056px] h-[1021px]">
-                <Image
+                <ViewportImage only="fromLg"
                   src="/images/home/faq/top-left-shadows-desk.svg"
                   alt="top-left-shadows-desk"
                   width="1056"
@@ -580,7 +582,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="hidden lg:block absolute -z-10 bottom-[-462px] left-[calc(50%-1377px)] w-[975px] h-[975px]">
-                <Image
+                <ViewportImage only="fromLg"
                   src="/images/home/faq/bottom-left-shadows-desk.svg"
                   alt="bottom-left-shadows-desk"
                   width="975"
@@ -589,7 +591,7 @@ export default async function BuildPage({
                 />
               </div>
               <div className="hidden lg:block absolute -z-10 bottom-[-404px] right-[calc(50%-1277px)] w-[735px] h-[735px]">
-                <Image
+                <ViewportImage only="fromLg"
                   src="/images/home/faq/bottom-right-shadows-desk.svg"
                   alt="bottom-right-shadows-desk"
                   width="735"

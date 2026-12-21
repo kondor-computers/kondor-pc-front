@@ -27,6 +27,7 @@ export function ReviewCard({
           src={review.image.url}
           alt={resolveImageAlt(review.image, review.authorName)}
           fill
+          profile="review"
           className="object-cover"
         />
       </div>

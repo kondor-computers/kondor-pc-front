@@ -165,6 +165,7 @@ className="object-cover"
                   <BuildCardStatic
                     key={b.slug}
                     build={b}
+                    pcGrid
                     variant="full"
                     gameLabels={gameLabels}
                     gameShortLabels={gameShortLabels}

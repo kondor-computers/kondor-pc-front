@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { LazyMarqueeLine } from "@/components/shared/LazyMarqueeLine";
 import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
 import { Reveal } from "@/components/shared/Reveal";
 import { DeferredSitePageSchema } from "@/components/seo/DeferredSitePageSchema";
 import { SiteWebPageJsonLd } from "@/components/seo/SiteWebPageJsonLd";
@@ -163,7 +164,7 @@ export default function DeliveryPaymentPage() {
             />
           </div>
           <div className="hidden lg:block absolute -z-10 bottom-[-276px] right-[-675px] w-[735px] h-[735px] pointer-events-none">
-            <Image
+            <ViewportImage only="fromLg"
               src="/images/garantiya/steps-right-shadow-desk.svg"
               alt=""
               width={735}
@@ -182,7 +183,7 @@ export default function DeliveryPaymentPage() {
             />
           </div>
           <div className="lg:hidden absolute -z-40 bottom-[-348px] left-[-221px] lg:bottom-[-658px] lg:left-[-771px] w-[836px] h-[811px] pointer-events-none">
-            <Image
+            <ViewportImage only="belowLg"
               src="/images/delivery/hero-shadows-mob.svg"
               alt=""
               width={836}

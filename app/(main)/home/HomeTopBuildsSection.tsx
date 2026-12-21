@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { BuildCardStatic } from "@/components/shared/BuildCardStatic";
 import { Reveal } from "@/components/shared/Reveal";
@@ -21,7 +22,7 @@ export async function HomeTopBuildsSection({
   return (
     <section className="relative container-site py-[92px] lg:pt-[154px] lg:pb-[90px]">
       <div className="hidden lg:block absolute -z-40 top-[-96px] left-[-43px] w-[2245px] h-[2316px]">
-        <Image
+        <ViewportImage only="fromLg"
           src="/images/home/top-rated/shadow-desk.svg"
           alt=""
           width={2245}
@@ -31,7 +32,7 @@ export async function HomeTopBuildsSection({
         />
       </div>
       <div className="block lg:hidden absolute -z-40 top-[-20px] left-[-43px] w-[878px] h-[906px]">
-        <Image
+        <ViewportImage only="belowLg"
           src="/images/home/top-rated/shadow-mob.svg"
           alt=""
           width={878}

@@ -258,6 +258,7 @@ export function CatalogCard({
               src={heroUrl}
               alt={displayImage?.alt || activeVariant.name}
               fill
+              profile="square"
               sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw"
               quality={85}
               className="object-cover transition-transform duration-500 ease-out"

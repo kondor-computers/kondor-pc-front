@@ -10,6 +10,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
 import { Reveal } from "@/components/shared/Reveal";
 import { LazyMarqueeLine } from "@/components/shared/LazyMarqueeLine";
 import { SitePageSchemaJson } from "@/components/seo/SitePageSchemaJson";
@@ -206,7 +207,7 @@ fetchPriority="low"
             />
           </div>
           <div className="hidden lg:block absolute -z-10 bottom-[-276px] right-[-675px] w-[735px] h-[735px] pointer-events-none">
-            <Image
+            <ViewportImage only="fromLg"
               src="/images/garantiya/steps-right-shadow-desk.svg"
               alt=""
               width={735}
@@ -331,7 +332,7 @@ fetchPriority="low"
         <section>
           <div className="container-prose pt-[233px] lg:pt-20 text-center">
             <div className="lg:hidden absolute -z-20 top-[-125px] left-[calc(50%-460px)] w-[630px] h-[487px] pointer-events-none">
-              <Image
+              <ViewportImage only="belowLg"
                 src="/images/home/faq/top-decor-mob.webp"
                 alt=""
                 width={630}
@@ -341,7 +342,7 @@ fetchPriority="low"
               />
             </div>
             <div className="lg:hidden absolute -z-10 top-[-520px] left-[calc(50%-710px)] w-[1175px] h-[1153px] pointer-events-none">
-              <Image
+              <ViewportImage only="belowLg"
                 src="/images/home/faq/top-shadows-mob.svg"
                 alt=""
                 width={1175}
@@ -350,7 +351,7 @@ fetchPriority="low"
               />
             </div>
             <div className="lg:hidden absolute -z-10 bottom-[-345px] left-[calc(50%-340px)] w-[748px] h-[549px] pointer-events-none">
-              <Image
+              <ViewportImage only="belowLg"
                 src="/images/home/faq/bottom-decor-mob.webp"
                 alt=""
                 width={748}
@@ -360,7 +361,7 @@ fetchPriority="low"
               />
             </div>
             <div className="lg:hidden absolute -z-20 bottom-[-265px] left-[calc(50%-467px)] w-[975px] h-[975px] pointer-events-none">
-              <Image
+              <ViewportImage only="belowLg"
                 src="/images/home/faq/bottom-shadows-mob.svg"
                 alt=""
                 width={975}
@@ -369,7 +370,7 @@ fetchPriority="low"
               />
             </div>
             <div className="hidden lg:block absolute -z-20 top-[22px] left-[calc(50%-1440px)] w-[1231px] h-[767px] pointer-events-none">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/home/faq/left-decor-desk.webp"
                 alt=""
                 width={1231}
@@ -379,7 +380,7 @@ fetchPriority="low"
               />
             </div>
             <div className="hidden lg:block absolute -z-20 top-[-69px] right-[calc(50%-1000px)] w-[1160px] h-[852px] pointer-events-none">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/home/faq/right-decor-desk.webp"
                 alt=""
                 width={1160}
@@ -389,7 +390,7 @@ fetchPriority="low"
               />
             </div>
             <div className="hidden lg:block absolute -z-10 top-[0px] left-[calc(50%-502px)] w-[1004px] h-[695px] pointer-events-none">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/home/faq/center-shadows-desk.svg"
                 alt=""
                 width={1004}
@@ -398,7 +399,7 @@ fetchPriority="low"
               />
             </div>
             <div className="hidden lg:block absolute -z-10 top-[-453px] left-[calc(50%-1480px)] w-[1056px] h-[1021px] pointer-events-none">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/home/faq/top-left-shadows-desk.svg"
                 alt=""
                 width={1056}
@@ -407,7 +408,7 @@ fetchPriority="low"
               />
             </div>
             <div className="hidden lg:block absolute -z-10 bottom-[-462px] left-[calc(50%-1377px)] w-[975px] h-[975px] pointer-events-none">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/home/faq/bottom-left-shadows-desk.svg"
                 alt=""
                 width={975}
@@ -416,7 +417,7 @@ fetchPriority="low"
               />
             </div>
             <div className="hidden lg:block absolute -z-10 bottom-[-404px] right-[calc(50%-1277px)] w-[735px] h-[735px] pointer-events-none">
-              <Image
+              <ViewportImage only="fromLg"
                 src="/images/home/faq/bottom-right-shadows-desk.svg"
                 alt=""
                 width={735}

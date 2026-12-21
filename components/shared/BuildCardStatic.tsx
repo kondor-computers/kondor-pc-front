@@ -39,6 +39,7 @@ export function BuildCardStatic({
   fpsResolution,
   badge,
   priority = false,
+  pcGrid = false,
   className,
 }: {
   build: Build;
@@ -50,6 +51,7 @@ export function BuildCardStatic({
   fpsResolution?: Resolution;
   badge?: string;
   priority?: boolean;
+  pcGrid?: boolean;
   className?: string;
 }) {
   const statusLabel =
@@ -100,7 +102,12 @@ export function BuildCardStatic({
           <CardImageCarousel
             images={galleryImages}
             defaultAlt={defaultAlt}
-            sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 92vw"
+            pcGrid={pcGrid}
+            // /pk has a 260px sidebar + 32px gap at md. Allow 20% for
+            // 16:10 sources covering a 4:3 frame, including card padding.
+            sizes={pcGrid
+              ? "(min-width: 1280px) 310px, (min-width: 768px) calc(60vw - 260px), (min-width: 640px) 50vw, 92vw"
+              : "(min-width: 1280px) 400px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 92vw"}
             quality={85}
             priority={priority}
           />

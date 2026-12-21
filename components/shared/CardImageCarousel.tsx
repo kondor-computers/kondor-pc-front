@@ -22,6 +22,7 @@ export function CardImageCarousel({
   sizes,
   quality,
   priority = false,
+  pcGrid = false,
 }: {
   images: BuildImage[];
   defaultAlt: string;
@@ -29,6 +30,7 @@ export function CardImageCarousel({
   quality?: number;
   /** Preload the first frame — use for above-the-fold cards. */
   priority?: boolean;
+  pcGrid?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
@@ -56,6 +58,7 @@ export function CardImageCarousel({
             src={image.url}
             alt={visible ? resolveImageAlt(image, defaultAlt) : ""}
             fill
+            profile={pcGrid ? "pcGrid" : undefined}
             sizes={sizes}
             quality={quality}
             priority={priority && i === 0}

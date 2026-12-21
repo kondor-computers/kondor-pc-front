@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { LazyMarqueeLine } from "@/components/shared/LazyMarqueeLine";
 import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
 import { Reveal } from "@/components/shared/Reveal";
 import { SitePageSchemaJson } from "@/components/seo/SitePageSchemaJson";
 import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
@@ -42,7 +43,7 @@ export default function ContactsPage() {
             />
           </div>
           <div className="hidden lg:block absolute -z-10 bottom-[-276px] right-[-675px] w-[735px] h-[735px] pointer-events-none">
-            <Image
+            <ViewportImage only="fromLg"
               src="/images/garantiya/steps-right-shadow-desk.svg"
               alt=""
               width={735}

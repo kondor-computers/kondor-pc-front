@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { Expand } from "lucide-react";
-import { lockBodyScroll } from "@/lib/bodyScrollLock";
+import { useGalleryLightbox } from "@/components/shared/useGalleryLightbox";
 import { SanityImage } from "@/components/shared/SanityImage";
 import { cn } from "@/lib/utils";
 import { useCatalogDetail } from "./CatalogDetailProvider";
@@ -25,20 +25,15 @@ export function CatalogGalleryOverlay() {
     badgeAccent,
   } = useCatalogDetail();
 
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightbox = useGalleryLightbox(photoIdx, setPhotoIdx);
   const photos = photoUrls.filter((u): u is NonNullable<typeof u> => u !== null);
   const hasMany = photos.length > 1;
   const deferStageMedia = variantIdx === 0 && photoIdx === 0;
 
   useEffect(() => {
-    if (!lightboxOpen) return;
+    if (!lightbox.open) return;
     void import("yet-another-react-lightbox/styles.css");
-  }, [lightboxOpen]);
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    return lockBodyScroll();
-  }, [lightboxOpen]);
+  }, [lightbox.open]);
 
   if (!activePhoto) return null;
 
@@ -77,7 +72,7 @@ export function CatalogGalleryOverlay() {
             <>
               <button
                 type="button"
-                onClick={() => setLightboxOpen(true)}
+                onClick={lightbox.show}
                 aria-label="Відкрити на весь екран"
                 className="absolute inset-0 z-[5] cursor-zoom-in"
               />
@@ -130,6 +125,7 @@ export function CatalogGalleryOverlay() {
                   src={u.thumb}
                   alt=""
                   fill
+                  profile="thumbnail"
                   sizes="120px"
                   className="object-cover"
                 />
@@ -139,22 +135,22 @@ export function CatalogGalleryOverlay() {
         </div>
       )}
 
-      <Lightbox
-        open={lightboxOpen}
-        close={() => setLightboxOpen(false)}
+      {lightbox.mounted && <Lightbox
+        open={lightbox.open}
+        close={lightbox.close}
         noScroll={{ disabled: true }}
         index={photoIdx}
         on={{
-          view: ({ index: i }) => setPhotoIdx(i),
+          view: lightbox.view,
         }}
         slides={photos.map((u) => ({ src: u.full, alt: u.alt }))}
         animation={{ fade: 250, swipe: 200 }}
-        carousel={{ finite: false }}
+        carousel={{ finite: false, preload: 1 }}
         controller={{ closeOnBackdropClick: true }}
         styles={{
           container: { backgroundColor: "rgba(4, 6, 10, 0.94)" },
         }}
-      />
+      />}
     </div>
   );
 }

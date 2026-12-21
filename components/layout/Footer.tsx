@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
 import ArrowIcon from "@/components/icons/ArrowIcon";
-import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
 import TagIcon from "../icons/TagIcon";
 import { buildNavColumns, type NavEntry } from "@/components/layout/nav";
 import {
@@ -159,7 +159,7 @@ export async function Footer({ navItems }: { navItems: NavEntry[] }) {
             CODE-SITE.ART <TagIcon className="mb-1" />
           </a>
         </div>
-        <Image
+        <ViewportImage only="fromMd"
           src="/images/footer/decor-desk.svg"
           alt="Footer background"
           width="416"
@@ -167,7 +167,7 @@ export async function Footer({ navItems }: { navItems: NavEntry[] }) {
           className="hidden md:block md:right-[10px] lg:right-[160px] absolute bottom-[-20px] pointer-events-none"
         />
       </div>
-      <Image
+      <ViewportImage only="belowMd"
         src="/images/footer/decor-mob.svg"
         alt="Footer background"
         width="226"

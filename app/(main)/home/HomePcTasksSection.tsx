@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { ViewportImage } from "@/components/shared/ViewportImage";
+import { DecorImage } from "@/components/shared/DecorImage";
 import Link from "next/link";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Reveal } from "@/components/shared/Reveal";
@@ -13,7 +14,7 @@ export async function HomePcTasksSection() {
   return (
     <section className="relative overflow-hidden rounded-[15px] bg-surface/30 lg:rounded-[40px]">
       <div className="lg:hidden absolute -z-10 bottom-[-20px] left-[-200px] h-[347px] w-[618px]">
-        <Image
+        <DecorImage
           src="/images/home/use-cases/bottom-shadows-mob.webp"
           alt=""
           width={618}
@@ -24,7 +25,7 @@ export async function HomePcTasksSection() {
       </div>
 
       <div className="lg:hidden absolute -z-10 bottom-[-80px] right-[-260px] h-[436px] w-[686px]">
-        <Image
+        <ViewportImage only="belowLg"
           src="/images/home/use-cases/bottom-decor-mob.webp"
           alt=""
           width={686}
@@ -38,7 +39,7 @@ export async function HomePcTasksSection() {
 
       <div className="relative container-site pb-20 pt-[200px] lg:max-w-[825px] lg:pb-[109px] lg:pt-[213px]">
         <div className="hidden lg:block absolute -z-10 bottom-[-600px] left-[-1130px] h-[1253px] w-[1631px]">
-          <Image
+          <DecorImage
             src="/images/home/use-cases/bottom-shadows-desk.webp"
             alt=""
             width={1631}
@@ -48,7 +49,7 @@ export async function HomePcTasksSection() {
           />
         </div>
         <div className="lg:hidden absolute -z-10 left-[calc(50%-180px)] top-[50px] h-[450px] w-[360px]">
-          <Image
+          <ViewportImage only="belowLg"
             src="/images/home/use-cases/top-image-mob.webp"
             alt=""
             width={360}
@@ -58,7 +59,7 @@ export async function HomePcTasksSection() {
           />
         </div>
         <div className="hidden lg:block absolute -z-20 left-[calc(50%-840px)] top-[30px] h-[916px] w-[890px]">
-          <Image
+          <ViewportImage only="fromLg"
             src="/images/home/use-cases/top-left-image-desk.webp"
             alt=""
             width={890}
@@ -68,7 +69,7 @@ export async function HomePcTasksSection() {
           />
         </div>
         <div className="hidden lg:block absolute -z-10 right-[calc(50%-960px)] top-[-20px] h-[803px] w-[1430px]">
-          <Image
+          <ViewportImage only="fromLg"
             src="/images/home/use-cases/top-right-image-desk.webp"
             alt=""
             width={1430}
@@ -79,7 +80,7 @@ export async function HomePcTasksSection() {
         </div>
 
         <div className="hidden lg:block absolute -z-20 bottom-[-624px] right-[calc(50%-1260px)] h-[1500px] w-[1607px]">
-          <Image
+          <DecorImage
             src="/images/home/use-cases/bottom-right-shadows-desk.webp"
             alt=""
             width={1607}

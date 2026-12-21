@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SelectionForm } from "./SelectionForm";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { getAllGames } from "@/lib/sanity-pc/games";
-import Image from "next/image";
+import { PickerDecor } from "./PickerDecor";
 import { SitePageSchemaJson } from "@/components/seo/SitePageSchemaJson";
 import { SiteWebPageJsonLd } from "@/components/seo/SiteWebPageJsonLd";
 import { SitePageSeoContent } from "@/components/seo/SitePageSeoContent";
@@ -29,43 +29,16 @@ export default async function PidbirPage() {
         <section className="relative py-[150px] lg:pb-30 mb-15 lg:mb-25 rounded-b-[40px] overflow-hidden">
           <div className="relative container-site">
             <div className="lg:hidden absolute -z-20 top-[-150px] left-[-360px] w-[873px] h-[755px] pointer-events-none">
-              <Image
-                src="/images/pidbir/decor-mob.webp"
-                alt=""
-                width={873}
-                height={755}
-fetchPriority="low"
-                className="object-cover"
-              />
+              <PickerDecor file="decor-mob.webp" width={873} height={755} />
             </div>
             <div className="hidden lg:block -z-10 absolute bottom-[-1143px] left-[-837px] xl:left-[-787px] w-[3375px] h-[1887px] pointer-events-none">
-              <Image
-                src="/images/pidbir/shadows-desk.svg"
-                alt=""
-                width={3375}
-                height={1887}
-className="object-cover"
-              />
+              <PickerDecor file="shadows-desk.svg" width={3375} height={1887} />
             </div>
             <div className="hidden lg:block absolute -z-20 top-[-160px] left-[-277px] w-[890px] h-[916px] pointer-events-none">
-              <Image
-                src="/images/pidbir/decor-left-desk.webp"
-                alt=""
-                width={890}
-                height={916}
-fetchPriority="low"
-                className="object-cover"
-              />
+              <PickerDecor file="decor-left-desk.webp" width={890} height={916} />
             </div>
             <div className="hidden lg:block absolute -z-20 top-[-160px] right-[-327px] w-[871px] h-[640px] pointer-events-none">
-              <Image
-                src="/images/pidbir/decor-right-desk.webp"
-                alt=""
-                width={871}
-                height={640}
-fetchPriority="low"
-                className="object-cover"
-              />
+              <PickerDecor file="decor-right-desk.webp" width={871} height={640} />
             </div>
             <SectionHeader
               kicker="Підбір · 30 секунд"

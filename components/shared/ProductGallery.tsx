@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChassisArt } from "@/components/brand/ChassisArt";
 import type { BuildImage } from "@/types/build";
 import { ASSEMBLY_VIDEO_POSTER_FALLBACK_ALT, resolveImageAlt } from "@/lib/build/images";
-import { lockBodyScroll } from "@/lib/bodyScrollLock";
+import { useGalleryLightbox } from "./useGalleryLightbox";
 import { SanityImage } from "@/components/shared/SanityImage";
 import { cn } from "@/lib/utils";
 
@@ -84,12 +84,8 @@ export function ProductGallery({
   }, [images, videoUrl, videoPoster, defaultAlt]);
 
   const [index, setIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    return lockBodyScroll();
-  }, [lightboxOpen]);
+  const lightbox = useGalleryLightbox(index, setIndex);
+  const lightboxOpen = lightbox.open;
   const stageRef = useRef<HTMLDivElement>(null);
   const hasMany = slides.length > 1;
   const current = slides[index];
@@ -185,7 +181,7 @@ export function ProductGallery({
             key="video-stage"
             slide={current}
             visible
-            onOpen={() => setLightboxOpen(true)}
+            onOpen={lightbox.show}
           />
         ) : null}
 
@@ -193,7 +189,7 @@ export function ProductGallery({
         {current?.kind === "image" && (
           <button
             type="button"
-            onClick={() => setLightboxOpen(true)}
+            onClick={lightbox.show}
             aria-label="Відкрити на весь екран"
             className="absolute inset-0 z-[15]"
           />
@@ -265,6 +261,7 @@ export function ProductGallery({
                   src={slide.src}
                   alt=""
                   fill
+                  profile="thumbnail"
                   sizes="150px"
                   className="object-cover"
                 />
@@ -276,6 +273,7 @@ export function ProductGallery({
                       src={slide.poster}
                       alt=""
                       fill
+                      profile="thumbnail"
                       sizes="150px"
                       className="relative z-10 object-cover"
                     />
@@ -300,13 +298,13 @@ export function ProductGallery({
       )}
 
       {/* LIGHTBOX */}
-      <Lightbox
+      {lightbox.mounted && <Lightbox
         open={lightboxOpen}
-        close={() => setLightboxOpen(false)}
+        close={lightbox.close}
         noScroll={{ disabled: true }}
         index={index}
         on={{
-          view: ({ index: i }) => setIndex(i),
+          view: lightbox.view,
         }}
         slides={slides.map((slide) =>
           slide.kind === "image"
@@ -324,10 +322,11 @@ export function ProductGallery({
               },
         )}
         render={{
-          slide: ({ slide }) => {
+          slide: ({ slide, offset }) => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const s = slide as any;
             if (s.type !== "video") return undefined;
+            if (offset !== 0) return null;
             if (s.isYouTube && s.youTubeId) {
               return (
                 <div className="relative aspect-video w-full max-w-5xl">
@@ -354,12 +353,12 @@ export function ProductGallery({
           },
         }}
         animation={{ fade: 300, swipe: 200 }}
-        carousel={{ finite: false }}
+        carousel={{ finite: false, preload: 1 }}
         controller={{ closeOnBackdropClick: true }}
         styles={{
           container: { backgroundColor: "rgba(4, 6, 10, 0.92)" },
         }}
-      />
+      />}
     </div>
   );
 }

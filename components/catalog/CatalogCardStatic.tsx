@@ -66,7 +66,8 @@ export function CatalogCardStatic({
             src={heroUrl}
             alt={heroImage?.alt || variant.name}
             fill
-            sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 90vw"
+            profile="square"
+            sizes="(min-width: 1280px) 320px, (min-width: 640px) 50vw, calc(100vw - 32px)"
             priority={priority}
 className="object-cover"
           />
