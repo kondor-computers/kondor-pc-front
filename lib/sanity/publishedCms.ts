@@ -1,6 +1,6 @@
 import type { SanityClient } from "@sanity/client";
 import { createCmsReader } from "./cmsReader";
-import { devices, pc, str, type Approvals, type Data } from "./cmsFields";
+import { devices, inspect, pc, str, type Approvals, type Data } from "./cmsFields";
 import { devicesQuery, pcQueries } from "./cmsQueries";
 import { priceRenderer } from "./localCommerce";
 import { SANITY_REVALIDATE_SECONDS } from "./revalidate";
@@ -28,8 +28,20 @@ function validate(docs: Data[], allowed: typeof pc) {
   }
 }
 
-// Клиенты передаются явно. Этот слой не читает файлы, не одобряет переводы и не пишет в CMS.
-export async function publishedCms(shop: Source, accessories: Source, approvals: Approvals) {
+// Для Devices решение о выпуске пары принимает их CMS. Допуск действует
+// только в рамках текущего ответа published. В обе CMS ничего не записываем.
+function publishedDevicePairs(items: Data[]): Approvals {
+  const pairs: Approvals = Object.create(null);
+  for (const item of items) {
+    const { missing, sourceHash, translationHash } = inspect(item);
+    if (!missing.length) {
+      pairs[str(item._id)] = { status: "approved", sourceHash, translationHash };
+    }
+  }
+  return pairs;
+}
+
+export async function publishedCms(shop: Source, accessories: Source, devicePolicy: Approvals | "published") {
   const [groups, items, prices] = await Promise.all([
     Promise.all(pcQueries.map(query => shop.fetch<Data[]>(query, {}, options(
       "sanity:pc:builds", "sanity:pc:games", "landings:all", "blog:posts",
@@ -42,6 +54,7 @@ export async function publishedCms(shop: Source, accessories: Source, approvals:
   validate(items, devices);
   const docs = [...main, ...items];
   if (new Set(docs.map(d => d._id)).size !== docs.length) throw Error("Повтор ID между CMS");
+  const approvals = devicePolicy === "published" ? publishedDevicePairs(items) : devicePolicy;
   // Как в ALL_ITEMS, баннеры главной Devices не являются карточками магазина.
   return createCmsReader(docs.filter(d => d._type !== "item" || d.showonmain !== true),
     approvals, priceRenderer(prices));

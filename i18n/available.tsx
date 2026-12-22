@@ -10,5 +10,11 @@ export function TranslationProvider({ paths, children }: { paths: string[] | nul
 }
 
 export function useTranslationAvailable(path: string) {
-  return translationAvailable(useContext(AvailableTranslations), path);
+  const available = useTranslationLookup();
+  return available(path);
+}
+
+export function useTranslationLookup() {
+  const paths = useContext(AvailableTranslations);
+  return (path: string) => translationAvailable(paths, path);
 }

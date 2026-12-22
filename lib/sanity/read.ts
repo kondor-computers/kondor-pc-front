@@ -7,7 +7,6 @@ import { contentLanguage, translateSnapshot, type Preview } from "./localTransla
 import type { FilteredResponseQueryOptions, SanityClient } from "@sanity/client";
 import { isolated, localEditor, publishedRu } from "@/lib/isolation";
 import { publishedCms } from "./publishedCms";
-import devicesCandidate from "./devicesCandidate.json";
 import { sanityPcClient as pc } from "@/lib/sanity-pc/client";
 import { sanityClient as devices } from "./client";
 import { contentClient as content } from "./contentClient";
@@ -19,13 +18,10 @@ import { str, type Approvals, type Data } from "./cmsFields";
 import { SITE_SEO_BY_DOCUMENT_ID } from "./siteSeoQueries";
 import { SITE_SEO_CONFIG } from "./siteSeoConfig";
 
-// Только серверные отпечатки утверждённых полей Devices. Без допуска карточки RU закрыты.
-const deviceApprovals: Approvals = process.env.KONDOR_ACCEPT_DEVICES_49 === "1"
-  ? Object.fromEntries(Object.entries(devicesCandidate).map(([id, hashes]) =>
-    [id, { ...hashes, status: "approved" }]))
-  : {};
+// Только при явном включении используем актуальные пары из CMS Devices.
+const devicePolicy = process.env.KONDOR_ACCEPT_DEVICES_49 === "1" ? "published" as const : {};
 const requestCms = cache((): { reader?: ReturnType<typeof createCmsReader> } => ({}));
-const loadPublished = cache(() => publishedCms(pc, devices, deviceApprovals));
+const loadPublished = cache(() => publishedCms(pc, devices, devicePolicy));
 export async function preparePublishedCms() {
   if (!publishedRu) return;
   const cms = await loadPublished();

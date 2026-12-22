@@ -1,6 +1,8 @@
 "use client";
 
 import { catalogLabel } from "@/i18n/catalogLabels";
+import { useDeviceLabels } from "@/lib/sanity/DeviceLabels";
+import { useTranslationLookup } from "@/i18n/available";
 import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -25,6 +27,8 @@ import type { CatalogProductListItem } from "@/types/catalog";
  */
 export function CartCrossSell() {
   const locale = useLocale();
+  const deviceLabels = useDeviceLabels();
+  const available = useTranslationLookup();
   const ui = useTranslations("ui");
   const items = useCartStore((s) => s.items);
   const add = useCartStore((s) => s.add);
@@ -56,7 +60,8 @@ export function CartCrossSell() {
   // Show top 3 that aren't already in the cart, preferring discounted items.
   // Out-of-stock items are never suggested — the row only has a "+" button.
   const suggestions = addons
-    .filter((a) => !a.outOfStock && !accessorySlugsInCart.has(a.slug))
+    .filter((a) => !a.outOfStock && !accessorySlugsInCart.has(a.slug) &&
+      (locale !== "ru" || available(`/catalog/${a.slug}`)))
     .sort((a, b) => {
       const aDisc =
         typeof a.priceDiscount === "number" && a.priceDiscount < a.price
@@ -87,6 +92,7 @@ export function CartCrossSell() {
       </div>
       <ul className="space-y-2">
         {suggestions.map((item) => {
+          const { name } = deviceLabels({ itemType: "accessory", slug: item.slug, name: item.name });
           const hasDiscount =
             typeof item.priceDiscount === "number" &&
             item.priceDiscount < item.price;
@@ -106,7 +112,7 @@ export function CartCrossSell() {
             >
               <Link
                 href={`/catalog/${item.slug}`}
-                aria-label={catalogLabel(locale, item.name) ?? undefined}
+                aria-label={catalogLabel(locale, name) ?? undefined}
                 className="relative block size-12 shrink-0 overflow-hidden rounded-sm"
               >
                 {thumb && (
@@ -124,7 +130,7 @@ export function CartCrossSell() {
                   href={`/catalog/${item.slug}`}
                   className="line-clamp-1 block text-xs font-semibold uppercase tracking-wide hover:opacity-80"
                 >
-                  {catalogLabel(locale, item.name)}
+                  {catalogLabel(locale, name)}
                 </Link>
                 <div className="tabular mt-0.5 flex items-baseline gap-1.5">
                   <span className="text-sm font-bold">
@@ -139,7 +145,7 @@ export function CartCrossSell() {
               </div>
               <button
                 type="button"
-                aria-label={ui("addItem", { value0: item.name })}
+                aria-label={ui("addItem", { value0: name })}
                 onClick={() => {
                   add({
                     itemType: "accessory",

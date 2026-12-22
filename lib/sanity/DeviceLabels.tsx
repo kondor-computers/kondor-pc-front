@@ -16,7 +16,7 @@ export function DeviceLabelProvider({value, children}: {value: CartLabels; child
 export function useDeviceLabels() {
   const labels = useContext(DeviceLabels);
   const index = useLocale() === "ru" ? 1 : 0;
-  return (item: CartItem) => {
+  return (item: Pick<CartItem, "itemType" | "slug" | "name" | "colorCode" | "colorName">) => {
     const product = item.itemType === "accessory" ? labels[item.slug] : undefined;
     return {
       name: product?.name?.[index] ?? item.name,

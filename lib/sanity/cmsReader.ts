@@ -2,7 +2,7 @@ import { catalogLabel } from "@/i18n/catalogLabels";
 import type { Locale } from "@/i18n/routing";
 import type { CartLabels } from "./DeviceLabels";
 import {
-  array, inspect, readiness, record, slugOf, str,
+  array, devices, inspect, readiness, record, slugOf, str,
   type Approvals, type Data, type Segment,
 } from "./cmsFields";
 import { isActive } from "../seo/routes";
@@ -99,13 +99,15 @@ export function createCmsReader(
     const copy = structuredClone(input);
     function fill(doc: Data | undefined, target: Data) {
       if (!doc || (ru && !ready(doc))) return;
+      const device = Object.hasOwn(devices, str(doc._type));
+      if (device && !ru) return;
       for (const t of fields.get(doc) ?? []) {
         // Идентификаторы опций корзины остаются на языке оригинала.
         if (t.field === "warrantyOptions" && t.at.at(-1) === "label" ||
             doc._type === "buildAddon" && t.field === "title") continue;
-        // Исходная проекция UA может быть новее переводов в кеше.
-        // В ней меняются только шаблоны с ценами.
-        applyField(doc, target, t.at, ru ? () => render(t.value) : render);
+        // Тексты Devices не интерпретируем как шаблоны цен ПК.
+        if (device) applyField(doc, target, t.at, () => t.value);
+        else applyField(doc, target, t.at, ru ? () => render(t.value) : render);
       }
     }
     function one(target: Data) {

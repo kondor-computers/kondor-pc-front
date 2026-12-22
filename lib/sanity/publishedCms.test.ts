@@ -38,8 +38,44 @@ it("читает две CMS, цены и допуски раздельно, бе
 it("не принимает черновики, версии и смешанные источники", async () => {
   for (const id of ["drafts.a","versions.v.a"]) {
     await expect(publishedCms(...clients([{_id:id,_type:"game"}],[]),{})).rejects.toThrow();
+    await expect(publishedCms(...clients([],[{_id:id,_type:"item"}]),"published")).rejects.toThrow();
   }
   await expect(publishedCms(...clients([],[{_id:"a",_type:"build"}]),{})).rejects.toThrow();
+});
+
+it("следует текущей публикации Devices, сохраняет цены и наличие на обоих языках", async () => {
+  const item = {_type:"item", _id:"kb", slug:"keys", name:"Клавіатура", nameRu:"Клавиатура",
+    description:"Опис",descriptionRu:"Описание",preorder:true,preordertext:"У травні",preordertextRu:"В мае",
+    outOfStock:false, badge:{_ref:"tag"}};
+  const badge = {_type:"badge", _id:"tag", text:"Знижка",textRu:"Скидка"};
+  const pc = {_type:"build",_id:"pc",slug:"alpha",shortTagline:"ПК",ru:{shortTagline:"ПК",status:"draft"}};
+  const [a,b] = clients([pc],[item,badge]);
+  const initial = await publishedCms(a,b,"published");
+  expect(initial.paired("/pk/alpha")).toBe(false);
+  expect(initial.paired("/catalog/keys")).toBe(true);
+  item.nameRu = "Новая клавиатура";
+  item.descriptionRu = "Обновлённое описание [[keys]]";
+  item.description = "Оновлений опис";
+  item.outOfStock = true;
+  badge.textRu = "Акция";
+  const updated = await publishedCms(a,b,"published");
+  const source = {id:"kb", name:item.name, description:item.description, badge:{text:badge.text},
+    price:3299, priceDiscount:2999, preorder:true, outOfStock:item.outOfStock};
+  expect(updated.project(source,"ru","item")).toEqual({...source,name:item.nameRu,
+    description:item.descriptionRu,badge:{text:"Акция"}});
+  expect(updated.project(source,"uk","item")).toEqual(source);
+  expect(updated.cart.keys.name).toEqual([item.name,item.nameRu]);
+  expect(initial.cart.keys.name[1]).toBe("Клавиатура");
+  item.outOfStock = false;
+  item.preordertextRu = "В июне";
+  const restored = await publishedCms(a,b,"published");
+  expect(restored.project([{...source,outOfStock:false,preordertext:item.preordertext}],"ru","item"))
+    .toMatchObject([{outOfStock:false,preordertext:"В июне"}]);
+  item.descriptionRu = " ";
+  const missing = await publishedCms(a,b,"published");
+  expect(missing.paired("/catalog/keys")).toBe(false);
+  expect(missing.project(source,"uk","item")).toEqual(source);
+  expect(missing.project(source,"ru","item")).toBeNull();
 });
 
 it("баннер Devices с тем же адресом не блокирует товар и не попадает в корзину", async () => {
