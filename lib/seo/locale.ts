@@ -5,6 +5,7 @@ import { languageTag, pageUrl } from "./routes";
 export function seoLocale() {
   const { locale } = contentLanguage();
   return {
+    locale,
     ru: locale === "ru",
     language: languageTag(locale),
     url: (path: string) => pageUrl(path, locale),

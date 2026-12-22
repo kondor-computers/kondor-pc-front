@@ -2,7 +2,8 @@ import {
   telegramHref,
   telegramLabel,
 } from "@/lib/sanity/siteContacts";
-import { SITE_URL, siteDisplayHost } from "@/lib/seo/constants";
+import { Link } from "@/i18n/navigation";
+import { siteDisplayHost } from "@/lib/seo/constants";
 import type { ReactNode } from "react";
 import { Fragment } from "react";
 
@@ -120,9 +121,9 @@ function renderPlaceholder(
     }
     case "site":
       return (
-        <a href={SITE_URL} className={linkClass}>
+        <Link href="/" className={linkClass}>
           {siteDisplayHost()}
-        </a>
+        </Link>
       );
   }
 }

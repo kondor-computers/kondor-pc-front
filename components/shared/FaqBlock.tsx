@@ -1,7 +1,10 @@
 "use client";
 
 import type { UiTranslator } from "@/i18n/ui";
-import { useTranslations } from "next-intl";
+import { faqText, splitUrl } from "@/i18n/faqLinks";
+import { storeHref } from "@/i18n/paths";
+import type { Locale } from "@/i18n/routing";
+import { useLocale, useTranslations } from "next-intl";
 import { ContentLink } from "@/components/shared/ContentLink";
 import { useState } from "react";
 import {
@@ -30,7 +33,7 @@ const TOGGLE_BUTTON_CLASS = {
 
 export type FaqToggleVariant = keyof typeof TOGGLE_BUTTON_CLASS;
 
-function resolveLink(ui: UiTranslator, url: string): {
+function resolveLink(ui: UiTranslator, url: string, locale: Locale): {
   href: string;
   label: string;
   external: boolean;
@@ -38,8 +41,11 @@ function resolveLink(ui: UiTranslator, url: string): {
   const tg = url.match(/^https?:\/\/t\.me\/(.+)$/);
   if (tg) return { href: url, label: `@${tg[1]}`, external: true };
 
-  const pidbir = url.match(/^https?:\/\/[^/]+(\/pidbir\/?)$/);
-  if (pidbir) return { href: "/pidbir", label: ui("pickPc"), external: false };
+  const path = storeHref(url);
+  if (path.startsWith("/")) {
+    const label = /^\/pidbir\/?$/.test(path) ? ui("pickPc") : faqText(url, locale);
+    return { href: path, label, external: false };
+  }
 
   return { href: url, label: url, external: true };
 }
@@ -47,7 +53,7 @@ function resolveLink(ui: UiTranslator, url: string): {
 const faqLinkClassName =
   "font-medium !text-black !no-underline underline-offset-2 transition-all hover:!underline";
 
-function renderFaqInline(node: InlineNode, i: number) {
+function renderFaqInline(node: InlineNode, i: number, locale: Locale) {
   if (node.type === "link") {
     return (
       <ContentLink
@@ -58,17 +64,19 @@ function renderFaqInline(node: InlineNode, i: number) {
           : {})}
         className={faqLinkClassName}
       >
-        {node.text}
+        {faqText(node.text, locale)}
       </ContentLink>
     );
   }
-  let el: React.ReactNode = node.text;
+  let el: React.ReactNode = faqText(node.text, locale);
   if (node.bold) el = <strong>{el}</strong>;
   if (node.italic) el = <em>{el}</em>;
   return <span key={i}>{el}</span>;
 }
 
 function FaqAnswerContent({ nodes }: { nodes: ContentNode[] }) {
+  const locale = useLocale();
+  const inline = (node: InlineNode, i: number) => renderFaqInline(node, i, locale);
   if (nodes.length === 0) return null;
 
   return (
@@ -76,7 +84,7 @@ function FaqAnswerContent({ nodes }: { nodes: ContentNode[] }) {
       {nodes.map((node, i) => {
         switch (node.type) {
           case "p":
-            return <p key={i}>{node.children.map(renderFaqInline)}</p>;
+            return <p key={i}>{node.children.map(inline)}</p>;
           case "list": {
             const Tag = node.ordered ? "ol" : "ul";
             return (
@@ -87,7 +95,7 @@ function FaqAnswerContent({ nodes }: { nodes: ContentNode[] }) {
                 }`}
               >
                 {node.items.map((children, j) => (
-                  <li key={j}>{children.map(renderFaqInline)}</li>
+                  <li key={j}>{children.map(inline)}</li>
                 ))}
               </Tag>
             );
@@ -115,12 +123,11 @@ function FaqAnswerContent({ nodes }: { nodes: ContentNode[] }) {
   );
 }
 
-function renderAnswer(ui: UiTranslator, text: string) {
+function renderAnswer(ui: UiTranslator, text: string, locale: Locale) {
   return text.split(URL_SPLIT_RE).map((part, i) => {
     if (!URL_TEST_RE.test(part)) return part;
-    const trailing = part.match(/[.,;]+$/)?.[0] ?? "";
-    const url = trailing ? part.slice(0, -trailing.length) : part;
-    const { href, label, external } = resolveLink(ui, url);
+    const { href: url, trailing } = splitUrl(part);
+    const { href, label, external } = resolveLink(ui, url, locale);
     return (
       <span key={i}>
         <ContentLink
@@ -140,6 +147,7 @@ function renderAnswer(ui: UiTranslator, text: string) {
 
 function FaqRow({ f }: { f: Faq }) {
   const ui = useTranslations("ui");
+  const locale = useLocale();
   const hasRichAnswer = Boolean(f.answerContent && f.answerContent.length > 0);
 
   return (
@@ -155,7 +163,7 @@ function FaqRow({ f }: { f: Faq }) {
         {hasRichAnswer ? (
           <FaqAnswerContent nodes={f.answerContent!} />
         ) : (
-          renderAnswer(ui, f.answer)
+          renderAnswer(ui, f.answer, locale)
         )}
       </AccordionContent>
     </AccordionItem>

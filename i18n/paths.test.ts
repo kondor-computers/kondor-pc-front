@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { localePath, storeHref } from "./paths";
+import { faqText } from "./faqLinks";
+import { LOCAL_ORIGIN } from "@/lib/seo/origin";
 import { localApi } from "@/lib/localApi";
 
 describe("Адреса двух языков", () => {
@@ -20,5 +22,31 @@ describe("Адреса двух языков", () => {
     expect((await localApi("monopay/invoice", "ru").json()).pageUrl).toMatch(/^\/ru\/oformlennya\//);
     expect((await localApi("monopay/invoice", "//example.org").json()).pageUrl).toMatch(/^\/oformlennya\//);
     expect(localePath("//example.org", "uk")).toBe("/");
+  });
+});
+
+describe("Ссылки из CMS в FAQ и статьях", () => {
+  it.each([
+    ["/game-pc/stalker2", "/game-pc/stalker-2"],
+    ["/game-pc/world-of-tanks", "/game-pc/world-tanks"],
+    ["/blog/kupyty-pk-dlya-cs2", "/blog/skilky-fps-cs2"],
+  ])("переводит %s на актуальный путь в обоих языках", (from, to) => {
+    const link = "https://www.kondorpc.com.ua/ru" + from + "/?a=1#test";
+    expect(storeHref(from)).toBe(to);
+    expect(storeHref(link)).toBe(to + "?a=1#test");
+    expect(faqText("(" + link + ").", "ru")).toBe("(" + LOCAL_ORIGIN + "/ru" + to + "?a=1#test).");
+    expect(faqText(link, "uk")).toBe(LOCAL_ORIGIN + to + "?a=1#test");
+  });
+
+  it("не меняет чужие домены и пути с похожим названием", () => {
+    const other = "https://www.kondorpc.com.ua.example.org/game-pc/stalker2";
+    expect(faqText(other, "ru")).toBe(other);
+    expect(storeHref("/game-pc/stalker20")).toBe("/game-pc/stalker20");
+  });
+
+  it("локализует корень сайта и несколько адресов в ответе", () => {
+    const host = "https://www.kondorpc.com.ua";
+    expect(faqText(host + " и " + host + "/pk?max=40, https://t.me/test", "ru"))
+      .toBe(LOCAL_ORIGIN + "/ru и " + LOCAL_ORIGIN + "/ru/pk?max=40, https://t.me/test");
   });
 });

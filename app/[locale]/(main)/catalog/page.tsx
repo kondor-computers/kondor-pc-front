@@ -1,3 +1,4 @@
+import type { CatalogParams } from "@/lib/catalog/queryParams";
 import { JsonLd, collectionJsonLd } from "@/lib/seo";
 import { technicalQuery } from "@/lib/seo/routes";
 import { getTranslations } from "next-intl/server";
@@ -26,7 +27,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: LocaleParams;
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<CatalogParams>;
 }): Promise<Metadata> {
   await initLocale(localeParams);
   return metadataForSitePage("seoAccessoriesPage", technicalQuery(await searchParams));
@@ -50,7 +51,7 @@ export default async function CatalogPage({
   searchParams,
 }: {
   params: LocaleParams;
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<CatalogParams>;
 }) {
   await initLocale(localeParams);
   const ui = await getTranslations("ui");

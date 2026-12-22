@@ -1,3 +1,4 @@
+import { legacyStorePaths } from "./i18n/paths";
 import { checkedOrigin } from "./lib/seo/origin";
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
@@ -66,6 +67,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...Array.from(legacyStorePaths).flatMap(([from, to]) =>
+        ["", "/ru"].map(prefix => ({
+          source: prefix + from,
+          destination: prefix + to,
+          permanent: true,
+        })),
+      ),
       {
         source: "/ru/dlya/:path*",
         destination: "/ru/game-pc/:path*",

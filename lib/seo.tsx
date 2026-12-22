@@ -1,3 +1,4 @@
+import { faqText } from "@/i18n/faqLinks";
 import { seoLocale } from "@/lib/seo/locale";
 import type { Build, Faq } from "@/types/build";
 import type { CatalogProductDetail } from "@/types/catalog";
@@ -176,12 +177,13 @@ export function catalogProductJsonLd(
 export type { FaqSchemaItem } from "@/lib/seo/faqSchema";
 
 export function faqPageJsonLd(items: Faq[] | FaqSchemaItem[]): object | null {
+  const { locale, language } = seoLocale();
   const mainEntity = items
     .filter((f) => f.question?.trim() && f.answer?.trim())
     .map((f) => ({
       "@type": "Question",
       name: f.question.trim(),
-      acceptedAnswer: { "@type": "Answer", text: f.answer.trim() },
+      acceptedAnswer: { "@type": "Answer", text: faqText(f.answer.trim(), locale) },
     }));
 
   if (mainEntity.length === 0) return null;
@@ -189,7 +191,7 @@ export function faqPageJsonLd(items: Faq[] | FaqSchemaItem[]): object | null {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    inLanguage: seoLocale().language,
+    inLanguage: language,
     mainEntity,
   };
 }

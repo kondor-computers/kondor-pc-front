@@ -1,3 +1,4 @@
+import { listParam, singleParam, type CatalogParams } from "./queryParams";
 import type { Build, Resolution } from "@/types/build";
 
 export const BUDGET_MIN = 20;
@@ -33,12 +34,12 @@ function parseBudgetParam(raw: string | undefined, fallback: number): number {
 }
 
 export function parseFiltersFromParams(
-  params: Record<string, string | undefined>,
+  params: CatalogParams,
   validGameSlugs: Set<string>,
 ): CatalogFilters {
   const budget: [number, number] = [
-    parseBudgetParam(params.min, DEFAULT_BUDGET[0]),
-    parseBudgetParam(params.max, DEFAULT_BUDGET[1]),
+    parseBudgetParam(singleParam(params.min), DEFAULT_BUDGET[0]),
+    parseBudgetParam(singleParam(params.max), DEFAULT_BUDGET[1]),
   ];
   if (budget[0] > budget[1]) {
     budget[0] = DEFAULT_BUDGET[0];
@@ -46,22 +47,14 @@ export function parseFiltersFromParams(
   }
 
   const gamesKeyPresent = "games" in params;
-  const gamesRaw = params.games?.trim();
   const gameFilterMode: GameFilterMode = gamesKeyPresent ? "custom" : "all";
-  const gameSlugs = gamesKeyPresent
-    ? gamesRaw
-      ? gamesRaw
-          .split(",")
-          .map((s) => s.trim())
-          .filter((slug) => slug && validGameSlugs.has(slug))
-      : []
-    : [];
+  const gameSlugs = listParam(params.games).filter(slug => validGameSlugs.has(slug));
 
-  const resRaw = params.res;
+  const resRaw = singleParam(params.res);
   const resolution: "all" | Resolution =
     resRaw === "fullhd" || resRaw === "2k" || resRaw === "4k" ? resRaw : "all";
 
-  const sortRaw = params.sort;
+  const sortRaw = singleParam(params.sort);
   const sort: SortValue =
     sortRaw === "price_asc" || sortRaw === "price_desc" ? sortRaw : "popular";
 

@@ -1,3 +1,4 @@
+import type { CatalogParams } from "@/lib/catalog/queryParams";
 import { technicalQuery } from "@/lib/seo/routes";
 import { getTranslations } from "next-intl/server";
 import { initLocale, type LocaleParams } from "@/i18n/page";
@@ -27,7 +28,7 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: LocaleParams;
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<CatalogParams>;
 }): Promise<Metadata> {
   await initLocale(localeParams);
   return metadataForSitePage("seoPcCatalogPage", technicalQuery(await searchParams));
@@ -38,7 +39,7 @@ export default async function CatalogPage({
   searchParams,
 }: {
   params: LocaleParams;
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<CatalogParams>;
 }) {
   const locale = await initLocale(localeParams);
   const ui = await getTranslations("ui");
@@ -68,7 +69,7 @@ export default async function CatalogPage({
       />
       {!isFiltered ? (
         <JsonLd
-          data={pcCatalogCollectionPageJsonLd(builds, {
+          data={pcCatalogCollectionPageJsonLd(filtered, {
             name:
               catalogSeo?.metaTitle?.trim() ||
               `${catalogSeoConfig.defaultTitle} — Kondor PC`,

@@ -8,9 +8,21 @@ export function localePath(path: string, locale: Locale) {
   return (locale === "ru" ? "/ru" + (base === "/" ? "" : base) : base) + match[2];
 }
 
-// Ссылки из CMS могут содержать полный адрес магазина.
+// Устаревшие ссылки в опубликованных текстах обеих CMS. Меняем только
+// точные пути при выводе, сохраняя параметры и фрагменты.
+export const legacyStorePaths: ReadonlyMap<string, string> = new Map([
+  ["/game-pc/stalker2", "/game-pc/stalker-2"],
+  ["/game-pc/world-of-tanks", "/game-pc/world-tanks"],
+  ["/blog/kupyty-pk-dlya-cs2", "/blog/skilky-fps-cs2"],
+]);
+
+// next-intl сам добавляет префикс языка к внутреннему пути.
 export function storeHref(href: string) {
-  const relative = href.replace(/^https?:\/\/(?:www\.)?kondorpc\.com\.ua(?=\/|$)/i, "") || "/";
-  if (!relative.startsWith("/") || relative.startsWith("//")) return href;
-  return localePath(relative, "uk");
+  const relative = href.replace(/^https?:\/\/(?:www\.)?kondorpc\.com\.ua(?=\/|[?#]|$)/i, "");
+  const raw = relative !== href && !relative.startsWith("/") ? "/" + relative : relative;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return href;
+  const path = localePath(raw, "uk");
+  const name = path.split(/[?#]/, 1)[0];
+  const target = legacyStorePaths.get(name.replace(/\/$/, ""));
+  return target ? target + path.slice(name.length) : path;
 }

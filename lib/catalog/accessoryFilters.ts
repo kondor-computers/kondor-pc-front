@@ -1,3 +1,4 @@
+import { listParam, singleParam, type CatalogParams } from "./queryParams";
 import {
   groupCategorySlug,
   groupEffectivePrice,
@@ -81,13 +82,10 @@ function parsePriceParam(
   return clampPrice(n, bounds);
 }
 
-function parseAvailabilityParam(raw: string | undefined): Availability[] {
-  if (raw === "none") return [];
-  if (!raw?.trim()) return [...DEFAULT_AVAILABILITY];
-  const parts = raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s): s is Availability => s === "in-stock" || s === "pre-order");
+function parseAvailabilityParam(raw: CatalogParams[string]): Availability[] {
+  const values = listParam(raw);
+  if (values.length === 1 && values[0] === "none") return [];
+  const parts = values.filter((s): s is Availability => s === "in-stock" || s === "pre-order");
   return parts.length > 0 ? parts : [...DEFAULT_AVAILABILITY];
 }
 
@@ -96,23 +94,17 @@ function availabilityEqual(a: Availability[], b: Availability[]): boolean {
 }
 
 export function parseFiltersFromParams(
-  params: Record<string, string | undefined>,
+  params: CatalogParams,
   validCategorySlugs: Set<string>,
   bounds: PriceBounds,
 ): AccessoryFilters {
-  const catRaw = params.cat?.trim();
-  const selectedCategories = catRaw
-    ? catRaw
-        .split(",")
-        .map((s) => s.trim())
-        .filter((slug) => slug && validCategorySlugs.has(slug))
-    : [];
+  const selectedCategories = listParam(params.cat).filter(slug => validCategorySlugs.has(slug));
   const categoryFilterMode: CategoryFilterMode =
     selectedCategories.length > 0 ? "custom" : "all";
 
   const priceRange: [number, number] = [
-    parsePriceParam(params.min, bounds.min, bounds),
-    parsePriceParam(params.max, bounds.max, bounds),
+    parsePriceParam(singleParam(params.min), bounds.min, bounds),
+    parsePriceParam(singleParam(params.max), bounds.max, bounds),
   ];
   if (priceRange[0] > priceRange[1]) {
     priceRange[0] = bounds.min;
@@ -121,7 +113,7 @@ export function parseFiltersFromParams(
 
   const availability = parseAvailabilityParam(params.avail);
 
-  const sortRaw = params.sort;
+  const sortRaw = singleParam(params.sort);
   const sort: SortKey = SORT_KEYS.has(sortRaw as SortKey)
     ? (sortRaw as SortKey)
     : "default";
