@@ -1,6 +1,6 @@
 import { initLocale, type LocaleParams } from "@/i18n/page";
 import { routing } from "@/i18n/routing";
-import { isolated } from "@/lib/isolation";
+import { ruEnabled } from "@/lib/isolation";
 import SiteShell, { siteMetadata } from "../SiteShell";
 
 export async function generateMetadata({ params }: { params: LocaleParams }) {
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: LocaleParams }) {
 }
 
 export function generateStaticParams() {
-  return routing.locales.filter(locale => isolated || locale === "uk").map(locale => ({ locale }));
+  return routing.locales.filter(locale => ruEnabled || locale === "uk").map(locale => ({ locale }));
 }
 
 export default async function RootLayout({

@@ -3,16 +3,12 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { createContext, Suspense, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { localePath } from "@/i18n/paths";
-import { isolated } from "@/lib/isolation";
+import { ruEnabled } from "@/lib/isolation";
 import { cn } from "@/lib/utils";
 
-const AvailableTranslations = createContext<string[] | null>(null);
-
-export function TranslationProvider({ paths, children }: { paths: string[] | null; children: React.ReactNode }) {
-  return <AvailableTranslations.Provider value={paths}>{children}</AvailableTranslations.Provider>;
-}
+import { useTranslationAvailable } from "@/i18n/available";
 
 function subscribe(change: () => void) {
   window.addEventListener("hashchange", change);
@@ -27,9 +23,8 @@ function Options({ suffix = "" }: { suffix?: string }) {
   const current = useLocale();
   const pathname = usePathname();
   const t = useTranslations("navigation");
-  const paths = useContext(AvailableTranslations);
-  const path = localePath(pathname, "uk");
-  if (paths && current === "uk" && !path.startsWith("/oformlennya") && !paths.includes(path)) return null;
+  const available = useTranslationAvailable(pathname);
+  if (current === "uk" && !available) return null;
   return (
     <div role="group" aria-label={t("language")}
       className="inline-flex shrink-0 items-center text-xs font-semibold tracking-wider lg:text-[10px] xl:text-xs">
@@ -78,5 +73,5 @@ function Switcher() {
 }
 
 export function LanguageSwitcher() {
-  return isolated ? <Switcher /> : null;
+  return ruEnabled ? <Switcher /> : null;
 }

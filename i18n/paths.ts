@@ -26,3 +26,9 @@ export function storeHref(href: string) {
   const target = legacyStorePaths.get(name.replace(/\/$/, ""));
   return target ? target + path.slice(name.length) : path;
 }
+
+export function translationAvailable(paths: string[] | null, href: string) {
+  if (!paths) return true;
+  const path = localePath(storeHref(href), "uk").split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+  return path === "/oformlennya" || path === "/oformlennya/uspikh" || paths.includes(path);
+}

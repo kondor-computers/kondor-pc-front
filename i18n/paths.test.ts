@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localePath, storeHref } from "./paths";
+import { localePath, storeHref, translationAvailable } from "./paths";
 import { faqText } from "./faqLinks";
 import { LOCAL_ORIGIN } from "@/lib/seo/origin";
 import { localApi } from "@/lib/localApi";
@@ -49,4 +49,16 @@ describe("Ссылки из CMS в FAQ и статьях", () => {
     expect(faqText(host + " и " + host + "/pk?max=40, https://t.me/test", "ru"))
       .toBe(LOCAL_ORIGIN + "/ru и " + LOCAL_ORIGIN + "/ru/pk?max=40, https://t.me/test");
   });
+});
+
+it("снимает и возвращает ссылки RU вместе с допуском, включая старые адреса", () => {
+  const links = ["/pk/stellar?ram=32#config", "/ru/catalog/orion", "/blog/kupyty-pk-dlya-cs2"];
+  const active = ["/pk/stellar", "/catalog/orion", "/blog/skilky-fps-cs2"];
+  for (const link of links) {
+    expect(translationAvailable([], link)).toBe(false);
+    expect(translationAvailable(active, link)).toBe(true);
+    expect(translationAvailable(null, link)).toBe(true);
+  }
+  expect(translationAvailable([], "/oformlennya")).toBe(true);
+  expect(translationAvailable([], "/oformlennya-foo")).toBe(false);
 });

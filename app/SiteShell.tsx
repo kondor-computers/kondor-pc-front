@@ -1,4 +1,4 @@
-import { TranslationProvider } from "@/components/layout/LanguageSwitcher";
+import { TranslationProvider } from "@/i18n/available";
 import { deviceCartLabels, localCms } from "@/lib/sanity/read";
 import { DeviceLabelProvider } from "@/lib/sanity/DeviceLabels";
 import { SITE_URL } from "@/lib/seo/constants";
