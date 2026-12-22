@@ -1,10 +1,11 @@
+import { cache } from "react";
 import { baseComponents, priceRenderer, renderPrices, type Copy } from "./localCommerce";
 import type { CartLabels } from "./DeviceLabels";
 
 import { existsSync, readFileSync } from "node:fs";
 import { contentLanguage, translateSnapshot, type Preview } from "./localTranslation";
 import type { SanityClient } from "@sanity/client";
-import { isolated } from "@/lib/isolation";
+import { isolated, localEditor } from "@/lib/isolation";
 import { sanityPcClient as pc } from "@/lib/sanity-pc/client";
 import { sanityClient as devices } from "./client";
 import { contentClient as content } from "./contentClient";
@@ -20,18 +21,29 @@ import { SITE_SEO_CONFIG } from "./siteSeoConfig";
 let rehearsal: ReturnType<typeof createCmsReader> | undefined;
 export function localCms() {
   if (!isolated || process.env.KONDOR_CMS_REHEARSAL !== "1") return;
-  if (rehearsal) return rehearsal;
+  if (localEditor) return readEditor();
+  return rehearsal ??= createReader({});
+}
+
+// Одна версия документа на весь рендер, включая SEO. Черновики не выводятся.
+const readEditor = cache(() => {
+  const file = ".local/editor-state.json";
+  const state = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { applied: {} };
+  return createReader(state.applied);
+});
+
+function createReader(applied: Record<string, Data>) {
   const data = JSON.parse(readFileSync(".local/cms-rehearsal.json", "utf8")) as {
     format: string; pc: Data[]; devices: Data[]; simulation: Approvals;
   };
   if (data.format !== "local-rehearsal-v1") throw Error("Неизвестный формат репетиции CMS");
   const docs = data.pc.map(d => ({
     ...d, ru: {...(d.ru as Data), ...data.simulation[str(d._id)]},
+    ...applied[str(d._id)],
   }));
   const builds = loadEntries().find(e => Array.isArray(e.result) && e.result[0]?.assemblyDays)?.result;
   if (!Array.isArray(builds)) throw Error("Отсутствуют локальные цены");
-  rehearsal = createCmsReader([...docs, ...data.devices], data.simulation, priceRenderer(builds));
-  return rehearsal;
+  return createCmsReader([...docs, ...data.devices], data.simulation, priceRenderer(builds));
 }
 
 function readProjection(entry: Entry, isDevice: boolean) {

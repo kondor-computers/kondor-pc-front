@@ -1,4 +1,5 @@
-import { isolated } from "@/lib/isolation";
+import { connection } from "next/server";
+import { localEditor, isolated } from "@/lib/isolation";
 import { contentClient } from "@/lib/sanity/read";
 import { LANDING_SLUGS_BY_PREFIX } from "@/lib/sanity/landingQueries";
 import { getAllBlogPostSlugs } from "@/lib/sanity/blogFetchers";
@@ -18,6 +19,7 @@ function landings(prefix: "game-pc" | "promo") {
 }
 
 export async function GET() {
+  if (localEditor) await connection();
   try {
     const [pk, catalog, articles, games, promo] = await Promise.all([
       getBuildSlugs(),

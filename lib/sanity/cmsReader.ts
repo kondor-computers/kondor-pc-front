@@ -70,7 +70,8 @@ export function createCmsReader(
     const row = rows[i];
     const info = inspect(doc, approvals[row.id]);
     fields.set(doc, info.translations);
-    if (!row.ready || info.detached.length) continue;
+    // После повторного согласования Studio учитывает только актуальные пути.
+    if (!row.ready) continue;
     if (["build", "page", "item", "blogPost"].includes(row.type) &&
         !byType.has(keyOf(row.type, slugOf(doc), str(doc.pathPrefix)))) continue;
     accepted.add(row.id);

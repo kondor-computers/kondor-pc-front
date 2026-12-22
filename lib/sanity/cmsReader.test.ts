@@ -39,6 +39,15 @@ describe("Данные обеих CMS без словаря предпросмо
     expect(card.shortTagline).toBe("Ігровий ПК");
   });
 
+  it("после повторного одобрения не применяет переводы удалённых элементов", () => {
+    const doc = build();
+    doc.ru.gallery = [{_key:"old", sourcePath:"gallery[removed].alt", value:"Старый текст"}];
+    Object.assign(doc.ru, review(doc, "approved"));
+    const cms = createCmsReader([doc], {});
+    expect(cms.paired("/pk/alpha")).toBe(true);
+    expect(cms.project(card, "ru", "build")).not.toHaveProperty("gallery");
+  });
+
   it("выбирает разные переводы одинакового текста по ключу, не меняет разметку и порядок", () => {
     const doc = build();
     const components = ["a", "b"].map(_key => ({_key, humanDescription: "Опис"}));
