@@ -4,8 +4,10 @@ import type { CartLabels } from "./DeviceLabels";
 
 import { existsSync, readFileSync } from "node:fs";
 import { contentLanguage, translateSnapshot, type Preview } from "./localTranslation";
-import type { SanityClient } from "@sanity/client";
-import { isolated, localEditor } from "@/lib/isolation";
+import type { FilteredResponseQueryOptions, SanityClient } from "@sanity/client";
+import { isolated, localEditor, publishedRu } from "@/lib/isolation";
+import { publishedCms } from "./publishedCms";
+import devicesCandidate from "./devicesCandidate.json";
 import { sanityPcClient as pc } from "@/lib/sanity-pc/client";
 import { sanityClient as devices } from "./client";
 import { contentClient as content } from "./contentClient";
@@ -17,9 +19,24 @@ import { str, type Approvals, type Data } from "./cmsFields";
 import { SITE_SEO_BY_DOCUMENT_ID } from "./siteSeoQueries";
 import { SITE_SEO_CONFIG } from "./siteSeoConfig";
 
-// Имитация утверждения только на локальных копиях. Вне изоляции этот источник недоступен.
+// Только серверные отпечатки утверждённых полей Devices. Без допуска карточки RU закрыты.
+const deviceApprovals: Approvals = process.env.KONDOR_ACCEPT_DEVICES_49 === "1"
+  ? Object.fromEntries(Object.entries(devicesCandidate).map(([id, hashes]) =>
+    [id, { ...hashes, status: "approved" }]))
+  : {};
+const requestCms = cache((): { reader?: ReturnType<typeof createCmsReader> } => ({}));
+const loadPublished = cache(() => publishedCms(pc, devices, deviceApprovals));
+export async function preparePublishedCms() {
+  if (!publishedRu) return;
+  const cms = await loadPublished();
+  requestCms().reader = cms;
+  return cms;
+}
+
+// Имитация утверждения только на локальных копиях.
 let rehearsal: ReturnType<typeof createCmsReader> | undefined;
 export function localCms() {
+  if (publishedRu) return requestCms().reader;
   if (!isolated || process.env.KONDOR_CMS_REHEARSAL !== "1") return;
   if (localEditor) return readEditor();
   return rehearsal ??= createReader({});
@@ -49,15 +66,19 @@ function createReader(applied: Record<string, Data>) {
 function readProjection(entry: Entry, isDevice: boolean) {
   const cms = localCms();
   if (!cms) return localResult(entry.result, isDevice);
+  return baseComponents(projectCms(cms, entry));
+}
+
+function projectCms(cms: ReturnType<typeof createCmsReader>, entry: Entry) {
   const {query, params, result} = entry;
   // Тип корневого документа определяется по запросу, а не по содержимому перевода.
   const type = query === SITE_SEO_BY_DOCUMENT_ID ? str(params.documentId)
     : query.match(/^\s*\*\[\s*_type\s*==\s*"([a-zA-Z]+)"/)?.[1];
   if (!type || (query === SITE_SEO_BY_DOCUMENT_ID && !Object.hasOwn(SITE_SEO_CONFIG, type))) {
-    throw Error("Неизвестный тип локальной проекции CMS");
+    throw Error("Неизвестный тип проекции CMS");
   }
   if (type === "paymentRequisites" || type === "siteContacts") return structuredClone(result);
-  return baseComponents(cms.project(result, contentLanguage().locale, type, str(params.prefix)));
+  return cms.project(result, contentLanguage().locale, type, str(params.prefix));
 }
 
 type Params = Record<string, unknown>;
@@ -131,6 +152,16 @@ function find(project: string, query: string, params: Params) {
 }
 
 function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
+  if (publishedRu) {
+    const fetchPublished = async (query: string, params: Params = {}, options?: FilteredResponseQueryOptions) => {
+      const result = await client.fetch(query, params, options);
+      // API, фиды, статические параметры и украинские страницы сохраняют исходные данные.
+      if (contentLanguage().locale !== "ru") return result;
+      const cms = await loadPublished();
+      return projectCms(cms, {project: client.config().projectId!, query, params, result});
+    };
+    return { fetch: fetchPublished as SanityClient["fetch"] };
+  }
   if (!isolated) return client;
   const project = client.config().projectId!;
   const fetchLocal = async (query: string, params: Params = {}) => {

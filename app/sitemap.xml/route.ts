@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { localEditor, isolated } from "@/lib/isolation";
-import { contentClient } from "@/lib/sanity/read";
+import { contentClient, preparePublishedCms } from "@/lib/sanity/read";
 import { LANDING_SLUGS_BY_PREFIX } from "@/lib/sanity/landingQueries";
 import { getAllBlogPostSlugs } from "@/lib/sanity/blogFetchers";
 import { getCatalogItems } from "@/lib/sanity/fetchers";
@@ -21,12 +21,13 @@ function landings(prefix: "game-pc" | "promo") {
 export async function GET() {
   if (localEditor) await connection();
   try {
-    const [pk, catalog, articles, games, promo] = await Promise.all([
+    const [pk, catalog, articles, games, promo, cms] = await Promise.all([
       getBuildSlugs(),
       getCatalogItems(),
       getAllBlogPostSlugs(),
       landings("game-pc"),
       landings("promo"),
+      preparePublishedCms(),
     ]);
     const xml = sitemapXml(
       {
@@ -36,7 +37,7 @@ export async function GET() {
         "game-pc": games,
         promo,
       },
-      hasLanguagePair,
+      cms?.paired ?? hasLanguagePair,
     );
     return new Response(xml, {
       headers: {

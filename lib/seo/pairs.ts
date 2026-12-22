@@ -1,4 +1,4 @@
-import { ruEnabled } from "@/lib/isolation";
+import { isolated, ruEnabled } from "@/lib/isolation";
 import { localCms, localSeoSources } from "@/lib/sanity/read";
 import { SITE_SEO_CONFIG, type SiteSeoPageId } from "@/lib/sanity/siteSeoConfig";
 import { BLOG_PAGE_QUERY, BLOG_POST_BY_SLUG_QUERY } from "@/lib/sanity/blogQueries";
@@ -63,6 +63,7 @@ export function hasLanguagePair(path: string) {
   if (!ruEnabled) return false;
   const cms = localCms();
   if (cms) return cms.paired(path);
+  if (!isolated) return false;
   localPairs ??= previewPairs();
   return localPairs.has(path) && isActive(localPairs.get(path));
 }

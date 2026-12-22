@@ -33,7 +33,8 @@ const nextConfig: NextConfig = {
   // Next 15 иначе заменяет 127.0.0.1 на localhost при внутреннем rewrite.
   skipMiddlewareUrlNormalize: isolated,
   env: {
-    NEXT_PUBLIC_KONDOR_UA_ONLY: isolated && process.env.KONDOR_UA_ONLY === "1" ? "1" : "0",
+    NEXT_PUBLIC_KONDOR_UA_ONLY: process.env.KONDOR_UA_ONLY === "1" ? "1" : "0",
+    NEXT_PUBLIC_KONDOR_PUBLISHED_RU: !isolated && process.env.KONDOR_PUBLISHED_RU === "1" ? "1" : "0",
     NEXT_PUBLIC_KONDOR_LOCAL: isolated ? "1" : "0",
     NEXT_PUBLIC_SITE_URL: checkedOrigin(isolated, process.env.NEXT_PUBLIC_SITE_URL),
   },
