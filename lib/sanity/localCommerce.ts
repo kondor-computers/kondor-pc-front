@@ -19,7 +19,7 @@ type Build = {
 };
 export type Copy = Record<string, string>;
 
-export function renderPrices(templates: Copy, catalog: Build[]): Copy {
+export function priceRenderer(catalog: Build[]) {
   const available = catalog.filter(b => b.status !== "archived" && b.status !== "out_of_stock" && b.priceUah > 0);
   const items = new Map(catalog.map(b => [b.slug, b]));
   const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -47,8 +47,13 @@ export function renderPrices(templates: Copy, catalog: Build[]): Copy {
     const delta = group === "ssd" ? option?.priceDelta : option?.[`${group}Doc`]?.priceUah;
     return fmt(number(delta, key));
   }
+  return (template: string) => template.replace(/\[\[([a-z0-9:-]+)\]\]/g, token);
+}
+
+export function renderPrices(templates: Copy, catalog: Build[]) {
+  const render = priceRenderer(catalog);
   return Object.fromEntries(Object.entries(templates).map(([source, template]) =>
-    [source, template.replace(/\[\[([a-z0-9:-]+)\]\]/g, token)]));
+    [source, render(template)]));
 }
 
 // В старом перечне компонентов остались платные варианты. Выбранные

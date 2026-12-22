@@ -1,4 +1,5 @@
-import { deviceCartLabels } from "@/lib/sanity/read";
+import { TranslationProvider } from "@/components/layout/LanguageSwitcher";
+import { deviceCartLabels, localCms } from "@/lib/sanity/read";
 import { DeviceLabelProvider } from "@/lib/sanity/DeviceLabels";
 import { SITE_URL } from "@/lib/seo/constants";
 import { NextIntlClientProvider } from "next-intl";
@@ -104,8 +105,10 @@ export default async function SiteShell({
             <ScrollTopOnNavigate />
           </Suspense>
           <DeviceLabelProvider value={deviceCartLabels()}>
-            {children}
-            <LazyCartDrawer />
+            <TranslationProvider paths={localCms()?.paths() ?? null}>
+              {children}
+              <LazyCartDrawer />
+            </TranslationProvider>
           </DeviceLabelProvider>
           <LazyScrollToTop />
           {/* No-JS fallback: scroll-reveal relies on IntersectionObserver, which

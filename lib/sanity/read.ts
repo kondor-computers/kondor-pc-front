@@ -1,4 +1,4 @@
-import { baseComponents, renderPrices, type Copy } from "./localCommerce";
+import { baseComponents, priceRenderer, renderPrices, type Copy } from "./localCommerce";
 import type { CartLabels } from "./DeviceLabels";
 
 import { existsSync, readFileSync } from "node:fs";
@@ -10,6 +10,43 @@ import { sanityClient as devices } from "./client";
 import { contentClient as content } from "./contentClient";
 import { ALL_BLOG_POSTS_QUERY, ALL_BLOG_POST_SLUGS_QUERY } from "./blogQueries";
 import { LANDING_NAV_BY_PREFIX, LANDING_PREVIEWS_BY_PREFIX } from "./landingQueries";
+
+import { createCmsReader } from "./cmsReader";
+import { str, type Approvals, type Data } from "./cmsFields";
+import { SITE_SEO_BY_DOCUMENT_ID } from "./siteSeoQueries";
+import { SITE_SEO_CONFIG } from "./siteSeoConfig";
+
+// Имитация утверждения только на локальных копиях. Вне изоляции этот источник недоступен.
+let rehearsal: ReturnType<typeof createCmsReader> | undefined;
+export function localCms() {
+  if (!isolated || process.env.KONDOR_CMS_REHEARSAL !== "1") return;
+  if (rehearsal) return rehearsal;
+  const data = JSON.parse(readFileSync(".local/cms-rehearsal.json", "utf8")) as {
+    format: string; pc: Data[]; devices: Data[]; simulation: Approvals;
+  };
+  if (data.format !== "local-rehearsal-v1") throw Error("Неизвестный формат репетиции CMS");
+  const docs = data.pc.map(d => ({
+    ...d, ru: {...(d.ru as Data), ...data.simulation[str(d._id)]},
+  }));
+  const builds = loadEntries().find(e => Array.isArray(e.result) && e.result[0]?.assemblyDays)?.result;
+  if (!Array.isArray(builds)) throw Error("Отсутствуют локальные цены");
+  rehearsal = createCmsReader([...docs, ...data.devices], data.simulation, priceRenderer(builds));
+  return rehearsal;
+}
+
+function readProjection(entry: Entry, isDevice: boolean) {
+  const cms = localCms();
+  if (!cms) return localResult(entry.result, isDevice);
+  const {query, params, result} = entry;
+  // Тип корневого документа определяется по запросу, а не по содержимому перевода.
+  const type = query === SITE_SEO_BY_DOCUMENT_ID ? str(params.documentId)
+    : query.match(/^\s*\*\[\s*_type\s*==\s*"([a-zA-Z]+)"/)?.[1];
+  if (!type || (query === SITE_SEO_BY_DOCUMENT_ID && !Object.hasOwn(SITE_SEO_CONFIG, type))) {
+    throw Error("Неизвестный тип локальной проекции CMS");
+  }
+  if (type === "paymentRequisites" || type === "siteContacts") return structuredClone(result);
+  return baseComponents(cms.project(result, contentLanguage().locale, type, str(params.prefix)));
+}
 
 type Params = Record<string, unknown>;
 type Entry = { project: string; query: string; params: Params; result: unknown };
@@ -40,7 +77,7 @@ function loadShop() {
 }
 
 export function deviceCartLabels() {
-  return loadShop()?.cart ?? {};
+  return localCms()?.cart ?? loadShop()?.cart ?? {};
 }
 
 function localResult(result: unknown, isDevice = false) {
@@ -86,14 +123,16 @@ function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
   const project = client.config().projectId!;
   const fetchLocal = async (query: string, params: Params = {}) => {
     const row = find(project, query, params);
-    if (row) return localResult(row.result, client === devices);
+    if (row) return readProjection(row, client === devices);
     // Для двух отсутствующих проекций достаточно сохранённых карточек.
     if (query === ALL_BLOG_POST_SLUGS_QUERY) {
       const posts = find(project, ALL_BLOG_POSTS_QUERY, {})?.result as { slug: string }[];
       return posts.map(({ slug }) => ({ slug }));
     }
     if (query === LANDING_NAV_BY_PREFIX) {
-      const cards = localResult(find(project, LANDING_PREVIEWS_BY_PREFIX, params)?.result) as
+      const previews = find(project, LANDING_PREVIEWS_BY_PREFIX, params);
+      if (!previews) return [];
+      const cards = readProjection(previews, false) as
         { slug: string; title: string; expiresAt?: string }[];
       return cards.map(({ slug, title, expiresAt }) => ({ slug, label: title, expiresAt }));
     }

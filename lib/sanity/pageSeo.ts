@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { localCms } from "./read";
 /**
  * Shared builder that converts a Sanity `seoSettings` payload into Next.js
  * Metadata. Used across the site (blog, landing pages, product cards, etc.),
@@ -47,7 +49,9 @@ export function buildPageMetadata({
 }: MetadataFromSeoParams): Metadata {
   const { locale } = contentLanguage();
   const ru = locale === "ru";
-  const pair = !exclude && hasLanguagePair(path);
+  const available = hasLanguagePair(path);
+  if (ru && localCms() && !available && !path.startsWith("/oformlennya")) notFound();
+  const pair = !exclude && available;
   const alternates = alternatesFor(path, locale, pair);
   const metaTitle = seo?.metaTitle?.trim() || defaultTitle?.trim() || (ru ? "Блог об игровых ПК · Kondor PC" : "Блог Kondor PC");
   const metaDescription = seo?.metaDescription?.trim() || defaultDescription?.trim() ||
