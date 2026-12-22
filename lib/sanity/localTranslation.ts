@@ -23,14 +23,16 @@ const skip = new Set(["author", "reviews", "requisites", "asset", "markDefs", "m
 
 // Цвет, артикул и названия выбранных опций нужны для сравнения и сохранения в корзине.
 // Их отображение переводит catalogLabel. Структура Portable Text не меняется.
-export function translateSnapshot<T>(source: T, preview: Preview): T {
+export function translateSnapshot<T>(source: T, preview: Preview, device = false): T {
   function visit(value: unknown, key: string, id: string, group: string): unknown {
     if (skip.has(key)) return value;
     if (typeof value === "string") {
-      if (!textFields.has(key) || (group === "warrantyOptions" && key === "label") ||
+      if ((!textFields.has(key) && !(device && key === "color")) || (group === "warrantyOptions" && key === "label") ||
           (group === "addon" && key === "title")) return value;
       const text = value.trim();
-      const translation = preview.byId[id]?.[text] ?? preview.common[text];
+      const translation = device && (group === "category" || group === "legacyCategory" || group === "badge")
+        ? preview.common[text]
+        : preview.byId[id]?.[text] ?? preview.common[text];
       if (!text || typeof translation !== "string" || !translation.trim()) return value;
       // В Portable Text пробелы между ссылкой, выделением и абзацем значимы.
       return value.replace(text, () => translation);

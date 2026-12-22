@@ -1,5 +1,6 @@
 "use client";
 
+import { useDeviceLabels } from "@/lib/sanity/DeviceLabels";
 import { catalogLabel } from "@/i18n/catalogLabels";
 import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
@@ -35,6 +36,7 @@ export function CartListItem({
   onNavigate?: () => void;
 }) {
   const locale = useLocale();
+  const deviceLabels = useDeviceLabels();
   const ui = useTranslations("ui");
   const { setQuantity, remove, lineKey } = useCartStore();
   const key = lineKey({
@@ -95,7 +97,7 @@ export function CartListItem({
               onClick={onNavigate}
               className="font-display text-sm font-bold uppercase leading-tight tracking-wider hover:opacity-80"
             >
-              {catalogLabel(locale, item.name)}
+              {deviceLabels(item).name}
             </Link>
             <button
               type="button"
@@ -109,7 +111,7 @@ export function CartListItem({
 
           {item.colorName && (
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              {ui("color")} <span className="text-foreground">{catalogLabel(locale, item.colorName)}</span>
+              {ui("color")} <span className="text-foreground">{deviceLabels(item).color}</span>
             </div>
           )}
 

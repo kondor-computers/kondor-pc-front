@@ -1,5 +1,6 @@
 "use client";
 
+import { useDeviceLabels } from "@/lib/sanity/DeviceLabels";
 import { catalogLabel } from "@/i18n/catalogLabels";
 import type { UiTranslator } from "@/i18n/ui";
 import { useTranslations } from "next-intl";
@@ -69,13 +70,13 @@ const DELIVERY_OPTIONS: {
     value: "np_branch",
     icon: Package,
     title: "Нова Пошта — відділення",
-    note: "200–400 ₴ · 1–3 дні",
+    note: "300–500 ₴ · 1–3 дні",
   },
   {
     value: "np_courier",
     icon: Truck,
     title: "Нова Пошта — кур'єр",
-    note: "200–400 ₴ · 1–2 дні",
+    note: "300–500 ₴ · 1–2 дні",
   },
   {
     value: "self_pickup",
@@ -119,7 +120,7 @@ const PAYMENT_OPTIONS: {
     value: "monobank_parts",
     icon: Wallet,
     title: "Частинами Monobank",
-    note: "4 платежі без %",
+    note: "3 платежі без комісії",
     group: "main",
     visible: false,
   },
@@ -170,7 +171,7 @@ function visiblePaymentOptions(group: "main" | "other") {
 
 function deliverySummaryLabel(ui: UiTranslator, method: DeliveryMethod): string {
   if (method === "self_pickup") return ui("free");
-  return "200–400 ₴";
+  return "300–500 ₴";
 }
 
 function optionTitle<T extends { value: string; title: string }>(
@@ -249,9 +250,9 @@ export function CheckoutView() {
   // В уведомлениях сохраняются исходные подписи.
   const optionLabels: Record<string, string> = {
     "Нова Пошта — відділення": ui("branch"),
-    "200–400 ₴ · 1–3 дні": ui("branchTime"),
+    "300–500 ₴ · 1–3 дні": ui("branchTime"),
     "Нова Пошта — кур'єр": ui("courier"),
-    "200–400 ₴ · 1–2 дні": ui("courierTime"),
+    "300–500 ₴ · 1–2 дні": ui("courierTime"),
     "Самовивіз з шоуруму": ui("pickupShowroom"),
     "Безкоштовно · за попереднім записом": ui("pickupNote"),
     "Карта (MonoPay)": ui("card"),
@@ -261,7 +262,7 @@ export function CheckoutView() {
     "Розстрочка": ui("installments"),
     "ПриватБанк, Monobank, ПУМБ чи А-Банк": ui("banks"),
     "Частинами Monobank": ui("monoParts"),
-    "4 платежі без %": ui("fourPayments"),
+    "3 платежі без комісії": ui("threePayments"),
     "Частинами ПриватБанк": ui("privatParts"),
     "до 9 платежів": ui("ninePayments"),
     "Частинами ПУМБ": ui("pumbParts"),
@@ -275,6 +276,7 @@ export function CheckoutView() {
   const { items: cartItems, totalUah, clear } = useCartStore();
   const router = useRouter();
   const locale = useLocale();
+  const deviceLabels = useDeviceLabels();
   const searchParams = useSearchParams();
   const cartTotal = totalUah();
 
@@ -1205,11 +1207,11 @@ export function CheckoutView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-display text-sm font-bold uppercase">
-                    {catalogLabel(locale, item.name)}
+                    {deviceLabels(item).name}
                   </div>
                   {item.colorName && (
                     <div className="mt-0.5 text-[10px] text-muted-foreground">
-                      {ui("color")} {catalogLabel(locale, item.colorName)}
+                      {ui("color")} {deviceLabels(item).color}
                     </div>
                   )}
                   {item.options && item.options.length > 0 && (

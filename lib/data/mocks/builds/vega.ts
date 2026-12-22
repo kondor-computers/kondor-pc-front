@@ -11,7 +11,7 @@ export const vega: Build = {
   storage: { size: "500 GB", type: "NVMe" },
   priceUah: 34990,
   monobankInstallments: { months: 4, perMonthUah: 8748 },
-  buildTimeText: "· Збираємо за 3 дні",
+  buildTimeText: "· Збираємо за 3–5 робочих днів",
   images: [],
   fpsData: [
     { gameSlug: "cs2", resolution: "1080p", preset: "high", fps: 380 },

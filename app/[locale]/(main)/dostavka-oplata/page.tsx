@@ -40,14 +40,14 @@ export default async function DeliveryPaymentPage({ params: localeParams }: { pa
     {
       icon: Truck,
       title: ui("branch"),
-      price: "200–400 ₴",
+      price: "300–500 ₴",
       term: ui("threeDays"),
       note: ui("nationwide"),
     },
     {
       icon: Package,
       title: ui("courier"),
-      price: "200–400 ₴",
+      price: "300–500 ₴",
       term: ui("twoDays"),
       note: ui("byAddress"),
     },

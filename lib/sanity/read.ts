@@ -1,3 +1,6 @@
+import { baseComponents, renderPrices, type Copy } from "./localCommerce";
+import type { CartLabels } from "./DeviceLabels";
+
 import { existsSync, readFileSync } from "node:fs";
 import { contentLanguage, translateSnapshot, type Preview } from "./localTranslation";
 import type { SanityClient } from "@sanity/client";
@@ -22,14 +25,50 @@ function loadPreview() {
   return preview;
 }
 
-function localResult(result: unknown) {
-  const data = contentLanguage().locale === "ru" ? loadPreview() : undefined;
-  return data ? translateSnapshot(result, data) : structuredClone(result);
+type ShopCopy = { version: 1; uk: Copy; ru: Copy; devices: Preview; cart: CartLabels; preorder: Record<string, [string,string]> };
+let shop: ShopCopy | null | undefined;
+function loadShop() {
+  if (!isolated) return null;
+  if (shop !== undefined) return shop;
+  const path = ".local/shop-copy.json";
+  if (!existsSync(path)) return shop = null;
+  const data = JSON.parse(readFileSync(path, "utf8")) as ShopCopy;
+  if (data.version !== 1) throw Error("Неизвестная версия словаря магазина");
+  const builds = loadEntries().find(e => Array.isArray(e.result) && e.result[0]?.assemblyDays)?.result;
+  if (!Array.isArray(builds)) throw Error("Нет цен в снимке каталога");
+  return shop = { ...data, uk: renderPrices(data.uk, builds), ru: renderPrices(data.ru, builds) };
+}
+
+export function deviceCartLabels() {
+  return loadShop()?.cart ?? {};
+}
+
+function localResult(result: unknown, isDevice = false) {
+  const language = contentLanguage().locale;
+  const data = loadShop();
+  if (isDevice) {
+    const product = language === "ru" && data
+      ? translateSnapshot(result, data.devices, true)
+      : structuredClone(result);
+    // В проекции Devices обе даты предзаказа относятся к одной ревизии.
+    if (product && typeof product === "object" && "id" in product && "preordertext" in product) {
+      const pair = data?.preorder[String(product.id)];
+      if (pair) product.preordertext = pair[language === "ru" ? 1 : 0];
+    }
+    return product;
+  }
+  if (!data) {
+    const fallback = language === "ru" && loadPreview();
+    return fallback ? translateSnapshot(result, fallback) : structuredClone(result);
+  }
+  return baseComponents(translateSnapshot(result, {version:1, common:data[language], byId:{}}));
 }
 
 export function localSeoSources() {
   if (!isolated) throw new Error("Снимок доступен только локально");
-  return { entries: loadEntries(), preview: loadPreview() };
+  const data = loadShop();
+  const preview: Preview | undefined = data ? {version:1, common:data.ru, byId:data.devices.byId} : loadPreview();
+  return { entries: loadEntries(), preview };
 }
 
 function loadEntries() {
@@ -47,7 +86,7 @@ function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
   const project = client.config().projectId!;
   const fetchLocal = async (query: string, params: Params = {}) => {
     const row = find(project, query, params);
-    if (row) return localResult(row.result);
+    if (row) return localResult(row.result, client === devices);
     // Для двух отсутствующих проекций достаточно сохранённых карточек.
     if (query === ALL_BLOG_POST_SLUGS_QUERY) {
       const posts = find(project, ALL_BLOG_POSTS_QUERY, {})?.result as { slug: string }[];

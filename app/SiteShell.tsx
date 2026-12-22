@@ -1,3 +1,5 @@
+import { deviceCartLabels } from "@/lib/sanity/read";
+import { DeviceLabelProvider } from "@/lib/sanity/DeviceLabels";
 import { SITE_URL } from "@/lib/seo/constants";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -101,8 +103,10 @@ export default async function SiteShell({
           <Suspense fallback={null}>
             <ScrollTopOnNavigate />
           </Suspense>
-          {children}
-          <LazyCartDrawer />
+          <DeviceLabelProvider value={deviceCartLabels()}>
+            {children}
+            <LazyCartDrawer />
+          </DeviceLabelProvider>
           <LazyScrollToTop />
           {/* No-JS fallback: scroll-reveal relies on IntersectionObserver, which
               never runs without JS, leaving content at opacity: 0. There is no

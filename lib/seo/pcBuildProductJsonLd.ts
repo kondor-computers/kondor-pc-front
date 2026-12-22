@@ -89,7 +89,7 @@ function buildAdditionalProperties(
     {
       "@type": "PropertyValue",
       name: ru ? "Срок сборки" : "Термін збірки",
-      value: String(build.assemblyDays),
+      value: build.assemblyDays === 3 ? "3–5" : String(build.assemblyDays),
       unitCode: "DAY",
     },
     {
@@ -154,7 +154,8 @@ export function pcBuildProductJsonLd(
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: 0,
+          minValue: 300,
+          maxValue: 500,
           currency: "UAH",
         },
         shippingDestination: {
