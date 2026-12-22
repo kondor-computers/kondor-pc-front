@@ -17,6 +17,19 @@ function paths(doc: WebhookPayload): string[] {
   return keys(pathsForDocument(doc));
 }
 
+it("сбрасывает обе версии, включая внутренний путь UA и карту, без копий API", () => {
+  for (const [_type, path] of [["build","/pk"],["item","/catalog"],["blogPost","/blog"],["page","/promo"]]) {
+    const doc = { _type, slug: "test", pathPrefix: "promo" as const };
+    const result = keys(pathsForDocument(doc, true));
+    expect(result).toEqual(expect.arrayContaining([
+      "path:/uk" + path + "/test", "path:/ru" + path + "/test", "path:/sitemap.xml",
+    ]));
+    expect(result.some(k => /\/(ru|uk)\/api\//.test(k))).toBe(false);
+    expect(paths(doc)).not.toContain("path:/ru" + path + "/test");
+  }
+  expect(pathsForDocument({_type:"unknown"}, true)).toEqual([]);
+});
+
 describe("revalidateTargets: типи, що були раніше (поведінка не змінена)", () => {
   it("build зі slug скидає конкретну сторінку збірки, а не весь сегмент /pk/[slug]", () => {
     const doc = { _type: "build", slug: "vega" };

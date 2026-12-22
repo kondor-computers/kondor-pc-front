@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = JSON.parse(
-  readFileSync(new URL("../.local/published.json", import.meta.url), "utf8"),
+  // Для отдельного стенда сравниваем с выгрузкой цен именно этого запуска.
+  readFileSync(process.env.KONDOR_SEO_SOURCE || new URL("../.local/published.json", import.meta.url), "utf8"),
 );
 const offers = new Map();
 for (const { result, params } of source) {

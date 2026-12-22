@@ -9,7 +9,7 @@ const shared: Record<string, string> = {
   page: 'pathPrefix,publishedAt,expiresAt',
   blogPost: 'author{_ref}',
   homePcTasksSection: 'items[]{_key,name,games[]{_ref}}',
-  item: 'cat{_ref},badge{_ref},preorder,outOfStock',
+  item: 'cat{_ref},badge{_ref},preorder,outOfStock,showonmain',
   category: 'pos,items[]{_ref}',
 }
 function projection(types: typeof pc, device: boolean) {

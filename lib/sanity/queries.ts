@@ -126,6 +126,14 @@ export const ITEM_BY_SLUG = groq`
 }
 `;
 
+/** В прямом режиме применяем тот же отбор, что и в ALL_ITEMS.
+ * Старый запрос остаётся ключом для локальных снимков. */
+export const CATALOG_ITEM_BY_SLUG = groq`
+*[_type == "item" && showonmain != true && slug == $slug][0] {
+  ${DETAIL_PROJECTION}
+}
+`;
+
 /** Accessories pool — items flagged for addon display. Used on PC pages. */
 export const ADDON_ITEMS = groq`
 *[_type == "item" && showonaddons == true][0...12] {

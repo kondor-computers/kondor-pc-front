@@ -15,6 +15,18 @@ function build() {
 const card = { slug: "alpha", shortTagline: "Ігровий ПК", priceUah: 1234 };
 
 describe("Данные обеих CMS без словаря предпросмотра", () => {
+  it("оставляет свежую подпись UA и подставляет цены в шаблоны обеих версий", () => {
+    const doc = build();
+    expect(createCmsReader([doc], {}).project({...card,shortTagline:"Нові дані"}, "uk", "build"))
+      .toMatchObject({shortTagline:"Нові дані"});
+    doc.shortTagline += " [[alpha]]";
+    doc.ru.shortTagline = "Игровой ПК [[alpha]]";
+    Object.assign(doc.ru, review(doc, "approved"));
+    const cms = createCmsReader([doc], {}, s => s.replace("[[alpha]]", "1234"));
+    const source = {...card, shortTagline:doc.shortTagline};
+    expect(cms.project(source, "uk", "build")).toMatchObject({shortTagline:"Ігровий ПК 1234"});
+    expect(cms.project(source, "ru", "build")).toMatchObject({shortTagline:"Игровой ПК 1234"});
+  });
   it.each(["draft", "review", "missing", "stale", "edited"])("при статусе %s сохраняет UA без RU в ссылках и карте", status => {
     const doc = build();
     if (status === "stale") doc.shortTagline += "!";

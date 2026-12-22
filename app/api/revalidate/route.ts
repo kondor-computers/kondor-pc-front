@@ -1,4 +1,4 @@
-import { isolated } from "@/lib/isolation";
+import { isolated, publishedRu } from "@/lib/isolation";
 import { localApi } from "@/lib/localApi";
 import { isValidSignature, SIGNATURE_HEADER_NAME } from "@sanity/webhook";
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   }
 
   const tags = tagsForDocument(payload);
-  const paths = pathsForDocument(payload);
+  const paths = pathsForDocument(payload, publishedRu);
 
   if (tags.length === 0 && paths.length === 0) {
     return NextResponse.json({

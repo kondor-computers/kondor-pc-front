@@ -16,7 +16,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { formatUah } from "@/lib/format";
 import type { Build, BuildFpsEntry, BuildSpecShort, ConfigGroup, ConfigOption } from "@/types/build";
@@ -155,8 +155,6 @@ export function ProductConfiguratorProvider({
   build: Build;
   children: ReactNode;
 }) {
-  const router = useRouter();
-
   const [selections, setSelections] = useState<Record<string, string>>(() =>
     defaultSelections(build),
   );
@@ -189,11 +187,11 @@ export function ProductConfiguratorProvider({
     const query = sp.toString();
     const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
     const current = `${window.location.pathname}${window.location.search}`;
-    // Avoid no-op navigations: they still trigger Next.js route updates
-    // and can cause repeated server requests in development.
     if (next === current) return;
-    router.replace(next, { scroll: false });
-  }, [selections, build.configurableOptions, defaults, router]);
+    // Опции вычисляются в браузере. Обновляем адрес без ожидания ответа
+    // сервера, чтобы переключатель языка сразу получил текущую конфигурацию.
+    window.history.replaceState(null, "", next + window.location.hash);
+  }, [selections, build.configurableOptions, defaults]);
 
   const setGroup = useCallback((groupId: string, optionId: string) => {
     setSelections((prev) => ({ ...prev, [groupId]: optionId }));

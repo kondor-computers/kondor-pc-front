@@ -42,5 +42,7 @@ export async function publishedCms(shop: Source, accessories: Source, approvals:
   validate(items, devices);
   const docs = [...main, ...items];
   if (new Set(docs.map(d => d._id)).size !== docs.length) throw Error("Повтор ID между CMS");
-  return createCmsReader(docs, approvals, priceRenderer(prices));
+  // Как в ALL_ITEMS, баннеры главной Devices не являются карточками магазина.
+  return createCmsReader(docs.filter(d => d._type !== "item" || d.showonmain !== true),
+    approvals, priceRenderer(prices));
 }

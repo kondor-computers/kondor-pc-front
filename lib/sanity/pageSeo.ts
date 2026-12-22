@@ -8,7 +8,7 @@ import { localCms } from "./read";
  */
 import type { Metadata } from "next";
 import type { PageSeo } from "@/types/blogPost";
-import { DEFAULT_SOCIAL_IMAGE_URL } from "@/lib/seo/constants";
+import { DEFAULT_SOCIAL_IMAGE_URL, SITE_URL } from "@/lib/seo/constants";
 import { contentLanguage } from "./localTranslation";
 import { alternatesFor, noIndex } from "@/lib/seo/routes";
 import { hasLanguagePair } from "@/lib/seo/pairs";
@@ -106,6 +106,7 @@ export function buildPageMetadata({
         };
 
   return {
+    metadataBase: new URL(SITE_URL),
     // Absolute title — root layout `template` must not append "· Kondor PC" again.
     title: { absolute: metaTitle },
     description: metaDescription,

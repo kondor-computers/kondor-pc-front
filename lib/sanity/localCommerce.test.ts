@@ -28,6 +28,9 @@ describe("Условия и цены из каталога", () => {
     expect(fixed[0].components[0].displayName).toContain("16 GB DDR4");
     expect(fixed[1].components[0]).toEqual(ram);
     expect(fixed[0].ramOptions[0]).toEqual(ram);
+    const updated = [{slug:"hyper",shortTagline:"ПК",components:[{...ram}],
+      ramOptions:[{isDefault:true,ramDoc:{capacityGb:32}}]}];
+    expect(baseComponents(updated)[0].components[0]).toEqual(ram);
   });
   it("берёт исходный перевод Devices по ID, не исправляет текст поставщика и не меняет цены", () => {
     const item = {id:"device",chars:[{name:"Матеріал",char:"Варіант"}],price:2999,color:"Чорний",slug:"type"};

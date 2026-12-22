@@ -1,5 +1,6 @@
 import { createClient } from "@sanity/client";
-import createImageUrlBuilder, {
+import {
+  createImageUrlBuilder,
   type SanityImageSource,
 } from "@sanity/image-url";
 

@@ -1,4 +1,4 @@
-// Тексты и цены принадлежат одному локальному снимку. Шаблоны ссылаются
+// Тексты и цены принадлежат одному каталогу. Шаблоны ссылаются
 // на slug и идентификаторы опций, а не на позицию товара в выдаче.
 type Option = {
   id: string;
@@ -64,6 +64,11 @@ export function baseComponents<T>(result: T): T {
     if (!b?.components || !b.shortTagline) continue;
     const ram = b.slug === "hyper";
     if (!ram && b.slug !== "skyon") continue;
+    // Когда конфигурация в CMS изменится, приоритет у нового базового варианта.
+    const options = ram ? b.ramOptions : b.gpuOptions;
+    const selected = options?.find((o: {isDefault?: boolean}) => o.isDefault);
+    if (selected && (ram ? selected.ramDoc?.capacityGb !== 16 :
+      selected.gpuDoc?.model !== "Radeon RX 9070 16GB")) continue;
     const part = b.components.find((c: {category: string}) => c.category === (ram ? "ram" : "gpu"));
     if (!part) continue;
     if (ram && part.displayName === "32 GB DDR4 3200 MHz (2×16 GB)") {

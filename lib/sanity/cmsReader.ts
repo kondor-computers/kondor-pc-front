@@ -20,7 +20,7 @@ function corresponding(source: Data[], targets: Data[], index: number) {
 
 // Переносим только разрешённые поля, уже присутствующие в проекции магазина.
 // Не распространяем ru, служебные поля и не заменяем объекты/ссылки целиком.
-function applyField(source: Data, target: Data, at: Segment[], value: string) {
+function applyField(source: Data, target: Data, at: Segment[], transform: (value: string) => string) {
   let from = source, to = target;
   for (let i = 0; i < at.length - 1; i++) {
     const key = at[i];
@@ -38,7 +38,8 @@ function applyField(source: Data, target: Data, at: Segment[], value: string) {
     }
   }
   const last = at[at.length - 1];
-  if (typeof to[last] === "string") to[last] = value;
+  const current = to[last];
+  if (typeof current === "string") to[last] = transform(current);
 }
 
 export function createCmsReader(
@@ -102,7 +103,9 @@ export function createCmsReader(
         // Идентификаторы опций корзины остаются на языке оригинала.
         if (t.field === "warrantyOptions" && t.at.at(-1) === "label" ||
             doc._type === "buildAddon" && t.field === "title") continue;
-        applyField(doc, target, t.at, render(ru ? t.value : t.original));
+        // Исходная проекция UA может быть новее переводов в кеше.
+        // В ней меняются только шаблоны с ценами.
+        applyField(doc, target, t.at, ru ? () => render(t.value) : render);
       }
     }
     function one(target: Data) {

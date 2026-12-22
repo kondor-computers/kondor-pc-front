@@ -155,10 +155,12 @@ function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
   if (publishedRu) {
     const fetchPublished = async (query: string, params: Params = {}, options?: FilteredResponseQueryOptions) => {
       const result = await client.fetch(query, params, options);
-      // API, фиды, статические параметры и украинские страницы сохраняют исходные данные.
-      if (contentLanguage().locale !== "ru") return result;
-      const cms = await loadPublished();
-      return projectCms(cms, {project: client.config().projectId!, query, params, result});
+      // Только страницы после initLocale. API, фиды и статические параметры
+      // не зависят от готовности переводов и получают исходные данные.
+      const ru = contentLanguage().locale === "ru";
+      const cms = ru ? await loadPublished() : requestCms().reader;
+      if (!cms || (!ru && client === devices)) return result;
+      return baseComponents(projectCms(cms, {project: client.config().projectId!, query, params, result}));
     };
     return { fetch: fetchPublished as SanityClient["fetch"] };
   }

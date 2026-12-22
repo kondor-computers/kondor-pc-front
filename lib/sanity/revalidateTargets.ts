@@ -137,7 +137,7 @@ export function tagsForDocument(doc: WebhookPayload): string[] {
  * (Див. «ВАЖЛИВО 2» вгорі файлу: такі сегментні шляхи для сторінок у `(main)`
  * зараз нічого не скидають — працюють теги й конкретні шляхи.)
  */
-export function pathsForDocument(doc: WebhookPayload): PathTarget[] {
+export function pathsForDocument(doc: WebhookPayload, bilingual = false): PathTarget[] {
   const paths: PathTarget[] = [];
   const { _id, _type, slug, pathPrefix } = doc;
 
@@ -212,6 +212,18 @@ export function pathsForDocument(doc: WebhookPayload): PathTarget[] {
   if (_id && _id in SITE_SEO_CONFIG) {
     const config = SITE_SEO_CONFIG[_id as keyof typeof SITE_SEO_CONFIG];
     paths.push({ path: config.path, type: "page" });
+  }
+
+  if (bilingual && tagsForDocument(doc).length) {
+    // У Next.js ключи страниц после rewrite содержат и префикс /uk.
+    // При отзыве перевода сбрасываем также альтернативные ссылки и карту.
+    for (const {path, type} of paths.slice()) {
+      if (type === "layout" || path.startsWith("/api/") || path.includes("[")) continue;
+      for (const prefix of ["/uk", "/ru"]) {
+        paths.push({path: prefix + (path === "/" ? "" : path)});
+      }
+    }
+    paths.push({path: "/sitemap.xml"});
   }
 
   // De-dupe (same path can be pushed by multiple branches).

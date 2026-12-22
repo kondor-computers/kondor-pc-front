@@ -42,6 +42,16 @@ it("не принимает черновики, версии и смешанны
   await expect(publishedCms(...clients([],[{_id:"a",_type:"build"}]),{})).rejects.toThrow();
 });
 
+it("баннер Devices с тем же адресом не блокирует товар и не попадает в корзину", async () => {
+  const item = {_type:"item", _id:"m", name:"Миша", nameRu:"Мышь", slug:"mouse"};
+  const banner = {...item, _id:"b", showonmain:true, nameRu:"Баннер"};
+  const approvals = {m:review(item,"approved"), b:review(banner,"approved")};
+  const cms = await publishedCms(...clients([], [item,banner]), approvals);
+  expect(cms.paired("/catalog/mouse")).toBe(true);
+  expect(cms.cart.mouse.name[1]).toBe("Мышь");
+  expect((await publishedCms(...clients([], [banner]), approvals)).paths()).toEqual([]);
+});
+
 it("общая игра без переводимого текста доступна, пустой перевод описания блокирует её",async()=>{
   for (const [extra, expected] of [[{},true],[{enabled:false},false],[{description:"Опис"},false]] as const) {
     const cms=await publishedCms(...clients([{_type:"game",_id:"game",...extra}],[]),{});
