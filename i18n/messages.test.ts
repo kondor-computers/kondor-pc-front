@@ -77,6 +77,14 @@ describe("Локализация интерфейса магазина", () => {
     }
   });
 
+  it("ответ о GTA VI отделяет прогноз от тестирования", () => {
+    for (const locale of ["uk", "ru"] as const) {
+      const answer = localizedFaqs(locale).find(f => f.key === "b-gta6")?.answer;
+      expect(answer).toMatch(/прогноз/i);
+      expect(answer).toMatch(/после тестирования|після тестування/i);
+    }
+  });
+
   it("статические FAQ и юридические страницы сохраняют идентификаторы и подстановки", () => {
     expect(Object.keys(faqRu).sort()).toEqual(FAQS.map(f => f.key).sort());
     expect(localizedFaqs("ru").map(f => f.key)).toEqual(localizedFaqs("uk").map(f => f.key));
