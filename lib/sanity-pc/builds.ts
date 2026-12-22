@@ -10,7 +10,6 @@ import type {
   Review,
 } from "@/types/build";
 import type { PageSeo } from "@/types/blogPost";
-import type { ContentNode } from "@/lib/data/types/content";
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
 import { portableTextToContent, portableTextToPlain } from "@/lib/sanity/portableText";
 import { normalizeSanityDatetime } from "@/lib/sanity/normalizeDatetime";

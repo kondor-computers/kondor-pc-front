@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { createLanguageDraft } from "@/i18n/useLanguageDraft";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { TechButton } from "@/components/shared/TechButton";
 import { GameTile } from "@/components/brand/GameTile";

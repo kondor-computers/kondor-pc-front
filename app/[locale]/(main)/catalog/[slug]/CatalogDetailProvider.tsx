@@ -69,7 +69,7 @@ export function CatalogDetailProvider({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const variants = item.coloropts || [];
+  const variants = useMemo(() => item.coloropts ?? [], [item.coloropts]);
   const [variantIdx, setVariantIdx] = useState(0);
   const [photoIdx, setPhotoIdx] = useState(0);
 

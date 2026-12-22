@@ -1,7 +1,7 @@
 import { TranslationProvider } from "@/i18n/available";
 import { deviceCartLabels, localCms } from "@/lib/sanity/read";
 import { DeviceLabelProvider } from "@/lib/sanity/DeviceLabels";
-import { SITE_URL } from "@/lib/seo/constants";
+import { DEFAULT_SOCIAL_IMAGE_URL, SITE_URL } from "@/lib/seo/constants";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
@@ -74,6 +74,7 @@ export const siteMetadata: Metadata = {
     type: "website",
     locale: "uk_UA",
     siteName: "Kondor PC",
+    images: [DEFAULT_SOCIAL_IMAGE_URL],
   },
   robots: isolated ? { index: false, follow: false } : {
     index: true,

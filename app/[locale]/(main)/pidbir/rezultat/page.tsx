@@ -15,7 +15,6 @@ import { getAllBuilds } from "@/lib/sanity-pc/builds";
 import {
   getAllGames,
   makeGameLabelMap,
-  makeGameShortLabelMap,
 } from "@/lib/sanity-pc/games";
 import type { Resolution } from "@/types/build";
 import { cn } from "@/lib/utils";
@@ -49,7 +48,6 @@ export default async function ResultPage({
     getAllGames(),
   ]);
   const gameLabels = makeGameLabelMap(gamesCatalog);
-  const gameShortLabels = makeGameShortLabelMap(gamesCatalog);
 
   const criteria = {
     games,

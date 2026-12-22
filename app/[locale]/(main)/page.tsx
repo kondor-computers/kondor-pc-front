@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { initLocale, type LocaleParams } from "@/i18n/page";
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
-import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { TrustStrip } from "@/components/shared/TrustStrip";

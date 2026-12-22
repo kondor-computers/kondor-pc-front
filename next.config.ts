@@ -30,6 +30,8 @@ const isolated = process.env.KONDOR_LOCAL_ONLY === "true" ||
   process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production";
 
 const nextConfig: NextConfig = {
+  // Вложенный проект имеет собственный lock-файл и независимые зависимости.
+  outputFileTracingRoot: __dirname,
   // Next 15 иначе заменяет 127.0.0.1 на localhost при внутреннем rewrite.
   skipMiddlewareUrlNormalize: isolated,
   env: {

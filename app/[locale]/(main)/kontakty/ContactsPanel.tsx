@@ -3,8 +3,6 @@ import {
   Phone,
   MessageSquare,
   Mail,
-  AtSign,
-  Send,
 } from "lucide-react";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import {
@@ -56,11 +54,9 @@ function ContactRow({
 }
 
 function ExternalLink({
-  icon: Icon,
   label,
   href,
 }: {
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   label: string;
   href: string;
 }) {
@@ -135,21 +131,18 @@ export async function ContactsPanel() {
           <div className="grid gap-2 sm:grid-cols-3">
             {siteContacts?.telegramChatUrl && (
               <ExternalLink
-                icon={MessageSquare}
                 label="Telegram"
                 href={ensureHttps(siteContacts.telegramChatUrl)}
               />
             )}
             {siteContacts?.instagramUrl && (
               <ExternalLink
-                icon={AtSign}
                 label="Instagram"
                 href={ensureHttps(siteContacts.instagramUrl)}
               />
             )}
             {siteContacts?.youtubeUrl && (
               <ExternalLink
-                icon={Send}
                 label="YouTube"
                 href={ensureHttps(siteContacts.youtubeUrl)}
               />

@@ -21,7 +21,7 @@ export function siteDisplayHost(url: string = SITE_URL): string {
   }
 }
 
-/** Default share image — `app/opengraph-image.jpg` served by Next.js. */
+/** Общая обложка из public доступна по одному адресу для обоих языков. */
 export const DEFAULT_SOCIAL_IMAGE_URL = `${SITE_URL}/opengraph-image.jpg`;
 
 /** Brand logo — `public/images/logo.png`. */

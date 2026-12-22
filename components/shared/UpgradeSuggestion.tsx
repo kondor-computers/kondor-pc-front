@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export function UpgradeSuggestion({ className }: { className?: string }) {
   const ui = useTranslations("ui");
   const { build, selections, select } = useProductConfigurator();
-  const groups = build.configurableOptions ?? [];
+  const groups = build.configurableOptions;
 
   const suggestion = useMemo(() => {
     type Candidate = {
@@ -32,7 +32,7 @@ export function UpgradeSuggestion({ className }: { className?: string }) {
       priceDelta: number;
     };
     const candidates: Candidate[] = [];
-    for (const group of groups) {
+    for (const group of groups ?? []) {
       if (group.selectionMode === "multiple" || group.id.startsWith("addon")) {
         continue;
       }

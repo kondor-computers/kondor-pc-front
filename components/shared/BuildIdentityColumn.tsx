@@ -7,8 +7,6 @@ import {
   Configurator,
   useProductConfigurator,
 } from "@/components/shared/ProductConfigurator";
-import { ContactManager } from "@/components/shared/ContactManager";
-import { UpgradeSuggestion } from "@/components/shared/UpgradeSuggestion";
 import type { BuildStatus } from "@/types/build";
 
 export function BuildIdentityColumn() {

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { CatalogParams } from "@/lib/catalog/queryParams";
 import { technicalQuery } from "@/lib/seo/routes";
 import { getTranslations } from "next-intl/server";
@@ -152,18 +153,20 @@ className="object-cover"
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                {/* Карточки гидратируются отдельно от интерактивных фильтров. */}
                 {filtered.map((b, i) => (
-                  <BuildCardStatic
-                    key={b.slug}
-                    build={b}
-                    pcGrid
-                    variant="full"
-                    gameLabels={gameLabels}
-                    gameShortLabels={gameShortLabels}
-                    highlightGames={highlightGames}
-                    fpsResolution={fpsResolution}
-                    priority={i < 2}
-                  />
+                  <Suspense key={b.slug} fallback={null}>
+                    <BuildCardStatic
+                      build={b}
+                      pcGrid
+                      variant="full"
+                      gameLabels={gameLabels}
+                      gameShortLabels={gameShortLabels}
+                      highlightGames={highlightGames}
+                      fpsResolution={fpsResolution}
+                      priority={i < 2}
+                    />
+                  </Suspense>
                 ))}
               </div>
             )}

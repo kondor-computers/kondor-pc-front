@@ -22,7 +22,6 @@ import {
   BUDGET_MAX,
   BUDGET_MIN,
   BUDGET_STEP,
-  DEFAULT_BUDGET,
   type CatalogFilters,
   type SortValue,
   countActiveFilters,
