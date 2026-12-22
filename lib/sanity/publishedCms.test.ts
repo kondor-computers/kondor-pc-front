@@ -35,6 +35,23 @@ it("читает две CMS, цены и допуски раздельно, бе
   expect(changed.paired("/catalog/mouse")).toBe(false);
 });
 
+it("при отключении RU сохраняет цены UA и после возврата восстанавливает пары", async () => {
+  const build = {_id:"a", _type:"build", slug:"atlas", shortTagline:"Від [[atlas]] ₴",
+    ru:{shortTagline:"От [[atlas]] ₴"}};
+  Object.assign(build.ru, review(build, "approved"));
+  const [shop, devices] = clients([build], []);
+  const card = {slug:"atlas", shortTagline:build.shortTagline};
+  const ua = await publishedCms(shop, devices, "ua-only");
+  expect(devices.fetch).not.toHaveBeenCalled();
+  expect(ua.project(card, "uk", "build")).toMatchObject({shortTagline:"Від 51 500 ₴"});
+  expect(ua.paths()).toEqual([]);
+  expect(ua.paired("/pk/atlas")).toBe(false);
+  expect(ua.project(card, "ru", "build")).toBeNull();
+  const restored = await publishedCms(shop, devices, "published");
+  expect(restored.paired("/pk/atlas")).toBe(true);
+  expect(restored.project(card, "ru", "build")).toMatchObject({shortTagline:"От 51 500 ₴"});
+});
+
 it("не принимает черновики, версии и смешанные источники", async () => {
   for (const id of ["drafts.a","versions.v.a"]) {
     await expect(publishedCms(...clients([{_id:id,_type:"game"}],[]),{})).rejects.toThrow();

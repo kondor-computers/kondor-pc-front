@@ -1,5 +1,5 @@
 import { SANITY_REVALIDATE_SECONDS } from "@/lib/sanity/revalidate";
-import { publishedRu } from "@/lib/isolation";
+import { publishedContent } from "@/lib/isolation";
 import { sanityClient } from "@/lib/sanity/read";
 import {
   CATEGORIES_WITH_ITEM_IDS,
@@ -72,7 +72,7 @@ export async function getItemBySlug(
   slug: string,
 ): Promise<CatalogProductDetail | null> {
   return sanityClient.fetch(
-    publishedRu ? CATALOG_ITEM_BY_SLUG : ITEM_BY_SLUG,
+    publishedContent ? CATALOG_ITEM_BY_SLUG : ITEM_BY_SLUG,
     { slug },
     {
       next: {

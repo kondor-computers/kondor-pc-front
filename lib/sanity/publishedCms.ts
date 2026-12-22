@@ -41,16 +41,21 @@ function publishedDevicePairs(items: Data[]): Approvals {
   return pairs;
 }
 
-export async function publishedCms(shop: Source, accessories: Source, devicePolicy: Approvals | "published") {
+export async function publishedCms(shop: Source, accessories: Source, devicePolicy: Approvals | "published" | "ua-only") {
   const [groups, items, prices] = await Promise.all([
     Promise.all(pcQueries.map(query => shop.fetch<Data[]>(query, {}, options(
       "sanity:pc:builds", "sanity:pc:games", "landings:all", "blog:posts",
       "blog:page", "site-seo", "sanity:homePcTasksSection")))),
-    accessories.fetch<Data[]>(devicesQuery, {}, options("sanity:items", "sanity:categories")),
+    devicePolicy === "ua-only" ? [] : accessories.fetch<Data[]>(devicesQuery, {}, options("sanity:items", "sanity:categories")),
     shop.fetch<Prices>(pricesQuery, {}, options("sanity:pc:builds")),
   ]);
   const main = groups.flat();
   validate(main, pc);
+  if (devicePolicy === "ua-only") {
+    // Украинские тексты используют шаблоны цен даже при полном отключении RU.
+    const reader = createCmsReader(main.map(doc => ({...doc, ru: undefined})), {}, priceRenderer(prices));
+    return {...reader, paired: () => false, paths: () => []};
+  }
   validate(items, devices);
   const docs = [...main, ...items];
   if (new Set(docs.map(d => d._id)).size !== docs.length) throw Error("Повтор ID между CMS");

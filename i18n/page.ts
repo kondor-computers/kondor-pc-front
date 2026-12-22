@@ -3,7 +3,7 @@ import { contentLanguage } from "@/lib/sanity/localTranslation";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { localEditor, publishedRu, ruEnabled } from "@/lib/isolation";
+import { localEditor, publishedContent, ruEnabled } from "@/lib/isolation";
 import { preparePublishedCms } from "@/lib/sanity/read";
 import { routing } from "./routing";
 
@@ -16,6 +16,6 @@ export async function initLocale(params: LocaleParams) {
   if (!hasLocale(routing.locales, locale) || (locale === "ru" && !ruEnabled)) notFound();
   setRequestLocale(locale);
   contentLanguage().locale = locale;
-  if (publishedRu) await preparePublishedCms();
+  if (publishedContent) await preparePublishedCms();
   return locale;
 }

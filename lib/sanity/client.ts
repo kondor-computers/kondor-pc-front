@@ -1,5 +1,5 @@
 import { createClient } from "@sanity/client";
-import { publishedRu } from "@/lib/isolation";
+import { publishedContent } from "@/lib/isolation";
 
 /**
  * Sanity client for Kondor Devices (аксесуари: клавіатури, миші, поверхні).
@@ -10,6 +10,6 @@ export const sanityClient = createClient({
   dataset: "production",
   apiVersion: "2024-01-01",
   // После сброса кеша Next.js читаем свежую ревизию, минуя кеш Sanity CDN.
-  useCdn: !publishedRu,
+  useCdn: !publishedContent,
   perspective: "published",
 });

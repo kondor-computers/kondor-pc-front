@@ -5,7 +5,7 @@ import type { CartLabels } from "./DeviceLabels";
 import { existsSync, readFileSync } from "node:fs";
 import { contentLanguage, translateSnapshot, type Preview } from "./localTranslation";
 import type { FilteredResponseQueryOptions, SanityClient } from "@sanity/client";
-import { isolated, localEditor, publishedRu } from "@/lib/isolation";
+import { isolated, localEditor, publishedContent, publishedRu } from "@/lib/isolation";
 import { publishedCms } from "./publishedCms";
 import { sanityPcClient as pc } from "@/lib/sanity-pc/client";
 import { sanityClient as devices } from "./client";
@@ -21,9 +21,9 @@ import { SITE_SEO_CONFIG } from "./siteSeoConfig";
 // Только при явном включении используем актуальные пары из CMS Devices.
 const devicePolicy = process.env.KONDOR_ACCEPT_DEVICES_49 === "1" ? "published" as const : {};
 const requestCms = cache((): { reader?: ReturnType<typeof createCmsReader> } => ({}));
-const loadPublished = cache(() => publishedCms(pc, devices, devicePolicy));
+const loadPublished = cache(() => publishedCms(pc, devices, publishedRu ? devicePolicy : "ua-only"));
 export async function preparePublishedCms() {
-  if (!publishedRu) return;
+  if (!publishedContent) return;
   const cms = await loadPublished();
   requestCms().reader = cms;
   return cms;
@@ -32,7 +32,7 @@ export async function preparePublishedCms() {
 // Имитация утверждения только на локальных копиях.
 let rehearsal: ReturnType<typeof createCmsReader> | undefined;
 export function localCms() {
-  if (publishedRu) return requestCms().reader;
+  if (publishedContent) return requestCms().reader;
   if (!isolated || process.env.KONDOR_CMS_REHEARSAL !== "1") return;
   if (localEditor) return readEditor();
   return rehearsal ??= createReader({});
@@ -148,7 +148,7 @@ function find(project: string, query: string, params: Params) {
 }
 
 function reader(client: SanityClient): Pick<SanityClient, "fetch"> {
-  if (publishedRu) {
+  if (publishedContent) {
     const fetchPublished = async (query: string, params: Params = {}, options?: FilteredResponseQueryOptions) => {
       const result = await client.fetch(query, params, options);
       // Только страницы после initLocale. API, фиды и статические параметры
