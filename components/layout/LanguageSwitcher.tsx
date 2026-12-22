@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { createContext, Suspense, useContext, useSyncExternalStore } from "react";
+import { createContext, Suspense, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { localePath } from "@/i18n/paths";
 import { isolated } from "@/lib/isolation";
 import { cn } from "@/lib/utils";
@@ -58,13 +58,25 @@ function Options({ suffix = "" }: { suffix?: string }) {
   );
 }
 
-function WithSearch() {
+// Пока Next получает параметры адреса, ссылка должна оставаться тем же DOM-узлом.
+// Иначе между нажатием и отпусканием мыши React успевает заменить ссылку.
+function SearchSync({ update }: { update: (value: string) => void }) {
   const search = useSearchParams().toString();
+  useEffect(() => update(search ? "?" + search : ""), [search, update]);
+  return null;
+}
+
+function Switcher() {
+  const [search, setSearch] = useState("");
   const hash = useSyncExternalStore(subscribe, () => location.hash, () => "");
-  return <Options suffix={(search ? "?" + search : "") + hash} />;
+  return (
+    <>
+      <Options suffix={search + hash} />
+      <Suspense fallback={null}><SearchSync update={setSearch} /></Suspense>
+    </>
+  );
 }
 
 export function LanguageSwitcher() {
-  if (!isolated) return null;
-  return <Suspense fallback={<Options />}><WithSearch /></Suspense>;
+  return isolated ? <Switcher /> : null;
 }
