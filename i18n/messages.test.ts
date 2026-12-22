@@ -59,6 +59,7 @@ describe("Локализация интерфейса магазина", () => {
 
   it("различает формы числительных", () => {
     const ui = translator("ru");
+    expect(`${ui("upToThree")} ${ui("warrantyYears")}`).toBe("до 3 лет гарантии");
     expect([1, 2, 5, 11, 21].map(days => ui("buildDays", { days }))).toEqual([
       "Соберём за 1 день", "Соберём за 2 дня", "Соберём за 5 дней",
       "Соберём за 11 дней", "Соберём за 21 день",
@@ -71,7 +72,7 @@ describe("Локализация интерфейса магазина", () => {
         name: "", phone: "", message: "", customerName: "", customerPhone: "", customerTelegram: "",
       }).error!.issues;
       expect(issues("uk").map(i => i.path)).toEqual(issues("ru").map(i => i.path));
-      expect(issues("ru")[0].message).toContain("Введите");
+      expect(issues("ru")[0].message).toBe(schema === contactFormSchema ? "Введи имя" : "Введи имя и фамилию");
       expect(issues("uk")[0].message).toContain("Введіть");
     }
   });
