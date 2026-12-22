@@ -5,7 +5,8 @@ import { SITE_URL } from "@/lib/seo/constants";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { isolated } from "@/lib/isolation";
+import { isolated, localEditor } from "@/lib/isolation";
+import { StagingRefresh } from "./StagingRefresh";
 import type { Metadata } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { ClickIdTracker } from "@/components/analytics/ClickIdTracker";
@@ -97,6 +98,7 @@ export default async function SiteShell({
       className={`${montserrat.variable} ${unbounded.variable} ${zenterSP.variable}`}
     >
       <body>
+        {localEditor && process.env.KONDOR_STAGE_PREVIEW === "1" && <StagingRefresh />}
         <NoScriptError locale={locale} />
         <NextIntlClientProvider locale={locale} messages={{ navigation, errors, ui }}>
           {!isolated && <GoogleTagManager gtmId={GTM_ID} />}
