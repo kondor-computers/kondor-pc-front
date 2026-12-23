@@ -10,12 +10,9 @@ export const DEFAULT_HIGHLIGHT_GAMES = ["cs2", "warzone", "cyberpunk"] as const;
 
 export type SortValue = "popular" | "price_asc" | "price_desc";
 
-/** Усі ігри та задачі — без фільтра по FPS; custom — обрані slug-и в URL. */
-export type GameFilterMode = "all" | "custom";
-
 export type CatalogFilters = {
   budget: [number, number];
-  gameFilterMode: GameFilterMode;
+  /** Порожній список означає «Усі ігри та задачі», без обмеження FPS. */
   gameSlugs: string[];
   resolution: "all" | Resolution;
   sort: SortValue;
@@ -46,8 +43,6 @@ export function parseFiltersFromParams(
     budget[1] = DEFAULT_BUDGET[1];
   }
 
-  const gamesKeyPresent = "games" in params;
-  const gameFilterMode: GameFilterMode = gamesKeyPresent ? "custom" : "all";
   const gameSlugs = listParam(params.games).filter(slug => validGameSlugs.has(slug));
 
   const resRaw = singleParam(params.res);
@@ -58,7 +53,7 @@ export function parseFiltersFromParams(
   const sort: SortValue =
     sortRaw === "price_asc" || sortRaw === "price_desc" ? sortRaw : "popular";
 
-  return { budget, gameFilterMode, gameSlugs, resolution, sort };
+  return { budget, gameSlugs, resolution, sort };
 }
 
 export function filtersToQueryString(filters: CatalogFilters): string {
@@ -70,7 +65,7 @@ export function filtersToQueryString(filters: CatalogFilters): string {
   if (filters.budget[1] !== DEFAULT_BUDGET[1]) {
     sp.set("max", String(filters.budget[1]));
   }
-  if (filters.gameFilterMode === "custom") {
+  if (filters.gameSlugs.length > 0) {
     sp.set("games", filters.gameSlugs.join(","));
   }
   if (filters.resolution !== "all") {
@@ -97,7 +92,7 @@ export function filterBuilds(
     );
   }
 
-  if (filters.gameFilterMode === "custom" && filters.gameSlugs.length > 0) {
+  if (filters.gameSlugs.length > 0) {
     const wantRes =
       filters.resolution === "all" ? undefined : filters.resolution;
     res = res.filter((b) =>
@@ -120,9 +115,7 @@ export function filterBuilds(
 export function countActiveFilters(filters: CatalogFilters): number {
   return (
     (filters.budget[0] > BUDGET_MIN || filters.budget[1] < BUDGET_MAX ? 1 : 0) +
-    (filters.gameFilterMode === "custom" && filters.gameSlugs.length > 0
-      ? 1
-      : 0) +
+    (filters.gameSlugs.length > 0 ? 1 : 0) +
     (filters.resolution !== "all" ? 1 : 0)
   );
 }
@@ -130,7 +123,7 @@ export function countActiveFilters(filters: CatalogFilters): number {
 export function highlightGamesForFilters(
   filters: CatalogFilters,
 ): string[] {
-  return filters.gameFilterMode === "custom" && filters.gameSlugs.length > 0
+  return filters.gameSlugs.length > 0
     ? filters.gameSlugs
     : [...DEFAULT_HIGHLIGHT_GAMES];
 }

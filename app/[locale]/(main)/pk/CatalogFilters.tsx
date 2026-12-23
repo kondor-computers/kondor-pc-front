@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useId, useOptimistic, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
@@ -33,7 +33,7 @@ const GAME_FILTER_CHECKBOX_CLASS =
 
 export function CatalogFilters({
   games,
-  filters,
+  filters: appliedFilters,
 }: {
   games: Game[];
   filters: CatalogFilters;
@@ -51,11 +51,21 @@ export function CatalogFilters({
     { value: "price_desc", label: ui("expensive") },
   ] as const;
   const router = useRouter();
+  const [filters, setPendingFilters] = useOptimistic(appliedFilters);
   const budgetLabelId = useId();
   const sortLabelId = useId();
   const [filtersExpanded, setFiltersExpanded] = useState(true);
   const [budget, setBudget] = useState(filters.budget);
   const budgetDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelBudgetUpdate = useCallback(() => {
+    if (budgetDebounceRef.current !== null) {
+      clearTimeout(budgetDebounceRef.current);
+      budgetDebounceRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelBudgetUpdate, [cancelBudgetUpdate]);
 
   useEffect(() => {
     setBudget(filters.budget);
@@ -64,42 +74,38 @@ export function CatalogFilters({
   const navigate = useCallback(
     (next: CatalogFilters) => {
       const query = filtersToQueryString(next);
-      router.replace(query ? `/pk?${query}` : "/pk", { scroll: false });
+      startTransition(() => {
+        setPendingFilters(next);
+        router.replace(query ? `/pk?${query}` : "/pk", { scroll: false });
+      });
     },
-    [router],
+    [router, setPendingFilters],
   );
 
   const patchFilters = useCallback(
     (patch: Partial<CatalogFilters>) => {
-      navigate({ ...filters, ...patch });
+      // Применяем ещё не отправленный бюджет вместе с новым выбором игр.
+      cancelBudgetUpdate();
+      navigate({ ...filters, budget, ...patch });
     },
-    [filters, navigate],
+    [budget, cancelBudgetUpdate, filters, navigate],
   );
 
   const resetFilters = useCallback(() => {
+    cancelBudgetUpdate();
     router.replace("/pk", { scroll: false });
-  }, [router]);
+  }, [cancelBudgetUpdate, router]);
 
-  const allGamesSelected = filters.gameFilterMode === "all";
+  const allGamesSelected = filters.gameSlugs.length === 0;
 
   const toggleGame = useCallback(
     (slug: string, checked: boolean) => {
       const gameSlugs = checked
         ? [...filters.gameSlugs, slug]
         : filters.gameSlugs.filter((s) => s !== slug);
-      patchFilters({ gameFilterMode: "custom", gameSlugs });
+      patchFilters({ gameSlugs });
     },
     [filters.gameSlugs, patchFilters],
-  );
-
-  const toggleAllGames = useCallback(
-    (checked: boolean) => {
-      patchFilters({
-        gameFilterMode: checked ? "all" : "custom",
-        gameSlugs: [],
-      });
-    },
-    [patchFilters],
   );
 
   const activeFilters = countActiveFilters(filters);
@@ -167,9 +173,7 @@ export function CatalogFilters({
                 if (!Array.isArray(v)) return;
                 const next: [number, number] = [v[0], v[1]];
                 setBudget(next);
-                if (budgetDebounceRef.current) {
-                  clearTimeout(budgetDebounceRef.current);
-                }
+                cancelBudgetUpdate();
                 budgetDebounceRef.current = setTimeout(() => {
                   patchFilters({ budget: next });
                 }, 350);
@@ -180,12 +184,11 @@ export function CatalogFilters({
           <div>
             <Label className="mb-2 block text-[11px] uppercase tracking-wider text-muted-foreground">
               {ui("gameOrTask")}
-              {filters.gameFilterMode === "custom" &&
-                filters.gameSlugs.length > 0 && (
-                  <span className="ml-1.5 normal-case tracking-normal text-foreground">
-                    ({filters.gameSlugs.length})
-                  </span>
-                )}
+              {!allGamesSelected && (
+                <span className="ml-1.5 normal-case tracking-normal text-foreground">
+                  ({filters.gameSlugs.length})
+                </span>
+              )}
             </Label>
             <ul className="scrollbar-thin-sidebar max-h-48 space-y-1 overflow-y-auto pr-0.5">
               <li>
@@ -193,15 +196,15 @@ export function CatalogFilters({
                   <Checkbox
                     className={GAME_FILTER_CHECKBOX_CLASS}
                     checked={allGamesSelected}
-                    onCheckedChange={toggleAllGames}
+                    onCheckedChange={() => {
+                      if (!allGamesSelected) patchFilters({ gameSlugs: [] });
+                    }}
                   />
                   <span className="flex-1">{ui("allGames")}</span>
                 </label>
               </li>
               {games.map((g) => {
-                const active = allGamesSelected
-                  ? true
-                  : filters.gameSlugs.includes(g.slug);
+                const active = filters.gameSlugs.includes(g.slug);
                 return (
                   <li key={g.slug}>
                     <label className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm transition hover:bg-accent/50">

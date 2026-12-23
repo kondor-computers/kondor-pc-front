@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { parseFiltersFromParams as accessories } from "./accessoryFilters";
-import { parseFiltersFromParams as pcs } from "./pkFilters";
+import {
+  countActiveFilters, filtersToQueryString, highlightGamesForFilters,
+  parseFiltersFromParams as pcs,
+} from "./pkFilters";
 import { technicalQuery } from "@/lib/seo/routes";
 
 const games = new Set(["cs2", "warzone"]);
@@ -22,8 +25,27 @@ describe("Параметры каталога из Next.js", () => {
     expect(technicalQuery(params)).toBe(true);
   });
 
-  it("сохраняет смысл пустых фильтров и явного отсутствия выбора", () => {
-    expect(pcs({ games: ["", " "] }, games)).toEqual(pcs({ games: "" }, games));
+  it("возвращает все игры для пустого или устаревшего списка", () => {
+    for (const value of ["", ["", " "], "unknown"]) {
+      const filters = pcs({ games: value }, games);
+      expect(filters).toEqual(pcs({}, games));
+      expect(countActiveFilters(filters)).toBe(0);
+      expect(filtersToQueryString(filters)).toBe("");
+    }
+  });
+
+  it("сохраняет остальные параметры при выборе игр и снятии последней отметки", () => {
+    const filters = pcs({ min: "40", res: "4k", sort: "price_desc" }, games);
+    for (const gameSlugs of [["cs2"], ["cs2", "warzone"], ["warzone"], []]) {
+      const query = new URLSearchParams(filtersToQueryString({ ...filters, gameSlugs }));
+      expect(query.get("games")).toBe(gameSlugs.length ? gameSlugs.join(",") : null);
+      const restored = pcs(Object.fromEntries(query), games);
+      expect(restored).toEqual({ ...filters, gameSlugs });
+      if (gameSlugs.length) expect(highlightGamesForFilters(restored)).toEqual(gameSlugs);
+    }
+  });
+
+  it("сохраняет смысл пустых фильтров аксессуаров и явного отсутствия выбора", () => {
     expect(accessories({ cat: ["", " "], avail: ["", ""] }, categories, bounds))
       .toEqual(accessories({}, categories, bounds));
     expect(accessories({ avail: ["", "none"] }, categories, bounds).availability).toEqual([]);
