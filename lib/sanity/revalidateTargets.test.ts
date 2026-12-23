@@ -40,6 +40,7 @@ describe("revalidateTargets: типи, що були раніше (поведі�
       "path:/api/feed/meta",
       "path:/api/feed/google",
       "path:/pk/vega",
+      "path:/sitemap.xml",
     ]);
   });
 
@@ -54,7 +55,7 @@ describe("revalidateTargets: типи, що були раніше (поведі�
       "sanity:addons",
       "sanity:item:glass-pad-black",
     ]);
-    expect(paths(doc)).toEqual(["page:/catalog", "path:/catalog/glass-pad-black"]);
+    expect(paths(doc)).toEqual(["page:/catalog", "path:/catalog/glass-pad-black", "path:/sitemap.xml"]);
   });
 
   it("item без slug скидає весь сегмент /catalog/[slug]", () => {
@@ -81,7 +82,7 @@ describe("revalidateTargets: типи, що були раніше (поведі�
         "landing:game-pc:cs2",
       ]),
     );
-    expect(paths(doc)).toEqual(["path:/game-pc/cs2"]);
+    expect(paths(doc)).toEqual(["path:/game-pc/cs2", "path:/sitemap.xml"]);
   });
 
   it("blogPost, blogPage, siteContacts, paymentRequisites, promoCode, homePcTasksSection", () => {
@@ -92,6 +93,7 @@ describe("revalidateTargets: типи, що були раніше (поведі�
     expect(paths({ _type: "blogPost", slug: "a" })).toEqual([
       "page:/blog",
       "path:/blog/a",
+      "path:/sitemap.xml",
     ]);
     expect(tagsForDocument({ _type: "blogPage" })).toEqual(["blog:page"]);
     expect(paths({ _type: "siteContacts" })).toEqual(["layout:/"]);

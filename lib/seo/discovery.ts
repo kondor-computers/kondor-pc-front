@@ -1,3 +1,4 @@
+import { legacyStorePaths } from "@/i18n/paths";
 import { SITE_URL } from "./constants";
 import { isActive, pageUrl } from "./routes";
 import { SITE_SEO_CONFIG } from "@/lib/sanity/siteSeoConfig";
@@ -21,7 +22,9 @@ export function sitemapXml(
   for (const [prefix, entries] of Object.entries(sections)) {
     for (const { slug, expiresAt } of entries) {
       if (!slug || !isActive(expiresAt, now) || /[\\/?#\s]|^\.{1,2}$/.test(slug)) continue;
-      paths.add("/" + prefix + "/" + slug);
+      // Известные 308 обрабатываются до маршрута товара, даже если CMS вернёт старый slug.
+      const path = "/" + prefix + "/" + slug;
+      if (!legacyStorePaths.has(path) && !/%(?:2e|2f|5c)/i.test(slug)) paths.add(path);
     }
   }
 

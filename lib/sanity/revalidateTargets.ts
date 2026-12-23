@@ -223,6 +223,12 @@ export function pathsForDocument(doc: WebhookPayload, bilingual = false): PathTa
         paths.push({path: prefix + (path === "/" ? "" : path)});
       }
     }
+  }
+
+  // Даже при выключенном RU публикация, смена адреса и удаление меняют карту.
+  // При удалении slug может отсутствовать, в том числе у Devices.
+  if ((bilingual && tagsForDocument(doc).length) ||
+      _type === "build" || _type === "item" || _type === "blogPost" || _type === "page") {
     paths.push({path: "/sitemap.xml"});
   }
 

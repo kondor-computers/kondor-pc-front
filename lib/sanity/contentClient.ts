@@ -1,3 +1,4 @@
+import { publishedContent } from "@/lib/isolation";
 import { createClient } from "@sanity/client";
 import {
   createImageUrlBuilder,
@@ -18,7 +19,8 @@ export const contentClient = createClient({
   dataset: process.env.NEXT_PUBLIC_SANITY_CONTENT_DATASET || "production",
   apiVersion:
     process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-05-01",
-  useCdn: true,
+  // После сброса Data Cache не сохраняем устаревшую копию из CDN Sanity.
+  useCdn: !publishedContent,
   perspective: "published",
 });
 

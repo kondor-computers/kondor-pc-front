@@ -1,5 +1,4 @@
 import { connection } from "next/server";
-import { localEditor, isolated } from "@/lib/isolation";
 import { contentClient, preparePublishedCms } from "@/lib/sanity/read";
 import { LANDING_SLUGS_BY_PREFIX } from "@/lib/sanity/landingQueries";
 import { getAllBlogPostSlugs } from "@/lib/sanity/blogFetchers";
@@ -13,13 +12,15 @@ function landings(prefix: "game-pc" | "promo") {
     LANDING_SLUGS_BY_PREFIX,
     { prefix },
     {
-      next: { tags: ["sitemap", "landings"], revalidate: 3600 },
+      next: { tags: ["sitemap", "landings:all"], revalidate: 3600 },
     },
   );
 }
 
 export async function GET() {
-  if (localEditor) await connection();
+  // При каждом чтении заново проверяем сроки акций и доступность переводов.
+  // Запросы к CMS остаются в Data Cache с тегами для сброса вебхуком.
+  await connection();
   try {
     const [pk, catalog, articles, games, promo, cms] = await Promise.all([
       getBuildSlugs(),
@@ -42,9 +43,7 @@ export async function GET() {
     return new Response(xml, {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": isolated
-          ? "no-store"
-          : "public, s-maxage=3600, stale-while-revalidate=3600",
+        "Cache-Control": "no-store",
       },
     });
   } catch {
