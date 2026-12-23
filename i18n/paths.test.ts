@@ -38,6 +38,12 @@ describe("Ссылки из CMS в FAQ и статьях", () => {
     expect(faqText(link, "uk")).toBe(LOCAL_ORIGIN + to + "?a=1#test");
   });
 
+  it("сохраняет категорию, параметры и фрагмент старой ссылки", () => {
+    const link = "/ru/catalog/mishi-kondor/?ref=blog&cat=old#items";
+    expect(storeHref(link)).toBe("/catalog?cat=mishi&ref=blog#items");
+    expect(storeHref("/catalog/igrovi-poverhni")).toBe("/catalog?cat=igrovi-poverhni");
+  });
+
   it("не меняет чужие домены и пути с похожим названием", () => {
     const other = "https://www.kondorpc.com.ua.example.org/game-pc/stalker2";
     expect(faqText(other, "ru")).toBe(other);

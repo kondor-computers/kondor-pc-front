@@ -1,3 +1,4 @@
+import { merchantTerms } from "@/lib/seo/merchantTerms";
 import { faqText } from "@/i18n/faqLinks";
 import { seoLocale } from "@/lib/seo/locale";
 import type { Build, Faq } from "@/types/build";
@@ -151,16 +152,21 @@ export function catalogProductJsonLd(
     "@id": url + "#product",
     url,
     name: item.name,
-    ...(item.description ? { description: item.description } : {}),
+    description: item.description?.trim() || [
+      item.generalname || item.category?.name,
+      item.name,
+      ...item.chars.filter(row => row.name && row.char).slice(0, 3)
+        .map(row => row.name + ": " + row.char),
+    ].filter(Boolean).join(". "),
     ...(options?.imageUrl ? { image: options.imageUrl } : {}),
     brand: { "@type": "Brand", name: "Kondor PC" },
     sku: item.id,
-    category: item.category?.name,
     offers: {
       "@type": "Offer",
       url,
       priceCurrency: "UAH",
       price: String(price),
+      ...merchantTerms(),
       availability: item.outOfStock
         ? "https://schema.org/OutOfStock"
         : item.preorder

@@ -2,7 +2,7 @@ import { listParam, singleParam, type CatalogParams } from "./queryParams";
 import type { Build, Resolution } from "@/types/build";
 
 export const BUDGET_MIN = 20;
-export const BUDGET_MAX = 200;
+export const BUDGET_MAX = 250;
 export const BUDGET_STEP = 5;
 export const DEFAULT_BUDGET: [number, number] = [BUDGET_MIN, BUDGET_MAX];
 

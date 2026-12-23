@@ -1,3 +1,4 @@
+import { merchantTerms } from "@/lib/seo/merchantTerms";
 import { seoLocale } from "@/lib/seo/locale";
 import type { Build, Resolution } from "@/types/build";
 import { SITE_URL } from "@/lib/seo/constants";
@@ -120,7 +121,6 @@ export function pcBuildProductJsonLd(
   const siteUrl = normalizeSiteUrl();
   const productUrl = seoLocale().url("/pk/" + build.slug);
   const gameLabels = options?.gameLabels ?? {};
-  const handlingMaxDays = Math.max(build.assemblyDays + 2, build.assemblyDays);
 
   return {
     "@context": "https://schema.org",
@@ -138,7 +138,6 @@ export function pcBuildProductJsonLd(
     manufacturer: {
       "@id": `${siteUrl}/#organization`,
     },
-    category: seoLocale().ru ? "Игровой ПК" : "Ігровий ПК",
     additionalProperty: buildAdditionalProperties(build, gameLabels),
     offers: {
       "@type": "Offer",
@@ -150,42 +149,7 @@ export function pcBuildProductJsonLd(
       seller: {
         "@id": `${siteUrl}/#organization`,
       },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingRate: {
-          "@type": "MonetaryAmount",
-          minValue: 300,
-          maxValue: 500,
-          currency: "UAH",
-        },
-        shippingDestination: {
-          "@type": "DefinedRegion",
-          addressCountry: "UA",
-        },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            minValue: build.assemblyDays,
-            maxValue: handlingMaxDays,
-            unitCode: "DAY",
-          },
-          transitTime: {
-            "@type": "QuantitativeValue",
-            minValue: 1,
-            maxValue: 3,
-            unitCode: "DAY",
-          },
-        },
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "UA",
-        returnPolicyCategory:
-          "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 14,
-        returnMethod: "https://schema.org/ReturnByMail",
-      },
+      ...merchantTerms(build.assemblyDays),
     },
   };
 }

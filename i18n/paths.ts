@@ -11,6 +11,15 @@ export function localePath(path: string, locale: Locale) {
 // Устаревшие ссылки в опубликованных текстах обеих CMS. Меняем только
 // точные пути при выводе, сохраняя параметры и фрагменты.
 export const legacyStorePaths: ReadonlyMap<string, string> = new Map([
+  ["/catalog/mishi-kondor", "/catalog?cat=mishi"],
+  ["/catalog/igrovi-poverhni", "/catalog?cat=igrovi-poverhni"],
+  ["/catalog/klaviaturi-orion", "/catalog?cat=klaviaturi"],
+  ["/catalog/kondor-orion", "/catalog/kondor-orion-classic"],
+  ["/catalog/kondor-moonlight-x-grey", "/catalog/kondor-moonlight-x-b"],
+  ["/catalog/kondor-starlight-magnetic", "/catalog?cat=klaviaturi"],
+  ["/catalog/kondor-surface-xxl1", "/catalog?cat=igrovi-poverhni"],
+  ["/catalog/kondor-surface-xxl-neon-garden", "/catalog?cat=igrovi-poverhni"],
+  ["/catalog/keycap-white-pink", "/catalog?cat=dodatkovi-tovari"],
   ["/game-pc/stalker2", "/game-pc/stalker-2"],
   ["/game-pc/world-of-tanks", "/game-pc/world-tanks"],
   ["/blog/kupyty-pk-dlya-cs2", "/blog/skilky-fps-cs2"],
@@ -24,7 +33,15 @@ export function storeHref(href: string) {
   const path = localePath(raw, "uk");
   const name = path.split(/[?#]/, 1)[0];
   const target = legacyStorePaths.get(name.replace(/\/$/, ""));
-  return target ? target + path.slice(name.length) : path;
+  if (!target) return path;
+  const suffix = path.slice(name.length);
+  if (!target.includes("?") || !suffix.startsWith("?")) return target + suffix;
+  const url = new URL(target, "https://local.invalid");
+  const source = new URL(path, url);
+  for (const [key, value] of source.searchParams) {
+    if (key !== "cat") url.searchParams.append(key, value);
+  }
+  return url.pathname + url.search + source.hash;
 }
 
 export function translationAvailable(paths: string[] | null, href: string) {
